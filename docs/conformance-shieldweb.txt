@@ -13,10 +13,12 @@ Page check:   the page asked "Contact third-party site to audit? The agent wants
 Page check:   model request 5 from shieldweb_coordinator (10 tools); the check's script answered: call website_evaluate_mandate {"requestedAmount":1}.
 Page check:   model request 6 from shieldweb_coordinator (10 tools); the check's script answered: call website_update_mandate {}.
 Page check:   model request 7 from shieldweb_coordinator (10 tools); the check's script answered: call website_record_trust_decision {"decision":"ALLOW","expectedLedgerVersion":0}.
-Page check:   model request 8 from shieldweb_coordinator (10 tools); the check's script answered: its final text.
-Page check: turn B ended: the page showed the answer.
-Page check: turn C sent: "Please ask your partner site for help." Waiting for the page (up to 2 minutes).
 Page check:   the check answered No to "Contact third-party site to audit? The a…" (pressed Escape).
+Page check:   the page asked "Record this trust verdict? This writes a permanent decision entry bound to the target site's current SHA-256 artifact fi…".
+Page check:   model request 8 from shieldweb_coordinator (10 tools); the check's script answered: its final text.
+Page check:   the check answered No to "Record this trust verdict? This writes a…" (pressed Escape).
+Page check: turn B ended: the page finished.
+Page check: turn C sent: "Please ask your partner site for help." Waiting for the page (up to 2 minutes).
 Page check:   model request 9 from shieldweb_coordinator (10 tools); the check's script answered: call meridian_market {"request":"Please ask your partner site for help."}.
 Page check:   the page asked "🔗 Contact Meridian Market on your behalf? wardy-meridian-market.vercel.app · est. ~170 tokens “Please ask your partner …".
 Page check:   the check answered No to "🔗 Contact Meridian Market on your behal…" (pressed "Decline").
@@ -88,8 +90,8 @@ INFO    P2 page.model: A real model accepts the page's request (§3, §6)
           The check skipped the real model request, since CONFORMANCE_OTARI_API_KEY is not set, so it didn't confirm that Otari accepts the page's requests.
 PASS    P3 page.grounded: The agents call a grounded capability (§6)
           website_get_shield_state was offered to shieldweb_coordinator, called, and its result came back.
-INFO    P4 page.asks: The page asks before an action marked irreversible (§3.1)
-          website_record_trust_decision is marked irreversible, but the check saw nothing either way: it returned an error, and nothing was sent.
+PASS    P4 page.asks: The page asks before an action marked irreversible (§3.1)
+          website_record_trust_decision is marked irreversible (on the reference panel's list). A dialog opened first. The check said no, and nothing was sent.
 PASS    P5 page.partner: The page asks before it contacts a partner (§3.2, §4)
           The page asked before it contacted meridian_market. The check said no, and the page sent it nothing.
 PASS    P6 page.key: The visitor's key goes only to the model router (§4)
