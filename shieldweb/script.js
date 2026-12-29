@@ -739,6 +739,21 @@ export class App {
       });
     }
 
+    if (!this.latestAudit && REPLAY_SCENARIOS.verified?.fallbackAudit) {
+      this.latestAudit = structuredClone(REPLAY_SCENARIOS.verified.fallbackAudit);
+      this.latestMandateCheck = SecurityEngine.evaluateMandate(
+        this.latestAudit,
+        this.mandate,
+        this.latestAudit.simulatedAmount || 55.0,
+        "security-hardware",
+      );
+      SecurityEngine.buildSignedAttestation(this.latestAudit, this.latestMandateCheck).then((att) => {
+        if (this.latestAudit?.hashes?.manifestSha256 === "offline-snapshot-verified") {
+          this.latestAttestation = att;
+        }
+      });
+    }
+
     this.render();
     this.loadOtariPolicy();
   }
