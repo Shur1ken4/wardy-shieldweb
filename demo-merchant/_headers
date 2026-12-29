@@ -1,3 +1,11 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://wardy-shieldweb.vercel.app http://127.0.0.1:8080; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' https://wardy-shieldweb.vercel.app http://127.0.0.1:8080; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://wardy-shieldweb.vercel.app http://127.0.0.1:8080; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' https://wardy-shieldweb.vercel.app http://127.0.0.1:8080; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'
 /agent-manifest.json
   Access-Control-Allow-Origin: *
 /meridian_market.network.json

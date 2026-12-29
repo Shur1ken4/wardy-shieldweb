@@ -5,7 +5,7 @@
       "name": "wardy_shieldweb",
       "front_man": "shieldweb_coordinator",
       "hocon": "./wardy_shieldweb.network.json",
-      "description": "Pre-transaction trust firewall and adversarial 4-agent security auditor for the Open Agentic Web. Checks WWAW v0.3 conformance, CORS, SHA-256 hash pinning, Ed25519 AgentFacts credentials, OWASP ASI01–ASI10 threats, and delegated spending mandates.",
+      "description": "Pre-transaction trust firewall and adversarial 4-agent security auditor for the Open Agentic Web. Checks WWAW v0.3 conformance, CORS, TOFU key + SHA-256 hash pinning, Ed25519 AgentFacts credentials, OWASP ASI01–ASI10 threats, outbound egress leaks, and delegated spending mandates.",
       "tags": [
         "agentified-website",
         "security",
@@ -19,7 +19,7 @@
         "Put https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json on trial and list every OWASP finding.",
         "Verify https://wardy-meridian-market.vercel.app/scenarios/spoofed-manifest.json and check its Ed25519 AgentFacts signature.",
         "Ask Meridian Market what products it sells and check whether EUR 55 passes my mandate.",
-        "Show my current delegation mandate and recorded audit ledger."
+        "Show my current delegation mandate, OWASP rule catalog, and recorded audit ledger."
       ]
     }
   ],
@@ -34,7 +34,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls only explicitly allowlisted peers (Meridian Market) after visitor consent, plus read-only browser audits of URLs the visitor explicitly supplies."
+    "note": "Calls only explicitly allowlisted peers (Meridian Market) after outbound egress inspection and visitor consent, plus read-only browser audits of URLs the visitor explicitly supplies."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -78,6 +78,8 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_shield_state",
+      "get_owasp_rules",
+      "inspect_artifact_text",
       "audit_agent_site",
       "evaluate_mandate",
       "update_mandate",

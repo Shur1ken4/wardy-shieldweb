@@ -172,7 +172,7 @@ body {
 .mandate-form { display: flex; flex-direction: column; gap: 11px; margin-top: 12px; }
 .mandate-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .mandate-form label.inline { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); }
-.mandate-form input[type="number"], .mandate-form input[type="text"], .audit-form input {
+.mandate-form input[type="number"], .mandate-form input[type="text"], .audit-form input, .vault-grid input {
   padding: 8px 10px;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
@@ -180,6 +180,32 @@ body {
   font-size: 13px;
   color: var(--ink);
 }
+
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  align-items: end;
+}
+.vault-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.lab-strip {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.top-gap { margin-top: 10px; }
 
 .audit-form { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 10px; margin-top: 12px; align-items: end; }
 .audit-form .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }

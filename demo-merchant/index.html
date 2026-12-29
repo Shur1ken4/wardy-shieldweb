@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./script.js"></script>
   <script type="module" src="./site.js"></script>
+  <script type="module" src="https://wardy-shieldweb.vercel.app/embed/shieldweb-badge.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -15,6 +16,7 @@
       <span class="topbar-dot" aria-hidden="true"></span>
       <span>Meridian Market</span>
       <span class="sandbox-pill">WWAW v0.3 DEMO PEER</span>
+      <shieldweb-badge src="https://wardy-meridian-market.vercel.app"></shieldweb-badge>
     </div>
     <nav class="topbar-links">
       <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
@@ -27,7 +29,7 @@
     <section class="hero">
       <div>
         <h1>Hardware Security &amp; Travel Gear</h1>
-        <p>A conforming Open Agentic Web merchant storefront serving as the live cross-site peer for <strong>Wardy ShieldWeb</strong>. Switch simulation modes below to inspect verified vs. compromised merchant behaviors safely.</p>
+        <p>A conforming Open Agentic Web merchant storefront serving as the live cross-site peer for <strong>Wardy ShieldWeb</strong>. Notice the live <code>&lt;shieldweb-badge&gt;</code> in the header verifying this origin's Ed25519 <code>AgentFacts</code> and SHA-256 hashes in real time. Switch simulation modes below to inspect verified vs. compromised merchant behaviors safely.</p>
       </div>
     </section>
 
@@ -53,7 +55,7 @@
           <button type="button" id="btn-clear-cart" class="btn-ghost">Clear</button>
         </div>
         <p id="cart-meta" class="muted">Cart v0 · 0 item(s)</p>
-        <div id="cart-items" style="margin-top: 10px;"></div>
+        <div id="cart-items"></div>
         <div class="cart-total">
           <span>Effective Total</span>
           <strong id="cart-total">EUR 0.00</strong>
@@ -84,8 +86,8 @@
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask Meridian Market</h2>
-      <p class="muted">Browse products, manage your demo cart, or ask <strong>Wardy ShieldWeb</strong> to audit this merchant before checkout.</p>
-      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm every irreversible order before it runs. No real payments are collected.</p>
+      <p class="muted">Browse products, manage your demo cart, or ask <strong>Wardy ShieldWeb</strong> across origins to audit this merchant or inspect untrusted text before checkout.</p>
+      <p class="assistant-note">Your messages and this page's data go only to the LLM provider you choose in the settings below (for EU Mozilla Otari keys starting with <code>otk_v1_eu_</code>, use <code>https://eu.api.otari.ai/api/v1</code>). You confirm every irreversible order before it runs. No real payments are collected.</p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the page still works directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>

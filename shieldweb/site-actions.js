@@ -1,9 +1,12 @@
 // Registers Wardy ShieldWeb's operations with the official WWAW browser runtime.
 import { App } from "./script.js";
+import { SecurityEngine } from "./security-engine.js";
 
 class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.getShieldStateAction());
+    actions.register(SiteActions.getOwaspRulesAction());
+    actions.register(SiteActions.inspectArtifactTextAction());
     actions.register(SiteActions.auditAgentSiteAction());
     actions.register(SiteActions.evaluateMandateAction());
     actions.register(SiteActions.updateMandateAction());
@@ -13,7 +16,7 @@ class SiteActions {
   static getShieldStateAction() {
     return {
       name: "get_shield_state",
-      description: "Read the visitor's active delegation mandate, latest audited target report (trust score, OWASP findings, SHA-256 digests, Ed25519 AgentFacts status), audit ledger with its current ledgerVersion, and the Meridian Market demo link. Call first in every turn that needs state.",
+      description: "Read the visitor's active delegation mandate, TOFU key-pin registry count, latest audited target report (trust score, OWASP findings, SHA-256 digests, Ed25519 AgentFacts status), audit ledger with its current ledgerVersion, and the Meridian Market demo link. Private Vault fields are never exposed here. Call first in every turn that needs state.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -24,10 +27,62 @@ class SiteActions {
     };
   }
 
+  static getOwaspRulesAction() {
+    return {
+      name: "get_owasp_rules",
+      description: "List Wardy ShieldWeb's deterministic OWASP Agentic Top 10 (ASI01-ASI09) and WWAW Spec §4/§5/§7 security rules, severities, and remediation guidance.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        properties: {},
+        additionalProperties: false,
+      },
+      execute: () => ({
+        ruleCount: SecurityEngine.RULES.length,
+        rules: SecurityEngine.RULES.map((r) => ({
+          id: r.id,
+          owasp: r.owasp,
+          severity: r.severity,
+          title: r.title,
+          remediation: r.remediation,
+        })),
+      }),
+    };
+  }
+
+  static inspectArtifactTextAction() {
+    return {
+      name: "inspect_artifact_text",
+      description: "Deterministically scan an untrusted prompt, tool description, or JSON snippet for OWASP ASI01 prompt injection, Markdown exfiltration, Plane-14 Unicode Tag smuggling, Base64 payloads, and embedded keys.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["text"],
+        properties: {
+          text: {
+            type: "string",
+            maxLength: 16000,
+            description: "Untrusted text or JSON snippet to inspect.",
+          },
+        },
+      },
+      execute: (args) => {
+        const findings = [];
+        SecurityEngine.scanText(String(args?.text || ""), "supplied-snippet", findings);
+        return {
+          clean: findings.length === 0,
+          findingCount: findings.length,
+          findings,
+        };
+      },
+    };
+  }
+
   static auditAgentSiteAction() {
     return {
       name: "audit_agent_site",
-      description: "Fetch a target WWAW website's agent-manifest.json, resolved network JSON, CORS headers, and /.well-known/agent-facts.json directly from the browser. Computes SHA-256 digests, verifies Ed25519 signatures, runs OWASP ASI01-ASI10 checks, and updates the live UI.",
+      description: "Fetch a target WWAW website's agent-manifest.json, resolved network JSON, CORS headers, and /.well-known/agent-facts.json directly from the browser. Computes SHA-256 digests, verifies Ed25519 signatures and TOFU key pins, runs OWASP ASI01-ASI10 checks, and updates the live UI.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -37,7 +92,7 @@ class SiteActions {
           url: {
             type: "string",
             maxLength: 500,
-            description: "Target site or manifest URL (https://..., or http://localhost:... for local dev).",
+            description: "Target site or manifest URL (https://..., or http://localhost:... when running locally).",
           },
           requestedAmount: {
             type: "number",
@@ -122,8 +177,11 @@ class SiteActions {
   static recordTrustDecisionAction() {
     return {
       name: "record_trust_decision",
-      description: "Record an immutable trust verdict (ALLOW, REVIEW, BLOCK, or QUARANTINE) for the latest audited target in the ShieldWeb audit ledger. First call website_get_shield_state in this turn to read ledgerVersion. The browser asks the visitor to confirm before saving.",
+      description: "Seal an Ed25519-signed, SHA-256 hash-chained trust verdict (ALLOW, REVIEW, BLOCK, or QUARANTINE) for the latest audited target in the ShieldWeb audit ledger. First call website_get_shield_state in this turn to read ledgerVersion. The browser asks the visitor to confirm before saving; the raw cryptographic signature receipt is sealed into private sly_data.",
       effect: "irreversible",
+      slyData: {
+        writes: ["sealed_ledger_sig"],
+      },
       inputSchema: {
         type: "object",
         additionalProperties: false,

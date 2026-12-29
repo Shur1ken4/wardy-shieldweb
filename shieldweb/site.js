@@ -1,15 +1,17 @@
-// Mounts the official WWAW browser runtime inside Wardy ShieldWeb.
+// Mounts the official WWAW browser runtime inside Wardy ShieldWeb,
+// wrapping cross-origin peer calls in the deterministic Outbound Egress Firewall.
 import { App } from "./script.js";
+import { SecurityEngine } from "./security-engine.js";
 import { ChatFollow } from "./chat-follow.js";
 
 export class AssistantMount {
-  static GREETING = "I'm Wardy ShieldWeb's Transaction Risk Judge. Give me any WWAW site URL (or Meridian Market fixture) and I'll coordinate manifest_auditor, injection_prosecutor, and policy_defender in a live pre-transaction trust trial — with Ed25519 AgentFacts checks, SHA-256 hash pinning, OWASP ASI01–ASI10 analysis, and mandate enforcement.";
+  static GREETING = "I'm Wardy ShieldWeb's Transaction Risk Judge. Give me any WWAW site URL (or Meridian Market fixture) and I'll coordinate manifest_auditor, injection_prosecutor, and policy_defender in a live pre-transaction trust trial — with Ed25519 AgentFacts + TOFU key-pin checks, SHA-256 hash pinning, OWASP ASI01–ASI10 analysis, outbound egress leak protection, and mandate enforcement.";
 
   static DIALOGS = {
     record_trust_decision: {
-      title: "Record this trust verdict?",
-      sentence: "This writes a permanent decision entry bound to the target site's current SHA-256 artifact fingerprint inside your local audit ledger.",
-      confirm: "Record verdict",
+      title: "Seal this signed trust verdict?",
+      sentence: "This appends an Ed25519-signed, SHA-256 hash-chained decision entry bound to the target site's current artifact fingerprint inside your local audit ledger.",
+      confirm: "Seal signed verdict",
       decline: "Don't record",
     },
   };
@@ -76,6 +78,23 @@ export class AssistantMount {
   }
 
   static async consent(info) {
+    // Deterministic Outbound Egress Firewall BEFORE contacting any external peer!
+    const egress = SecurityEngine.inspectOutboundEgress(info?.requestText || "", App.page.privateVault);
+    if (!egress.allowed) {
+      App.page.recordEgressEvent({
+        blocked: true,
+        peerOrigin: info?.peerOrigin || "unknown-peer",
+        requestPreview: String(info?.requestText || "").slice(0, 96),
+        reasons: egress.reasons,
+      });
+      return "decline";
+    }
+    App.page.recordEgressEvent({
+      blocked: false,
+      peerOrigin: info?.peerOrigin || "peer",
+      requestPreview: String(info?.requestText || "").slice(0, 96),
+      reasons: [`Clean (<140 chars: ${egress.length} B, 0 PII, 0 API keys, 0 Private Vault leaks)`],
+    });
     const answer = AssistantMount.defaultConsent(info);
     AssistantMount.focusConsentCard();
     const decision = await answer;
@@ -122,6 +141,7 @@ export class AssistantMount {
       "Manifest SHA-256": `${(check.manifestSha256 || "n/a").slice(0, 24)}…`,
       "AgentFacts Ed25519": check.agentFactsValid ? "VALID" : "INVALID / MISSING",
       "Mandate Gate": check.mandateAllowed ? "AUTHORIZED" : "DENIED",
+      "Hash Chain Prev": check.prevEntryHash === "GENESIS" ? "GENESIS" : `${check.prevEntryHash.slice(0, 18)}…`,
       Note: check.note || "(none)",
     };
   }

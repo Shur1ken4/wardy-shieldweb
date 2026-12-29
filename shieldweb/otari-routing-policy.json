@@ -1,12 +1,13 @@
 {
-  "version": "1.0",
-  "description": "Reference Mozilla Otari routing policy for Wardy ShieldWeb multi-agent deployment. Demonstrates per-agent virtual key isolation, budget caps, and open-weight vs frontier risk-based model routing (Spec §4 compliant: browser visitor stays in full control of their active key when running client-side).",
+  "version": "2.0",
+  "description": "Reference Mozilla Otari routing policy for Wardy ShieldWeb multi-agent deployment. Demonstrates per-agent virtual key isolation, budget caps, and open-weight vs frontier risk-based model routing (Spec §4 compliant: browser visitor stays in full control of their active key when running client-side; EU keys otk_v1_eu_* route via https://eu.api.otari.ai/api/v1).",
   "gateway": "https://api.otari.ai/api/v1",
+  "eu_gateway": "https://eu.api.otari.ai/api/v1",
   "virtual_keys": [
     {
       "alias": "otk_auditor_ro",
       "agent": "manifest_auditor",
-      "role": "Deterministic manifest, CORS, SHA-256 and AgentFacts summarizer",
+      "role": "Deterministic manifest, CORS, SHA-256, TOFU key-pin and AgentFacts summarizer",
       "model_tier": "open-weight-fast",
       "default_model": "alibaba/qwen3.8-flash",
       "fallback_model": "google/gemini-2.5-flash",
@@ -16,13 +17,18 @@
     {
       "alias": "otk_prosecutor_ro",
       "agent": "injection_prosecutor",
-      "role": "Adversarial OWASP ASI01/ASI04/ASI06/ASI09 red-team prosecutor",
+      "role": "Adversarial OWASP ASI01/04/05/06/09 red-team prosecutor",
       "model_tier": "escalate-on-risk",
       "default_model": "alibaba/qwen3.8-flash",
       "escalate_model_when_findings_gte": "high",
       "escalation_model": "anthropic/claude-sonnet-4.5",
       "max_usd_per_day": 3.0,
-      "allowed_tools": ["website_audit_agent_site"]
+      "allowed_tools": [
+        "website_get_shield_state",
+        "website_get_owasp_rules",
+        "website_inspect_artifact_text",
+        "website_audit_agent_site"
+      ]
     },
     {
       "alias": "otk_defender_ro",
@@ -31,12 +37,12 @@
       "model_tier": "open-weight-fast",
       "default_model": "alibaba/qwen3.8-flash",
       "max_usd_per_day": 1.0,
-      "allowed_tools": ["website_get_shield_state", "website_evaluate_mandate"]
+      "allowed_tools": ["website_get_shield_state", "website_get_owasp_rules", "website_evaluate_mandate"]
     },
     {
       "alias": "otk_judge_policy",
       "agent": "shieldweb_coordinator",
-      "role": "Final Trust Risk Judge issuing CRUSE scorecards and human-confirmed ledger actions",
+      "role": "Final Trust Risk Judge issuing CRUSE scorecards and human-confirmed hash-chained ledger actions",
       "model_tier": "frontier-adjudicator",
       "default_model": "alibaba/qwen3.8-flash",
       "escalation_model": "anthropic/claude-sonnet-4.5",
@@ -46,8 +52,11 @@
         "injection_prosecutor",
         "policy_defender",
         "website_get_shield_state",
+        "website_get_owasp_rules",
+        "website_inspect_artifact_text",
         "website_audit_agent_site",
         "website_evaluate_mandate",
+        "website_update_mandate",
         "website_record_trust_decision",
         "https://wardy-meridian-market.vercel.app/meridian_market"
       ]
@@ -55,6 +64,7 @@
   ],
   "guardrails": {
     "strip_sly_data_from_prompts": true,
+    "enforce_outbound_140_char_egress_firewall": true,
     "deny_wildcard_peer_calls": true,
     "require_human_confirmation_on_irreversible": true
   }

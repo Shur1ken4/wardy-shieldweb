@@ -54,10 +54,11 @@ async function signAgentFacts(site) {
 
   const keyPair = await globalThis.crypto.subtle.generateKey(
     { name: "Ed25519" },
-    true,
+    false,
     ["sign", "verify"],
   );
   const publicKeyJwk = await globalThis.crypto.subtle.exportKey("jwk", keyPair.publicKey);
+  const keyThumbprint = await SecurityEngine.jwkThumbprint(publicKeyJwk);
   const created = new Date().toISOString();
 
   const unsigned = {

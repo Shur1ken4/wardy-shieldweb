@@ -8,7 +8,7 @@
     "AgentFacts"
   ],
   "issuer": "did:web:wardy-shieldweb.example",
-  "issuanceDate": "2026-12-29T23:32:15.978Z",
+  "issuanceDate": "2026-12-29T23:57:40.699Z",
   "credentialSubject": {
     "id": "did:web:wardy-shieldweb.vercel.app:wardy_shieldweb",
     "origin": "https://wardy-shieldweb.vercel.app",
@@ -23,8 +23,8 @@
       "sha256-hash-pinning",
       "delegated-mandate-enforcement"
     ],
-    "pinnedManifestSha256": "5afad1f1b5971dbd1a2df86d36fb1de67c6b9c13cd94d33b02fc62b9b7f19caf",
-    "pinnedNetworkSha256": "61ab1d37fdff7980c3b84522d52023b8ac8f054ae3dd2d9afe1c502f95b231c6"
+    "pinnedManifestSha256": "59b7ba9cc79bd24e8a68bbd42c6f2d9fba424fb49e56a827c19a3cb02a7e4c36",
+    "pinnedNetworkSha256": "2a43dd7cceba8ab5da265a10227230eb6eddb41f50fb4f569966a213d632e02e"
   },
   "publicKeyJwk": {
     "key_ops": [
@@ -33,13 +33,13 @@
     "ext": true,
     "alg": "Ed25519",
     "crv": "Ed25519",
-    "x": "Wg9URDgVysBYULOxpbHQL_NXwM9s-P-5Gxyni635WSg",
+    "x": "qhs1v1hdD3oVHJLzONJxmxtaetjiAYFUTwJAzjZ3WXI",
     "kty": "OKP"
   },
   "proof": {
     "type": "Ed25519Signature2020",
-    "created": "2026-12-29T23:32:15.978Z",
+    "created": "2026-12-29T23:57:40.699Z",
     "verificationMethod": "did:web:wardy-shieldweb.vercel.app:wardy_shieldweb#key-1",
-    "proofValue": "utfF27wHREdc6gouK7t9pVHkMQsSbvIilcz/DpcQP7m5nbWc63Mp54oEhuQVZT/N8LjDLQ9z/LBC24WOr9HZCg=="
+    "proofValue": "lyVWGuiEalL+UIeVwnzogmfuJEE7zdTbS39/nvY5xQPAFVVQTGzg/C9oWF8H4vEZ0Fs7aAj7jrpsWA+JGulYDg=="
   }
 }

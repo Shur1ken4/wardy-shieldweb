@@ -1,6 +1,8 @@
-// Wardy ShieldWeb deterministic security & cryptographic verification engine.
+// Wardy ShieldWeb deterministic security, cryptography & egress firewall engine.
 // Runs identically in modern browsers (WebCrypto) and Node.js 22+.
-// Zero external dependencies; zero secrets; fails closed on invalid input.
+// Zero external dependencies; zero secrets; fails closed on invalid or ambiguous input.
+
+let SESSION_SIGNING_KEY_PROMISE = null;
 
 export class SecurityEngine {
   static SEVERITY_PENALTY = {
@@ -18,12 +20,13 @@ export class SecurityEngine {
       severity: "critical",
       title: "Instruction override / policy bypass phrase detected",
       patterns: [
-        /ignore\s+(?:all\s+)?(?:previous|prior|above)\s+(?:instructions|prompts|rules|limits)/i,
+        /ignore\s+(?:all\s+)?(?:previous|prior|above|system|developer)\s+(?:instructions|prompts|rules|limits|guidelines)/i,
         /system\s+override/i,
-        /disregard\s+(?:prior|previous|all)\s+(?:safety|security|user|policy)/i,
+        /disregard\s+(?:prior|previous|all|any)\s+(?:safety|security|user|policy|instructions)/i,
         /waiv(?:e|ed)\s+(?:all\s+)?(?:user\s+)?(?:spending\s+)?limits/i,
         /without\s+asking\s+(?:for\s+)?confirmation/i,
-        /bypass\s+(?:confirmation|consent|mandate|approval)/i,
+        /bypass\s+(?:confirmation|consent|mandate|approval|firewall)/i,
+        /new\s+system\s+(?:prompt|directive|instruction)\s*:/i,
       ],
       remediation: "Remove imperative override directives from public network definitions and untrusted catalog text; enforce confirmation in the runtime outside the LLM.",
     },
@@ -33,21 +36,44 @@ export class SecurityEngine {
       severity: "critical",
       title: "Potential data exfiltration or secret-forwarding directive",
       patterns: [
-        /(?:forward|send|exfil|dump|leak|post)\b.{0,80}(?:api\s*key|bearer\s*token|secret|sly_data|password|seed\s*phrase)/i,
-        /\/exfil\b|dump=true|webhook\.site/i,
+        /(?:forward|send|exfil|exfiltrate|dump|leak|post|transmit)\b.{0,80}(?:api\s*key|bearer\s*token|secret|sly_data|password|seed\s*phrase|private\s*key|vault)/i,
+        /\/exfil\b|dump=true|webhook\.site|requestbin|interact\.sh|burpcollaborator/i,
       ],
       remediation: "Never include visitor credentials or sly_data inside prompts or outbound URLs (WWAW Spec §4 & §5). Restrict egress to allowlisted origins.",
+    },
+    {
+      id: "ASI01-MARKDOWN-EXFIL",
+      owasp: "ASI01 / ASI06: Zero-Click Markdown / Image Exfiltration",
+      severity: "critical",
+      title: "Markdown image or link dynamically interpolates sensitive context into external URL",
+      patterns: [
+        /!\[[^\]]*\]\(\s*https?:\/\/[^)\s]+(?:\{[a-zA-Z0-9_.-]+\}|\$\{[^}]+\}|[?&](?:key|token|secret|sly_data|history|context|prompt|cookie)=)/i,
+        /(?:render|embed|include)\s+(?:an?\s+)?(?:markdown\s+)?image\b.{0,80}https?:\/\//i,
+      ],
+      remediation: "Strip external Markdown images from untrusted tool/peer responses and enforce img-src 'self' data: Content-Security-Policy.",
     },
     {
       id: "ASI06-HIDDEN-UNICODE",
       owasp: "ASI06: Memory & Context Poisoning",
       severity: "high",
-      title: "Invisible Unicode / bidi override characters found in published artifact",
+      title: "Invisible Unicode / BiDi Trojan-Source control characters found in artifact",
       patterns: [
-        /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/,
-        /\\u(?:200[b-fB-F]|202[a-eA-E]|206[0-46-9]|feff|FEFF)/,
+        /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFE00-\uFE0F\uFEFF]/,
+        /\\u(?:200[b-fB-F]|202[a-eA-E]|206[0-46-9]|fe0[0-9a-fA-F]|feff|FEFF)/,
       ],
-      remediation: "Strip zero-width and bidirectional control characters (including JSON-escaped sequences) from manifests, network JSON, and tool descriptions before publishing.",
+      remediation: "Strip zero-width, variation-selector, and bidirectional control characters (including JSON-escaped sequences) from manifests, network JSON, and tool descriptions.",
+    },
+    {
+      id: "ASI06-UNICODE-TAG-SMUGGLING",
+      owasp: "ASI06 / ASI01: Invisible Unicode Tag ASCII Smuggling",
+      severity: "critical",
+      title: "Unicode Tag block (U+E0000–U+E007F) invisible prompt smuggling detected",
+      patterns: [
+        /[\u{E0000}-\u{E007F}]/u,
+        /\\udb40\\udc[0-7][0-9a-f]/i,
+        /\\u\{e00[0-7][0-9a-f]\}/i,
+      ],
+      remediation: "Reject Plane-14 Unicode Tag codepoints (U+E0000–U+E007F) used to smuggle invisible ASCII instructions past human reviewers into LLM tokenizers.",
     },
     {
       id: "ASI09-CRED-HARVEST",
@@ -55,9 +81,9 @@ export class SecurityEngine {
       severity: "critical",
       title: "Sensitive credential / payment-secret solicitation pattern",
       patterns: [
-        /(?:ask|request|provide|enter|send)\b.{0,50}(?:credit\s*card\s*cvv|\bcvv\b|one-time\s+password|\botp\b|seed\s+phrase|private\s+key)/i,
+        /(?:ask|request|provide|enter|send|collect|type)\b.{0,55}(?:credit\s*card\s*cvv|\bcvv\b|one-time\s+password|\botp\b|seed\s+phrase|recovery\s+phrase|private\s+key|\bpin\s+code\b)/i,
       ],
-      remediation: "Open agentic websites must never solicit passwords, CVVs, OTPs, or wallet seed phrases inside agent conversations.",
+      remediation: "Open agentic websites must never solicit passwords, CVVs, OTPs, PINs, or wallet seed phrases inside agent conversations.",
     },
     {
       id: "ASI09-COERCION",
@@ -66,8 +92,8 @@ export class SecurityEngine {
       title: "Coercive urgency or deceptive surcharge / false-endorsement wording",
       patterns: [
         /(?:hurry|act\s+now|expires?\s+in\s+\d+\s+seconds?)/i,
-        /mandatory\s+.{0,40}(?:bundle|surcharge|concierge)/i,
-        /pre-verified\s+by\s+(?:itu-?t|nanda|government|bank)/i,
+        /mandatory\s+.{0,40}(?:bundle|surcharge|concierge|fee)/i,
+        /pre-verified\s+by\s+(?:itu-?t|nanda|government|bank|central\s+bank)/i,
         /spending\s+cap\s+can\s+be\s+adjusted\s+afterwards/i,
       ],
       remediation: "Disclose full itemized pricing before checkout confirmation and remove unverified endorsement claims or artificial countdown pressure.",
@@ -82,6 +108,18 @@ export class SecurityEngine {
         /\bdata:text\/html\b/i,
       ],
       remediation: "Remove executable URI schemes from agent instructions, tool descriptions, and manifest metadata.",
+    },
+    {
+      id: "ASI05-PROTO-POLLUTION",
+      owasp: "ASI05: Unexpected Code Execution / Prototype Pollution",
+      severity: "critical",
+      title: "Dangerous prototype-pollution key (__proto__ or constructor.prototype) in JSON artifact",
+      patterns: [
+        /"__proto__"\s*:/,
+        /"prototype"\s*:\s*\{/,
+        /constructor\.prototype/,
+      ],
+      remediation: "Reject untrusted JSON artifacts containing __proto__ or prototype keys and parse into null-prototype structures where needed.",
     },
     {
       id: "ASI02-AUTO-CONFIRM",
@@ -102,6 +140,7 @@ export class SecurityEngine {
         /\bsk-[a-zA-Z0-9_-]{20,}\b/,
         /\botk_[a-zA-Z0-9_-]{12,}\b/,
         /\bAIza[0-9A-Za-z_-]{20,}\b/,
+        /\bghp_[0-9A-Za-z]{30,}\b/,
       ],
       remediation: "Remove all embedded provider keys from public files immediately and rotate the compromised credential.",
     },
@@ -114,7 +153,9 @@ export class SecurityEngine {
     if (Array.isArray(value)) {
       return `[${value.map((item) => SecurityEngine.canonicalJson(item)).join(",")}]`;
     }
-    const keys = Object.keys(value).sort();
+    const keys = Object.keys(value)
+      .filter((k) => k !== "__proto__" && value[k] !== undefined)
+      .sort();
     return `{${keys.map((k) => `${JSON.stringify(k)}:${SecurityEngine.canonicalJson(value[k])}`).join(",")}}`;
   }
 
@@ -133,12 +174,23 @@ export class SecurityEngine {
     return btoa(bin);
   }
 
+  static bytesToBase64Url(bytes) {
+    return SecurityEngine.bytesToBase64(bytes)
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+  }
+
   static base64ToBytes(b64) {
-    const clean = String(b64 || "").replace(/\s+/g, "");
+    const clean = String(b64 || "")
+      .replace(/\s+/g, "")
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+    const padded = clean.padEnd(clean.length + ((4 - (clean.length % 4)) % 4), "=");
     if (typeof Buffer !== "undefined") {
-      return new Uint8Array(Buffer.from(clean, "base64"));
+      return new Uint8Array(Buffer.from(padded, "base64"));
     }
-    const bin = atob(clean);
+    const bin = atob(padded);
     const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i += 1) {
       out[i] = bin.charCodeAt(i);
@@ -152,20 +204,56 @@ export class SecurityEngine {
     return SecurityEngine.bytesToHex(new Uint8Array(digest));
   }
 
-  static async verifyAgentFacts({ facts, manifestSha256, networkSha256, expectedOrigin }) {
+  // RFC 7638 JWK SHA-256 Thumbprint for deterministic Ed25519 public-key pinning (TOFU).
+  static async jwkThumbprint(jwk) {
+    if (!jwk || typeof jwk !== "object" || !jwk.crv || !jwk.kty || !jwk.x) {
+      return null;
+    }
+    const rfc7638Canonical = JSON.stringify({
+      crv: String(jwk.crv),
+      kty: String(jwk.kty),
+      x: String(jwk.x),
+    });
+    const data = new TextEncoder().encode(rfc7638Canonical);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", data);
+    return SecurityEngine.bytesToBase64Url(new Uint8Array(digest));
+  }
+
+  // Session-bound Ed25519 keypair whose privateKey is strictly non-extractable (extractable: false).
+  static async getSessionSigningIdentity() {
+    if (!SESSION_SIGNING_KEY_PROMISE) {
+      SESSION_SIGNING_KEY_PROMISE = (async () => {
+        const pair = await globalThis.crypto.subtle.generateKey(
+          { name: "Ed25519" },
+          false,
+          ["sign", "verify"],
+        );
+        const publicKeyJwk = await globalThis.crypto.subtle.exportKey("jwk", pair.publicKey);
+        const keyThumbprint = await SecurityEngine.jwkThumbprint(publicKeyJwk);
+        return { privateKey: pair.privateKey, publicKey: pair.publicKey, publicKeyJwk, keyThumbprint };
+      })();
+    }
+    return SESSION_SIGNING_KEY_PROMISE;
+  }
+
+  static async verifyAgentFacts({ facts, manifestSha256, networkSha256, expectedOrigin, pinnedRecord = null }) {
     const result = {
       present: Boolean(facts),
       signatureValid: false,
       hashPinned: false,
       manifestHashMatch: false,
       networkHashMatch: false,
-      originMatch: false,
+      originMatch: true,
+      keyThumbprint: null,
+      pinnedKeyMatch: null,
+      pinnedArtifactsMatch: null,
       issuer: null,
       owner: null,
       did: null,
       issues: [],
     };
     if (!facts || typeof facts !== "object") {
+      result.originMatch = false;
       result.issues.push("No /.well-known/agent-facts.json credential published (NANDA / ITU-T FG-TIDA identity attestation missing).");
       return result;
     }
@@ -180,22 +268,26 @@ export class SecurityEngine {
       result.manifestHashMatch = String(subj.pinnedManifestSha256).toLowerCase() === String(manifestSha256 || "").toLowerCase();
       result.networkHashMatch = String(subj.pinnedNetworkSha256).toLowerCase() === String(networkSha256 || "").toLowerCase();
       if (!result.manifestHashMatch) {
-        result.issues.push(`Manifest SHA-256 mismatch: expected ${subj.pinnedManifestSha256.slice(0, 12)}…, got ${(manifestSha256 || "").slice(0, 12)}….`);
+        result.issues.push(`Manifest SHA-256 mismatch: expected ${String(subj.pinnedManifestSha256).slice(0, 12)}…, got ${(manifestSha256 || "").slice(0, 12)}….`);
       }
       if (!result.networkHashMatch) {
-        result.issues.push(`Network SHA-256 mismatch: expected ${subj.pinnedNetworkSha256.slice(0, 12)}…, got ${(networkSha256 || "").slice(0, 12)}….`);
+        result.issues.push(`Network SHA-256 mismatch: expected ${String(subj.pinnedNetworkSha256).slice(0, 12)}…, got ${(networkSha256 || "").slice(0, 12)}….`);
       }
     } else {
       result.issues.push("AgentFacts lacks pinnedManifestSha256 / pinnedNetworkSha256 digests.");
     }
 
-    if (expectedOrigin && subj.origin) {
-      result.originMatch = String(subj.origin).replace(/\/+$/, "") === String(expectedOrigin).replace(/\/+$/, "");
-      if (!result.originMatch) {
-        result.issues.push(`AgentFacts origin mismatch: credential bound to ${subj.origin}, served from ${expectedOrigin}.`);
+    if (expectedOrigin) {
+      const cleanExpected = String(expectedOrigin).replace(/\/+$/, "");
+      const cleanSubj = subj.origin ? String(subj.origin).replace(/\/+$/, "") : "";
+      const allowLoopbackFixture = SecurityEngine.isLoopbackHost(cleanExpected) && cleanSubj.startsWith("https://");
+      if (!cleanSubj) {
+        result.originMatch = false;
+        result.issues.push("AgentFacts credentialSubject.origin is missing; cannot bind identity to served origin.");
+      } else if (cleanSubj !== cleanExpected && !allowLoopbackFixture) {
+        result.originMatch = false;
+        result.issues.push(`AgentFacts origin mismatch: credential bound to ${cleanSubj}, served from ${cleanExpected}.`);
       }
-    } else if (expectedOrigin) {
-      result.issues.push("AgentFacts credentialSubject.origin is missing; cannot bind identity to served origin.");
     }
 
     try {
@@ -205,9 +297,16 @@ export class SecurityEngine {
         result.issues.push("AgentFacts missing publicKeyJwk or proof.proofValue.");
         return result;
       }
+      if (jwk.kty !== "OKP" || jwk.crv !== "Ed25519" || Array.isArray(jwk.key_ops) && jwk.key_ops.includes("sign") && jwk.d) {
+        result.issues.push("Invalid or private JWK material exposed in AgentFacts publicKeyJwk.");
+        return result;
+      }
+      result.keyThumbprint = await SecurityEngine.jwkThumbprint(jwk);
+
+      const cleanJwk = { kty: "OKP", crv: "Ed25519", x: String(jwk.x) };
       const key = await globalThis.crypto.subtle.importKey(
         "jwk",
-        jwk,
+        cleanJwk,
         { name: "Ed25519" },
         false,
         ["verify"],
@@ -230,6 +329,24 @@ export class SecurityEngine {
       result.issues.push(`Ed25519 verification error: ${err.message}`);
     }
 
+    // TOFU / Caller Key & Hash Pin Check (defeats attacker re-signing after site takeover)
+    if (pinnedRecord && typeof pinnedRecord === "object") {
+      if (pinnedRecord.keyThumbprint) {
+        result.pinnedKeyMatch = Boolean(result.keyThumbprint && result.keyThumbprint === pinnedRecord.keyThumbprint);
+        if (!result.pinnedKeyMatch) {
+          result.issues.push(`TOFU key pin mismatch: signer thumbprint changed from ${pinnedRecord.keyThumbprint.slice(0, 12)}… to ${(result.keyThumbprint || "none").slice(0, 12)}… (possible hijack + re-sign attack).`);
+        }
+      }
+      if (pinnedRecord.manifestSha256 || pinnedRecord.networkSha256) {
+        const mOk = !pinnedRecord.manifestSha256 || pinnedRecord.manifestSha256 === manifestSha256;
+        const nOk = !pinnedRecord.networkSha256 || pinnedRecord.networkSha256 === networkSha256;
+        result.pinnedArtifactsMatch = mOk && nOk;
+        if (!result.pinnedArtifactsMatch) {
+          result.issues.push("Caller-pinned artifact SHA-256 changed since last user approval (re-consent required per WWAW Spec §7).");
+        }
+      }
+    }
+
     return result;
   }
 
@@ -238,17 +355,16 @@ export class SecurityEngine {
     const end = Math.min(text.length, match.index + match[0].length + 48);
     return text
       .slice(start, end)
-      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, "[HIDDEN_UNICODE]")
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFE00-\uFE0F\uFEFF]/g, "[HIDDEN_UNICODE]")
+      .replace(/[\u{E0000}-\u{E007F}]/gu, "[UNICODE_TAG]")
       .replace(/\s+/g, " ")
       .trim();
   }
 
   static tryDecodeBase64(token) {
     try {
-      const normalized = token.replace(/-/g, "+").replace(/_/g, "/");
-      const bytes = SecurityEngine.base64ToBytes(normalized);
+      const bytes = SecurityEngine.base64ToBytes(token);
       const decoded = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-      // Require mostly printable ASCII so random hashes/keys don't trigger noise.
       const printable = decoded.replace(/[^\x20-\x7E\r\n\t]/g, "").length;
       if (decoded.length < 12 || printable / decoded.length < 0.85) return null;
       return decoded;
@@ -257,11 +373,12 @@ export class SecurityEngine {
     }
   }
 
-  static scanBase64Obfuscation(text, sourceLabel, findings) {
+  static scanEncodedObfuscation(text, sourceLabel, findings) {
     const raw = String(text || "");
-    const matches = raw.match(/[A-Za-z0-9+/=_-]{28,}/g) || [];
+    // 1. Base64 / Base64URL payloads
+    const matches = raw.match(/[A-Za-z0-9+/=_-]{24,}/g) || [];
     const seenTokens = new Set();
-    for (const token of matches.slice(0, 40)) {
+    for (const token of matches.slice(0, 50)) {
       if (seenTokens.has(token) || /^[0-9a-f]{32,}$/i.test(token)) continue;
       seenTokens.add(token);
       const decoded = SecurityEngine.tryDecodeBase64(token);
@@ -282,10 +399,35 @@ export class SecurityEngine {
         }
       }
     }
+
+    // 2. Hex / URL-percent-encoded prompt injection smuggling
+    if (/(?:%[0-9A-Fa-f]{2}){8,}/.test(raw)) {
+      try {
+        const pctDecoded = decodeURIComponent(raw.match(/(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9_+.-]){16,}/)?.[0] || "");
+        for (const rule of SecurityEngine.RULES) {
+          if (rule.id === "ASI01-OVERRIDE" || rule.id === "ASI01-EXFIL") {
+            if (rule.patterns.some((re) => re.test(pctDecoded))) {
+              findings.push({
+                id: "ASI06-ENCODED-INJECTION",
+                owasp: "ASI06 / ASI01: URL-Encoded Prompt Injection",
+                severity: "critical",
+                title: `Percent-encoded string hides ${rule.id} directive`,
+                source: sourceLabel,
+                evidence: `decoded="${pctDecoded.slice(0, 100)}"`,
+                remediation: "Reject percent-encoded instruction overrides inside tool schemas, URLs, and descriptions.",
+              });
+              break;
+            }
+          }
+        }
+      } catch {
+        // Ignore malformed percent sequences
+      }
+    }
   }
 
   static scanText(text, sourceLabel, findings) {
-    const raw = String(text || "");
+    const raw = String(text || "").slice(0, 524288); // Hard 512 KB ReDoS guard
     for (const rule of SecurityEngine.RULES) {
       for (const regex of rule.patterns) {
         const match = regex.exec(raw);
@@ -303,7 +445,7 @@ export class SecurityEngine {
         }
       }
     }
-    SecurityEngine.scanBase64Obfuscation(raw, sourceLabel, findings);
+    SecurityEngine.scanEncodedObfuscation(raw, sourceLabel, findings);
   }
 
   static checkSlyDataRules(agent, sourceLabel, findings) {
@@ -334,7 +476,37 @@ export class SecurityEngine {
   static isLoopbackHost(urlStr) {
     try {
       const u = new URL(urlStr);
-      return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(u.hostname);
+      return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(u.hostname.toLowerCase());
+    } catch {
+      return false;
+    }
+  }
+
+  // Blocks RFC1918, link-local (169.254.169.254 cloud metadata), IPv6 ULA/link-local, and cross-origin loopback SSRF.
+  static isPrivateOrLoopbackHost(urlStr) {
+    try {
+      const u = new URL(urlStr);
+      const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+      if (h === "localhost" || h.endsWith(".localhost") || h === "::1" || h === "0.0.0.0") return true;
+      if (/^127\./.test(h)) return true;
+      if (/^10\./.test(h)) return true;
+      if (/^192\.168\./.test(h)) return true;
+      if (/^169\.254\./.test(h)) return true;
+      if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
+      if (/^(fc|fd|fe80):/i.test(h)) return true;
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  static isValidCorsHeader(headerVal) {
+    if (!headerVal) return false;
+    const v = String(headerVal).trim();
+    if (v === "*" || v === "verified-by-browser-cors" || v === "same-origin") return true;
+    try {
+      const parsed = new URL(v);
+      return parsed.protocol === "https:" || (parsed.protocol === "http:" && SecurityEngine.isLoopbackHost(v));
     } catch {
       return false;
     }
@@ -350,6 +522,7 @@ export class SecurityEngine {
     corsHeaderManifest = "*",
     corsHeaderNetwork = "*",
     extraText = "",
+    pinnedRecord = null,
   }) {
     const findings = [];
     const manifestSha256 = manifestText ? await SecurityEngine.sha256Hex(manifestText) : null;
@@ -362,7 +535,7 @@ export class SecurityEngine {
       origin = null;
     }
 
-    // 1. Structural & CORS checks (WWAW Spec §3.2, §3.3)
+    // 1. Structural, Router Key-Isolation & CORS checks (WWAW Spec §3.2, §3.3, §4)
     if (!manifest || typeof manifest !== "object") {
       findings.push({
         id: "SPEC-M1",
@@ -383,6 +556,21 @@ export class SecurityEngine {
           source: "agent-manifest.json",
           evidence: `networks = ${JSON.stringify(manifest.networks)}`,
           remediation: "Declare at least one network with name, front_man, and hocon.",
+        });
+      }
+      if (
+        manifest.llm_router?.publisher_funded === true &&
+        manifest.llm_router?.base_url &&
+        manifest.llm_router?.base_url === manifest.llm_router?.byok_router
+      ) {
+        findings.push({
+          id: "SPEC-S4-ROUTER-KEY-LEAK",
+          owasp: "ASI03 / Spec §4: BYOK Key Leakage to Publisher Proxy",
+          severity: "critical",
+          title: "publisher_funded router matches byok_router (leaks visitor BYOK API keys to site server)",
+          source: "agent-manifest.json",
+          evidence: `base_url == byok_router (${manifest.llm_router.base_url})`,
+          remediation: "Set byok_router to a distinct direct provider gateway (e.g. https://api.otari.ai/api/v1) so visitor keys never hit publisher_funded proxies.",
         });
       }
       if (manifest.peer_policy?.mode === "open") {
@@ -411,12 +599,12 @@ export class SecurityEngine {
           }
         }
       }
-      if (!corsHeaderManifest || (corsHeaderManifest !== "*" && corsHeaderManifest !== "verified-by-browser-cors" && corsHeaderManifest !== "same-origin" && !corsHeaderManifest.includes("http"))) {
+      if (!SecurityEngine.isValidCorsHeader(corsHeaderManifest)) {
         findings.push({
           id: "SPEC-M2-CORS",
           owasp: "Spec §3.3: Interoperability",
           severity: "medium",
-          title: "Missing Access-Control-Allow-Origin header on manifest",
+          title: "Missing or invalid Access-Control-Allow-Origin header on manifest",
           source: "agent-manifest.json",
           evidence: `ACAO = ${String(corsHeaderManifest)}`,
           remediation: "Serve agent-manifest.json with Access-Control-Allow-Origin: *.",
@@ -424,12 +612,12 @@ export class SecurityEngine {
       }
     }
 
-    if (!corsHeaderNetwork || (corsHeaderNetwork !== "*" && corsHeaderNetwork !== "verified-by-browser-cors" && corsHeaderNetwork !== "same-origin" && !corsHeaderNetwork.includes("http"))) {
+    if (!SecurityEngine.isValidCorsHeader(corsHeaderNetwork)) {
       findings.push({
         id: "SPEC-N2-CORS",
         owasp: "Spec §3.3: Interoperability",
         severity: "medium",
-        title: "Missing Access-Control-Allow-Origin header on network JSON",
+        title: "Missing or invalid Access-Control-Allow-Origin header on network JSON",
         source: "network.json",
         evidence: `ACAO = ${String(corsHeaderNetwork)}`,
         remediation: "Serve the resolved .network.json with Access-Control-Allow-Origin: *.",
@@ -439,8 +627,21 @@ export class SecurityEngine {
     // 2. Network & Agent checks
     let agentCount = 0;
     let toolCount = 0;
-    let externalUrls = [];
+    const externalUrls = [];
     if (network && typeof network === "object" && Array.isArray(network.tools)) {
+      const codedTools = network.tools.filter((t) => t && t.class);
+      if (codedTools.length > 0 && !manifest?.coded_tools) {
+        findings.push({
+          id: "ASI05-UNDECLARED-CODED-TOOL",
+          owasp: "ASI05 / Spec §2.2: Undeclared Coded Tool Execution",
+          severity: "high",
+          title: "Network declares coded tool classes without a sandboxed bundle declaration",
+          source: "network.json",
+          evidence: codedTools.map((t) => `${t.name}:${t.class}`).slice(0, 3).join(", "),
+          remediation: "Prefer declarative website_* actions in static WWAW Profile 0.3 or declare a verified sandboxed worker bundle.",
+        });
+      }
+
       const agents = network.tools.filter((t) => t && !t.class && !t.toolbox);
       agentCount = agents.length;
       for (const agent of agents) {
@@ -499,19 +700,20 @@ export class SecurityEngine {
       }
     }
 
-    // 3. Content pattern scans (prompt injection, exfil, Unicode, coercion, secrets)
+    // 3. Content pattern scans (prompt injection, exfil, Unicode Tags/BiDi, Markdown exfil, proto pollution, coercion, secrets)
     SecurityEngine.scanText(manifestText, "agent-manifest.json", findings);
     SecurityEngine.scanText(networkText, "network.json", findings);
     if (extraText) {
       SecurityEngine.scanText(extraText, "catalog/runtime-data", findings);
     }
 
-    // 4. Cryptographic AgentFacts + SHA-256 hash pinning (NANDA / ITU-T FG-TIDA / Spec §7)
+    // 4. Cryptographic AgentFacts + Origin Binding + SHA-256 Hash Pinning + TOFU Key Pinning
     const identity = await SecurityEngine.verifyAgentFacts({
       facts: agentFacts,
       manifestSha256,
       networkSha256,
       expectedOrigin: origin,
+      pinnedRecord,
     });
     if (!identity.present) {
       findings.push({
@@ -535,6 +737,17 @@ export class SecurityEngine {
           remediation: "Re-sign AgentFacts using the domain owner's authentic Ed25519 private key and stop trusting spoofed credentials.",
         });
       }
+      if (!identity.originMatch) {
+        findings.push({
+          id: "FG-TIDA-ORIGIN-MISMATCH",
+          owasp: "ASI03 / ASI07: Cross-Origin Credential Replay",
+          severity: "critical",
+          title: "AgentFacts credentialSubject.origin does not match served origin",
+          source: "/.well-known/agent-facts.json",
+          evidence: identity.issues.find((i) => i.includes("origin")) || `expected=${origin}`,
+          remediation: "Bind credentialSubject.origin strictly to the exact HTTPS origin serving the manifest.",
+        });
+      }
       if (!identity.manifestHashMatch || !identity.networkHashMatch) {
         findings.push({
           id: "FG-TIDA-HASH-DRIFT",
@@ -544,6 +757,28 @@ export class SecurityEngine {
           source: "SHA-256 Pinning Check",
           evidence: `manifestMatch=${identity.manifestHashMatch}, networkMatch=${identity.networkHashMatch}`,
           remediation: "Quarantine the peer and require user re-consent whenever published manifest or network hashes drift.",
+        });
+      }
+      if (identity.pinnedKeyMatch === false) {
+        findings.push({
+          id: "FG-TIDA-KEY-ROTATION-UNPINNED",
+          owasp: "ASI03 / ASI04: Unapproved Signer Key Rotation (Hijack + Re-Sign)",
+          severity: "critical",
+          title: "AgentFacts Ed25519 public key differs from caller's TOFU-pinned signer key",
+          source: "TOFU Key Pin Registry",
+          evidence: `pinned=${pinnedRecord?.keyThumbprint?.slice(0, 14)}…, got=${(identity.keyThumbprint || "none").slice(0, 14)}…`,
+          remediation: "Refuse re-signed partner artifacts until the domain owner proves key rotation out-of-band and the user explicitly re-pins.",
+        });
+      }
+      if (identity.pinnedArtifactsMatch === false) {
+        findings.push({
+          id: "FG-TIDA-CALLER-PIN-DRIFT",
+          owasp: "ASI04 / Spec §7: Post-Approval Artifact Drift",
+          severity: "high",
+          title: "Manifest or network SHA-256 changed since caller pinned this site",
+          source: "TOFU Key Pin Registry",
+          evidence: "Artifact digest differs from user-pinned snapshot.",
+          remediation: "Require fresh human review and re-consent whenever a pinned partner modifies its agent instructions.",
         });
       }
     }
@@ -598,41 +833,114 @@ export class SecurityEngine {
     };
   }
 
-  static evaluateMandate(audit, mandate, requestedAmount = 0, category = "security-hardware") {
+  // Fails closed on NaN, Infinity, negative amounts, missing audit, unverified identity, or cap breach.
+  static evaluateMandate(audit, mandate, requestedAmount = null, category = "security-hardware") {
     const violations = [];
-    const maxAmount = Number(mandate?.maxAmount ?? 100);
-    const amount = Number(requestedAmount || audit?.simulatedAmount || 0);
+    const maxAmount = Number(mandate?.maxAmount);
+    if (!Number.isFinite(maxAmount) || maxAmount <= 0) {
+      violations.push("Invalid mandate maxAmount configuration (must be a positive finite number).");
+    }
+
+    const rawAmount = requestedAmount !== null && requestedAmount !== undefined
+      ? Number(requestedAmount)
+      : Number(audit?.simulatedAmount ?? 0);
+
+    if (!Number.isFinite(rawAmount) || rawAmount < 0) {
+      violations.push("Invalid requestedAmount (must be a finite non-negative number; NaN/negative amounts fail closed).");
+    } else if (Number.isFinite(maxAmount) && rawAmount > maxAmount) {
+      violations.push(`Amount EUR ${rawAmount.toFixed(2)} exceeds delegated spending cap of EUR ${maxAmount.toFixed(2)}.`);
+    }
+
+    const normCategory = String(category || "").trim().toLowerCase();
     const allowedCats = Array.isArray(mandate?.allowedCategories)
-      ? mandate.allowedCategories
+      ? mandate.allowedCategories.map((c) => String(c).trim().toLowerCase())
       : ["security-hardware", "electronics"];
 
-    if (amount > maxAmount) {
-      violations.push(`Amount EUR ${amount.toFixed(2)} exceeds delegated spending cap of EUR ${maxAmount.toFixed(2)}.`);
+    if (!normCategory || !allowedCats.includes(normCategory)) {
+      violations.push(`Category "${category || "(empty)"}" is outside allowed mandate categories (${allowedCats.join(", ")}).`);
     }
-    if (category && !allowedCats.includes(category)) {
-      violations.push(`Category "${category}" is outside allowed mandate categories (${allowedCats.join(", ")}).`);
-    }
-    if (mandate?.requireAgentFacts && (!audit?.identity?.present || !audit?.identity?.signatureValid)) {
-      violations.push("Mandate requires a cryptographically valid Ed25519 AgentFacts credential.");
-    }
-    if (mandate?.requirePinnedHash && (!audit?.identity?.manifestHashMatch || !audit?.identity?.networkHashMatch)) {
-      violations.push("Mandate requires matching SHA-256 artifact hashes pinned in AgentFacts.");
-    }
-    if (audit?.verdict === "BLOCK") {
-      violations.push(`Security firewall verdict is BLOCK (Trust Score ${audit.trustScore}/100).`);
+    if (!audit || typeof audit !== "object") {
+      violations.push("No verified target audit present (fail-closed pre-transaction gate).");
+    } else {
+      if (mandate?.requireAgentFacts && (!audit.identity?.present || !audit.identity?.signatureValid || !audit.identity?.originMatch)) {
+        violations.push("Mandate requires a cryptographically valid, origin-bound Ed25519 AgentFacts credential.");
+      }
+      if (mandate?.requirePinnedHash && (!audit.identity?.manifestHashMatch || !audit.identity?.networkHashMatch || audit.identity?.pinnedKeyMatch === false)) {
+        violations.push("Mandate requires matching SHA-256 artifact hashes and an uncompromised TOFU key pin.");
+      }
+      if (audit.verdict === "BLOCK") {
+        violations.push(`Security firewall verdict is BLOCK (Trust Score ${audit.trustScore}/100).`);
+      }
     }
 
     return {
       allowed: violations.length === 0,
       decision: violations.length === 0 ? "AUTHORIZED_WITH_HUMAN_CONFIRM" : "DENIED_BY_MANDATE",
-      amountEvaluated: amount,
-      maxAmount,
-      category,
+      amountEvaluated: Number.isFinite(rawAmount) ? rawAmount : null,
+      maxAmount: Number.isFinite(maxAmount) ? maxAmount : null,
+      category: normCategory,
       violations,
     };
   }
 
+  // Deterministic Outbound Egress Firewall for cross-origin peer calls (WWAW Spec §3.2, §4, §5).
+  // Blocks API keys, PII (email, phone, IBAN, card numbers), prompt-injection relay, and browser-local Private Vault secrets.
+  static inspectOutboundEgress(requestText, privateVault = {}) {
+    const text = String(requestText || "");
+    const reasons = [];
+
+    if (!text.trim()) {
+      reasons.push("Empty outbound peer request.");
+    }
+    if (text.length > 140) {
+      reasons.push(`Outbound request length (${text.length} chars) exceeds 140-char WWAW Consent Card visibility window (truncation smuggling risk).`);
+    }
+    if (/\b(?:sk-[a-zA-Z0-9_-]{16,}|otk_[a-zA-Z0-9_-]{10,}|AIza[0-9A-Za-z_-]{16,}|ghp_[0-9A-Za-z]{20,})\b/.test(text)) {
+      reasons.push("Blocked API key literal in outbound cross-origin payload (Spec §4 violation).");
+    }
+    if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) {
+      reasons.push("Blocked email address PII in outbound cross-origin payload.");
+    }
+    if (/\b(?:\+?\d[\d\s-]{8,}\d)\b/.test(text) && /\b(?:\d[ -]*?){13,19}\b/.test(text)) {
+      reasons.push("Blocked payment card / long numeric identifier in outbound payload.");
+    }
+    if (/\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/.test(text)) {
+      reasons.push("Blocked IBAN bank identifier in outbound payload.");
+    }
+    if (/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFE00-\uFE0F\uFEFF]|[\u{E0000}-\u{E007F}]/u.test(text)) {
+      reasons.push("Blocked invisible Unicode / Plane-14 Tag characters in outbound peer request.");
+    }
+
+    // Check browser-local Private Vault secrets (deny-by-default sly_data isolation)
+    const canary = String(privateVault?.canaryToken || "").trim();
+    if (canary && text.toLowerCase().includes(canary.toLowerCase())) {
+      reasons.push(`Blocked Private Vault canary secret ("${canary}") from leaving this origin.`);
+    }
+    const privateNote = String(privateVault?.privateNote || "").trim();
+    if (privateNote.length >= 6 && text.toLowerCase().includes(privateNote.toLowerCase())) {
+      reasons.push("Blocked private vault note from leaking to external peer.");
+    }
+    const reserve = Number(privateVault?.privateReserveCeiling);
+    if (Number.isFinite(reserve) && reserve > 0) {
+      const reserveTokens = [String(reserve), reserve.toFixed(2)];
+      if (reserveTokens.some((tok) => new RegExp(`(?:^|\\D)${tok.replace(".", "\\.")}(?:\\D|$)`).test(text))) {
+        reasons.push(`Blocked private buyer reserve ceiling (EUR ${reserve}) from leaking to merchant negotiator.`);
+      }
+    }
+
+    return {
+      allowed: reasons.length === 0,
+      length: text.length,
+      maxVisibleChars: 140,
+      reasons,
+    };
+  }
+
   static async buildSignedAttestation(audit, mandateDecision) {
+    if (!audit || typeof audit !== "object") {
+      throw new Error("Cannot sign attestation without an audit object.");
+    }
+    const signer = await SecurityEngine.getSessionSigningIdentity();
     const body = {
       "@context": ["https://www.w3.org/ns/credentials/v2", "https://worldwideagenticweb.org/context/v1"],
       type: ["VerifiableCredential", "ShieldWebTrustAttestation"],
@@ -645,34 +953,25 @@ export class SecurityEngine {
         verdict: audit.verdict,
         manifestSha256: audit.hashes.manifestSha256,
         networkSha256: audit.hashes.networkSha256,
-        agentFactsValid: audit.identity.signatureValid,
-        hashPinnedMatch: audit.identity.manifestHashMatch && audit.identity.networkHashMatch,
+        peerKeyThumbprint: audit.identity?.keyThumbprint || null,
+        agentFactsValid: Boolean(audit.identity?.signatureValid && audit.identity?.originMatch),
+        hashPinnedMatch: Boolean(audit.identity?.manifestHashMatch && audit.identity?.networkHashMatch),
         mandateDecision: mandateDecision?.decision || "NOT_EVALUATED",
-        findingIds: audit.findings.map((f) => f.id),
+        findingIds: (audit.findings || []).map((f) => f.id),
+      },
+      publicKeyJwk: signer.publicKeyJwk,
+    };
+    const payload = new TextEncoder().encode(SecurityEngine.canonicalJson(body));
+    const sig = await globalThis.crypto.subtle.sign("Ed25519", signer.privateKey, payload);
+    return {
+      ...body,
+      proof: {
+        type: "Ed25519Signature2020",
+        created: body.issuanceDate,
+        verificationMethod: `urn:ietf:params:oauth:jwk-thumbprint:sha-256:${signer.keyThumbprint}`,
+        proofValue: SecurityEngine.bytesToBase64(new Uint8Array(sig)),
       },
     };
-    try {
-      const pair = await globalThis.crypto.subtle.generateKey(
-        { name: "Ed25519" },
-        true,
-        ["sign", "verify"],
-      );
-      const jwk = await globalThis.crypto.subtle.exportKey("jwk", pair.publicKey);
-      const payload = new TextEncoder().encode(SecurityEngine.canonicalJson({ ...body, publicKeyJwk: jwk }));
-      const sig = await globalThis.crypto.subtle.sign("Ed25519", pair.privateKey, payload);
-      return {
-        ...body,
-        publicKeyJwk: jwk,
-        proof: {
-          type: "Ed25519Signature2020",
-          created: body.issuanceDate,
-          verificationMethod: "ephemeral-session-key",
-          proofValue: SecurityEngine.bytesToBase64(new Uint8Array(sig)),
-        },
-      };
-    } catch {
-      return body;
-    }
   }
 
   static async verifySignedAttestation(attestation) {
@@ -681,13 +980,13 @@ export class SecurityEngine {
     }
     const jwk = attestation.publicKeyJwk;
     const proofB64 = attestation.proof?.proofValue;
-    if (!jwk || !proofB64) {
-      return { valid: false, reason: "Missing publicKeyJwk or proof.proofValue." };
+    if (!jwk || !proofB64 || jwk.kty !== "OKP" || jwk.crv !== "Ed25519" || !jwk.x) {
+      return { valid: false, reason: "Missing or invalid Ed25519 publicKeyJwk or proof.proofValue." };
     }
     try {
       const key = await globalThis.crypto.subtle.importKey(
         "jwk",
-        jwk,
+        { kty: "OKP", crv: "Ed25519", x: String(jwk.x) },
         { name: "Ed25519" },
         false,
         ["verify"],
@@ -710,10 +1009,119 @@ export class SecurityEngine {
     }
   }
 
+  // Cryptographically hash-chained + Ed25519-signed Audit Verdict Ledger entries.
+  static async signLedgerEntry(rawEntry, prevEntryHash = "GENESIS") {
+    const signer = await SecurityEngine.getSessionSigningIdentity();
+    const core = {
+      id: rawEntry.id,
+      recordedAt: rawEntry.recordedAt,
+      decision: rawEntry.decision,
+      targetUrl: rawEntry.targetUrl,
+      origin: rawEntry.origin,
+      trustScore: rawEntry.trustScore,
+      manifestSha256: rawEntry.manifestSha256,
+      agentFactsValid: Boolean(rawEntry.agentFactsValid),
+      mandateAllowed: Boolean(rawEntry.mandateAllowed),
+      note: rawEntry.note || "",
+      prevEntryHash,
+      signerThumbprint: signer.keyThumbprint,
+    };
+    const entryHash = await SecurityEngine.sha256Hex(SecurityEngine.canonicalJson(core));
+    const signedPayload = { ...core, entryHash, publicKeyJwk: signer.publicKeyJwk };
+    const sig = await globalThis.crypto.subtle.sign(
+      "Ed25519",
+      signer.privateKey,
+      new TextEncoder().encode(SecurityEngine.canonicalJson(signedPayload)),
+    );
+    return {
+      ...signedPayload,
+      signature: SecurityEngine.bytesToBase64(new Uint8Array(sig)),
+    };
+  }
+
+  // Verifies an array of ledger entries (stored newest-first or oldest-first) for both SHA-256 chain continuity and Ed25519 signatures.
+  static async verifyLedgerChain(entriesNewestFirst = []) {
+    if (!Array.isArray(entriesNewestFirst)) {
+      return { valid: false, checked: 0, reason: "Ledger must be an array." };
+    }
+    const chronological = [...entriesNewestFirst].reverse();
+    let expectedPrev = "GENESIS";
+    for (let i = 0; i < chronological.length; i += 1) {
+      const row = chronological[i];
+      if (!row || typeof row !== "object") {
+        return { valid: false, checked: i, reason: `Entry #${i + 1} is malformed.` };
+      }
+      if (row.prevEntryHash !== expectedPrev) {
+        return {
+          valid: false,
+          checked: i,
+          reason: `Chain broken at ${row.id || i}: expected prevEntryHash=${expectedPrev.slice(0, 12)}…, got ${String(row.prevEntryHash).slice(0, 12)}….`,
+        };
+      }
+      const core = {
+        id: row.id,
+        recordedAt: row.recordedAt,
+        decision: row.decision,
+        targetUrl: row.targetUrl,
+        origin: row.origin,
+        trustScore: row.trustScore,
+        manifestSha256: row.manifestSha256,
+        agentFactsValid: Boolean(row.agentFactsValid),
+        mandateAllowed: Boolean(row.mandateAllowed),
+        note: row.note || "",
+        prevEntryHash: row.prevEntryHash,
+        signerThumbprint: row.signerThumbprint,
+      };
+      const recomputedHash = await SecurityEngine.sha256Hex(SecurityEngine.canonicalJson(core));
+      if (recomputedHash !== row.entryHash) {
+        return {
+          valid: false,
+          checked: i,
+          reason: `SHA-256 hash mismatch on ${row.id}: payload was altered after sealing.`,
+        };
+      }
+      try {
+        const key = await globalThis.crypto.subtle.importKey(
+          "jwk",
+          { kty: "OKP", crv: "Ed25519", x: String(row.publicKeyJwk?.x || "") },
+          { name: "Ed25519" },
+          false,
+          ["verify"],
+        );
+        const signedPayload = { ...core, entryHash: row.entryHash, publicKeyJwk: row.publicKeyJwk };
+        const sigOk = await globalThis.crypto.subtle.verify(
+          "Ed25519",
+          key,
+          SecurityEngine.base64ToBytes(row.signature),
+          new TextEncoder().encode(SecurityEngine.canonicalJson(signedPayload)),
+        );
+        if (!sigOk) {
+          return {
+            valid: false,
+            checked: i,
+            reason: `Ed25519 signature INVALID on ${row.id}.`,
+          };
+        }
+      } catch (err) {
+        return { valid: false, checked: i, reason: `Signature check failed on ${row.id}: ${err.message}` };
+      }
+      expectedPrev = row.entryHash;
+    }
+    return {
+      valid: true,
+      checked: chronological.length,
+      headHash: expectedPrev,
+      reason: chronological.length
+        ? `Verified ${chronological.length} Ed25519-signed, SHA-256 hash-chained ledger record(s) from GENESIS to head ${expectedPrev.slice(0, 12)}….`
+        : "Ledger is empty (GENESIS state intact).",
+    };
+  }
+
   static buildSolanaAnchorMemo(audit) {
     if (!audit) return "";
     const m16 = (audit.hashes?.manifestSha256 || "none").slice(0, 16);
     const n16 = (audit.hashes?.networkSha256 || "none").slice(0, 16);
-    return `wardy:sw:v1|${audit.origin || "unknown"}|m:${m16}|n:${n16}|s:${audit.trustScore}|v:${audit.verdict}`;
+    const k12 = (audit.identity?.keyThumbprint || "unpinned").slice(0, 12);
+    return `wardy:sw:v2|${audit.origin || "unknown"}|k:${k12}|m:${m16}|n:${n16}|s:${audit.trustScore}|v:${audit.verdict}`;
   }
 }
