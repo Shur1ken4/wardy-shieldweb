@@ -125,6 +125,20 @@
         <h2>Audit Report</h2>
         <div id="auditor-result-view"></div>
       </div>
+      <div class="card">
+        <h2>Verify Signed Attestation (JSON-LD) &amp; Optional Solana Anchor Memo</h2>
+        <p class="muted">Paste any downloaded <code>shieldweb-attestation-*.jsonld</code> file to verify its Ed25519 signature live via WebCrypto. Zero server proxy, zero wallet required. The compact memo payload below can optionally be anchored on Solana devnet for immutable public auditability.</p>
+        <div class="preset-wrap">
+          <button type="button" id="btn-load-attestation" class="preset-btn">Load Latest Attestation</button>
+          <button type="button" id="btn-verify-attestation" class="btn-primary">Verify Ed25519 Signature</button>
+        </div>
+        <textarea id="attestation-input" class="attestation-box" rows="6" placeholder='{"type":["VerifiableCredential","ShieldWebTrustAttestation"], ...}'></textarea>
+        <p id="attestation-verify-status" class="feedback"></p>
+        <div class="memo-row">
+          <span class="muted">Deterministic Solana Memo Payload (optional devnet anchor):</span>
+          <code id="solana-memo-preview" class="finding-ev">Run an audit to generate memo digest.</code>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3: ARCHITECTURE & OTARI -->
@@ -170,10 +184,13 @@
           </thead>
           <tbody>
             <tr><td><code>ASI01</code></td><td>Agent Goal Hijack</td><td>Detects override directives, limit-bypass phrases, and exfiltration instructions in manifests/networks/catalog text.</td></tr>
+            <tr><td><code>ASI02</code></td><td>Tool Misuse</td><td>Flags instructions promoting auto-confirm / skipping user confirmation on sensitive actions.</td></tr>
             <tr><td><code>ASI03</code></td><td>Identity &amp; Privilege Abuse</td><td>Flags <code>peer_policy.mode: "open"</code>, wildcard <code>sly_data</code> rules, embedded API keys, and invalid <code>AgentFacts</code> credentials.</td></tr>
             <tr><td><code>ASI04</code></td><td>Agentic Supply Chain</td><td>Computes live SHA-256 digests and flags unpinned or drifted artifacts and suspicious external MCP/peer URLs.</td></tr>
-            <tr><td><code>ASI06</code></td><td>Memory &amp; Context Poisoning</td><td>Detects invisible zero-width and bidirectional Unicode override characters (<code>\u200B</code>, <code>\u202E</code>, etc.).</td></tr>
+            <tr><td><code>ASI05</code></td><td>Unexpected Code Execution</td><td>Blocks executable <code>javascript:</code>, <code>vbscript:</code>, and <code>data:text/html</code> URIs inside published artifacts.</td></tr>
+            <tr><td><code>ASI06</code></td><td>Memory &amp; Context Poisoning</td><td>Detects invisible/escaped Unicode bidi overrides (<code>\u200B</code>, <code>\u202E</code>) <strong>and Base64-encoded prompt-injection blobs</strong>.</td></tr>
             <tr><td><code>ASI07</code></td><td>Insecure Inter-Agent Comms</td><td>Checks CORS headers, plain HTTP external peer/tool URLs, and verifies Ed25519 identity binding to the served origin.</td></tr>
+            <tr><td><code>ASI08</code></td><td>Cascading Agent Failures</td><td>Flags excessive <code>max_steps &gt; 30</code> budgets that amplify runaway loops and token drain.</td></tr>
             <tr><td><code>ASI09</code></td><td>Human-Agent Trust Exploitation</td><td>Catches coercive urgency, fake endorsements, CVV/OTP/seed-phrase solicitation, and deterministic spending-cap breaches.</td></tr>
           </tbody>
         </table>

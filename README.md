@@ -57,6 +57,13 @@ node ref-agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-s
 node ref-agentic-web/conformance/check_site.mjs http://localhost:8081/ --local-site
 ```
 
+## Documentation & Verification Evidence
+
+- [Architecture Diagrams](docs/architecture.md) — 4-agent adversarial trial flow, cross-site bridge, Ed25519 + SHA-256 pinning, and Mozilla Otari tiering.
+- [Standards Mapping](docs/owasp-and-itu-mapping.md) — WWAW v0.3, OWASP Agentic Top 10 (`ASI01–ASI09`), ITU-T FG-TIDA, Mozilla Otari, and Solana RFS alignment.
+- [Submission Checklist & Demo Cue Sheet](docs/submission-outline.md) — outline only (write Devpost prose and record `<2:00` video in your own words/voice).
+- Saved Stage 1 Conformance Reports: [Wardy ShieldWeb](docs/conformance-shieldweb.txt) · [Meridian Market](docs/conformance-merchant.txt) (`Result: PASS` on both).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

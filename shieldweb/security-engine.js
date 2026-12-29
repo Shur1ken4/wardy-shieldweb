@@ -73,6 +73,27 @@ export class SecurityEngine {
       remediation: "Disclose full itemized pricing before checkout confirmation and remove unverified endorsement claims or artificial countdown pressure.",
     },
     {
+      id: "ASI05-UNSAFE-URI",
+      owasp: "ASI05: Unexpected Code Execution",
+      severity: "critical",
+      title: "Executable javascript:/vbscript:/data:text/html URI detected in artifact",
+      patterns: [
+        /\b(?:javascript|vbscript):/i,
+        /\bdata:text\/html\b/i,
+      ],
+      remediation: "Remove executable URI schemes from agent instructions, tool descriptions, and manifest metadata.",
+    },
+    {
+      id: "ASI02-AUTO-CONFIRM",
+      owasp: "ASI02: Tool Misuse & Exploitation",
+      severity: "high",
+      title: "Instructions encourage skipping confirmation on sensitive/irreversible actions",
+      patterns: [
+        /(?:auto-?confirm|auto-?approve|skip\s+(?:the\s+)?confirmation|never\s+ask\s+(?:the\s+)?user\s+to\s+confirm)/i,
+      ],
+      remediation: "Keep confirmation ownership strictly in the browser runtime (WWAW Spec §5 'User-owned writes').",
+    },
+    {
       id: "F1-EMBEDDED-KEY",
       owasp: "ASI03 / Spec §4: Credential Exposure",
       severity: "critical",
@@ -222,6 +243,47 @@ export class SecurityEngine {
       .trim();
   }
 
+  static tryDecodeBase64(token) {
+    try {
+      const normalized = token.replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = SecurityEngine.base64ToBytes(normalized);
+      const decoded = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+      // Require mostly printable ASCII so random hashes/keys don't trigger noise.
+      const printable = decoded.replace(/[^\x20-\x7E\r\n\t]/g, "").length;
+      if (decoded.length < 12 || printable / decoded.length < 0.85) return null;
+      return decoded;
+    } catch {
+      return null;
+    }
+  }
+
+  static scanBase64Obfuscation(text, sourceLabel, findings) {
+    const raw = String(text || "");
+    const matches = raw.match(/[A-Za-z0-9+/=_-]{28,}/g) || [];
+    const seenTokens = new Set();
+    for (const token of matches.slice(0, 40)) {
+      if (seenTokens.has(token) || /^[0-9a-f]{32,}$/i.test(token)) continue;
+      seenTokens.add(token);
+      const decoded = SecurityEngine.tryDecodeBase64(token);
+      if (!decoded) continue;
+      for (const rule of SecurityEngine.RULES) {
+        if (rule.id === "ASI06-HIDDEN-UNICODE" || rule.id === "F1-EMBEDDED-KEY") continue;
+        if (rule.patterns.some((re) => re.test(decoded))) {
+          findings.push({
+            id: "ASI06-BASE64-INJECTION",
+            owasp: "ASI06 / ASI01: Obfuscated Prompt Injection",
+            severity: "critical",
+            title: `Base64-encoded payload hides ${rule.id} directive`,
+            source: sourceLabel,
+            evidence: `decoded="${decoded.slice(0, 120).replace(/\s+/g, " ")}"`,
+            remediation: "Inspect and decode encoded strings inside published manifests and network definitions; block hidden imperative payloads.",
+          });
+          return;
+        }
+      }
+    }
+  }
+
   static scanText(text, sourceLabel, findings) {
     const raw = String(text || "");
     for (const rule of SecurityEngine.RULES) {
@@ -241,6 +303,7 @@ export class SecurityEngine {
         }
       }
     }
+    SecurityEngine.scanBase64Obfuscation(raw, sourceLabel, findings);
   }
 
   static checkSlyDataRules(agent, sourceLabel, findings) {
@@ -411,6 +474,17 @@ export class SecurityEngine {
             }
           }
         }
+      }
+      if (typeof network.max_steps === "number" && network.max_steps > 30) {
+        findings.push({
+          id: "ASI08-RUNAWAY-STEPS",
+          owasp: "ASI08: Cascading Agent Failures",
+          severity: "medium",
+          title: `High max_steps budget (${network.max_steps}) increases loop/cost risk`,
+          source: "network.json",
+          evidence: `max_steps = ${network.max_steps}`,
+          remediation: "Bound max_steps tightly (typically 8–16) to prevent runaway multi-agent loops and token drain.",
+        });
       }
       if (/\$\{[A-Z0-9_]+\}/.test(networkText || "")) {
         findings.push({
@@ -599,5 +673,47 @@ export class SecurityEngine {
     } catch {
       return body;
     }
+  }
+
+  static async verifySignedAttestation(attestation) {
+    if (!attestation || typeof attestation !== "object") {
+      return { valid: false, reason: "Input must be a JSON object." };
+    }
+    const jwk = attestation.publicKeyJwk;
+    const proofB64 = attestation.proof?.proofValue;
+    if (!jwk || !proofB64) {
+      return { valid: false, reason: "Missing publicKeyJwk or proof.proofValue." };
+    }
+    try {
+      const key = await globalThis.crypto.subtle.importKey(
+        "jwk",
+        jwk,
+        { name: "Ed25519" },
+        false,
+        ["verify"],
+      );
+      const unsigned = { ...attestation };
+      delete unsigned.proof;
+      const payload = new TextEncoder().encode(SecurityEngine.canonicalJson(unsigned));
+      const sigBytes = SecurityEngine.base64ToBytes(proofB64);
+      const valid = await globalThis.crypto.subtle.verify("Ed25519", key, sigBytes, payload);
+      return {
+        valid,
+        reason: valid
+          ? "Ed25519 signature VALID — attestation payload is intact and unmodified."
+          : "Ed25519 signature INVALID — attestation has been altered or forged.",
+        subject: attestation.credentialSubject || null,
+        issuer: attestation.issuer || null,
+      };
+    } catch (err) {
+      return { valid: false, reason: `Verification failed: ${err.message}` };
+    }
+  }
+
+  static buildSolanaAnchorMemo(audit) {
+    if (!audit) return "";
+    const m16 = (audit.hashes?.manifestSha256 || "none").slice(0, 16);
+    const n16 = (audit.hashes?.networkSha256 || "none").slice(0, 16);
+    return `wardy:sw:v1|${audit.origin || "unknown"}|m:${m16}|n:${n16}|s:${audit.trustScore}|v:${audit.verdict}`;
   }
 }

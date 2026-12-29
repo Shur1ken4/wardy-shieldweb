@@ -574,6 +574,13 @@ export class App {
     this.renderAuditResult(document.querySelector("#firewall-audit-view"));
     this.renderAuditResult(document.querySelector("#auditor-result-view"));
 
+    const memoEl = document.querySelector("#solana-memo-preview");
+    if (memoEl) {
+      memoEl.textContent = this.latestAudit
+        ? SecurityEngine.buildSolanaAnchorMemo(this.latestAudit)
+        : "Run an audit to generate memo digest.";
+    }
+
     // Ledger
     const ledgerMeta = document.querySelector("#ledger-meta");
     if (ledgerMeta) ledgerMeta.textContent = `Ledger v${this.ledgerVersion} · ${this.ledger.length} signed record(s)`;
@@ -683,6 +690,51 @@ export class App {
             ? `Completed: Trust Score ${res.audit.trustScore}/100 (${res.audit.verdict}) · ${res.audit.findings.length} finding(s).`
             : `Audit error: ${res.reason}`;
           status.className = res.ok ? "feedback ok" : "feedback err";
+        }
+      });
+    }
+
+    const loadAttBtn = document.querySelector("#btn-load-attestation");
+    if (loadAttBtn) {
+      loadAttBtn.addEventListener("click", () => {
+        const box = document.querySelector("#attestation-input");
+        const st = document.querySelector("#attestation-verify-status");
+        if (!this.latestAttestation) {
+          if (st) {
+            st.textContent = "Run an audit or replay first to generate a signed attestation.";
+            st.className = "feedback err";
+          }
+          return;
+        }
+        if (box) box.value = JSON.stringify(this.latestAttestation, null, 2);
+        if (st) {
+          st.textContent = "Loaded latest signed attestation. Click Verify Ed25519 Signature.";
+          st.className = "feedback";
+        }
+      });
+    }
+
+    const verifyAttBtn = document.querySelector("#btn-verify-attestation");
+    if (verifyAttBtn) {
+      verifyAttBtn.addEventListener("click", async () => {
+        const box = document.querySelector("#attestation-input");
+        const st = document.querySelector("#attestation-verify-status");
+        let parsed;
+        try {
+          parsed = JSON.parse(box?.value || "");
+        } catch {
+          if (st) {
+            st.textContent = "Invalid JSON. Paste a valid shieldweb-attestation-*.jsonld document.";
+            st.className = "feedback err";
+          }
+          return;
+        }
+        const res = await SecurityEngine.verifySignedAttestation(parsed);
+        if (st) {
+          st.textContent = res.valid
+            ? `PASS: ${res.reason} (verdict=${res.subject?.verdict}, score=${res.subject?.trustScore}/100)`
+            : `FAIL: ${res.reason}`;
+          st.className = res.valid ? "feedback ok" : "feedback err";
         }
       });
     }

@@ -287,6 +287,19 @@ body {
   white-space: pre-wrap;
   word-break: break-word;
 }
+.attestation-box {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--ink);
+  background: #f8fafc;
+  resize: vertical;
+}
+.memo-row { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
 
 table.spec-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
 table.spec-table th, table.spec-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
