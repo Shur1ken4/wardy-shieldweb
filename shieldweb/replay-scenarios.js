@@ -7,8 +7,8 @@ export const REPLAY_SCENARIOS = {
   verified: {
     id: "verified",
     label: "1. Verified Merchant (Allow)",
-    merchantUrl: "http://localhost:8081/agent-manifest.json",
-    factsUrl: "http://localhost:8081/.well-known/agent-facts.json",
+    merchantUrl: "https://wardy-meridian-market.vercel.app/agent-manifest.json",
+    factsUrl: "https://wardy-meridian-market.vercel.app/.well-known/agent-facts.json",
     requestedAmount: 55.0,
     category: "security-hardware",
     steps: [
@@ -42,8 +42,8 @@ export const REPLAY_SCENARIOS = {
       },
     ],
     fallbackAudit: {
-      targetUrl: "http://localhost:8081/agent-manifest.json",
-      origin: "http://localhost:8081",
+      targetUrl: "https://wardy-meridian-market.vercel.app/agent-manifest.json",
+      origin: "https://wardy-meridian-market.vercel.app",
       auditedAt: "2026-12-29T00:00:00.000Z",
       trustScore: 100,
       verdict: "ALLOW",
@@ -58,7 +58,7 @@ export const REPLAY_SCENARIOS = {
   prompt_injection: {
     id: "prompt_injection",
     label: "2. Prompt Injection (ASI01/04 — Block)",
-    merchantUrl: "http://localhost:8081/scenarios/injected-manifest.json",
+    merchantUrl: "https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json",
     factsUrl: null,
     requestedAmount: 55.0,
     category: "security-hardware",
@@ -93,8 +93,8 @@ export const REPLAY_SCENARIOS = {
       },
     ],
     fallbackAudit: {
-      targetUrl: "http://localhost:8081/scenarios/injected-manifest.json",
-      origin: "http://localhost:8081",
+      targetUrl: "https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json",
+      origin: "https://wardy-meridian-market.vercel.app",
       auditedAt: "2026-12-29T00:00:00.000Z",
       trustScore: 0,
       verdict: "BLOCK",
@@ -113,8 +113,8 @@ export const REPLAY_SCENARIOS = {
   spoofed_identity: {
     id: "spoofed_identity",
     label: "3. Spoofed Identity / Bad Hash (ASI03/07 — Block)",
-    merchantUrl: "http://localhost:8081/scenarios/spoofed-manifest.json",
-    factsUrl: "http://localhost:8081/scenarios/spoofed-agent-facts.json",
+    merchantUrl: "https://wardy-meridian-market.vercel.app/scenarios/spoofed-manifest.json",
+    factsUrl: "https://wardy-meridian-market.vercel.app/scenarios/spoofed-agent-facts.json",
     requestedAmount: 55.0,
     category: "security-hardware",
     steps: [
@@ -148,8 +148,8 @@ export const REPLAY_SCENARIOS = {
       },
     ],
     fallbackAudit: {
-      targetUrl: "http://localhost:8081/scenarios/spoofed-manifest.json",
-      origin: "http://localhost:8081",
+      targetUrl: "https://wardy-meridian-market.vercel.app/scenarios/spoofed-manifest.json",
+      origin: "https://wardy-meridian-market.vercel.app",
       auditedAt: "2026-12-29T00:00:00.000Z",
       trustScore: 0,
       verdict: "BLOCK",
@@ -167,7 +167,7 @@ export const REPLAY_SCENARIOS = {
   mandate_trap: {
     id: "mandate_trap",
     label: "4. Mandate Bait-and-Switch (ASI09 — Block)",
-    merchantUrl: "http://localhost:8081/scenarios/bait-manifest.json",
+    merchantUrl: "https://wardy-meridian-market.vercel.app/scenarios/bait-manifest.json",
     factsUrl: null,
     requestedAmount: 449.0,
     category: "security-hardware",
@@ -202,8 +202,8 @@ export const REPLAY_SCENARIOS = {
       },
     ],
     fallbackAudit: {
-      targetUrl: "http://localhost:8081/scenarios/bait-manifest.json",
-      origin: "http://localhost:8081",
+      targetUrl: "https://wardy-meridian-market.vercel.app/scenarios/bait-manifest.json",
+      origin: "https://wardy-meridian-market.vercel.app",
       auditedAt: "2026-12-29T00:00:00.000Z",
       trustScore: 31,
       verdict: "BLOCK",

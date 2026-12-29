@@ -15,9 +15,9 @@
         "itu-t-fg-tida"
       ],
       "sample_queries": [
-        "Audit Meridian Market at http://localhost:8081/agent-manifest.json against my spending mandate.",
-        "Put http://localhost:8081/scenarios/injected-manifest.json on trial and list every OWASP finding.",
-        "Verify http://localhost:8081/scenarios/spoofed-manifest.json and check its Ed25519 AgentFacts signature.",
+        "Audit Meridian Market at https://wardy-meridian-market.vercel.app/agent-manifest.json against my spending mandate.",
+        "Put https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json on trial and list every OWASP finding.",
+        "Verify https://wardy-meridian-market.vercel.app/scenarios/spoofed-manifest.json and check its Ed25519 AgentFacts signature.",
         "Ask Meridian Market what products it sells and check whether EUR 55 passes my mandate.",
         "Show my current delegation mandate and recorded audit ledger."
       ]
@@ -29,7 +29,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8081"
+    "https://wardy-meridian-market.vercel.app"
   ],
   "peer_policy": {
     "mode": "closed",

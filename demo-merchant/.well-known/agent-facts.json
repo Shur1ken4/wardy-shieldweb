@@ -8,10 +8,10 @@
     "AgentFacts"
   ],
   "issuer": "did:web:meridian-market.example",
-  "issuanceDate": "2026-12-29T03:07:13.336Z",
+  "issuanceDate": "2026-12-29T23:32:15.989Z",
   "credentialSubject": {
-    "id": "did:web:localhost:8081:meridian_market",
-    "origin": "http://localhost:8081",
+    "id": "did:web:wardy-meridian-market.vercel.app:meridian_market",
+    "origin": "https://wardy-meridian-market.vercel.app",
     "network": "meridian_market",
     "brand": "Meridian Market",
     "owner": "Meridian Market Reference Storefront (Open Agentic Web Demo)",
@@ -21,8 +21,8 @@
       "demo-cart",
       "human-confirmed-demo-checkout"
     ],
-    "pinnedManifestSha256": "b79d3cf9ac41d2520712a7ee08b7683ba203d629ce23e96c6b705a7bffc2f243",
-    "pinnedNetworkSha256": "44076dfaff63ab476db147e701300047481fc1ac091692eb9823c33f1b5f49ee"
+    "pinnedManifestSha256": "59e7ef09ca5051e92598a76a400c7498fbfbf2caa397bf09a6e9f2fd862b3af3",
+    "pinnedNetworkSha256": "4b8cb3daaac9395600c838333ddd5128c6cff815353fbbc311d9a487e994fe14"
   },
   "publicKeyJwk": {
     "key_ops": [
@@ -31,13 +31,13 @@
     "ext": true,
     "alg": "Ed25519",
     "crv": "Ed25519",
-    "x": "9JV1_rhPcrhRa0VyRPIX28DondXBbPHaV_8LwERaWoY",
+    "x": "KVhvRv5CqBr-Xx1wmAriWmX_rQVhS7M3K4rrK1MYt0E",
     "kty": "OKP"
   },
   "proof": {
     "type": "Ed25519Signature2020",
-    "created": "2026-12-29T03:07:13.336Z",
-    "verificationMethod": "did:web:localhost:8081:meridian_market#key-1",
-    "proofValue": "gpaijM5SX0HIp63WdeXOIvr0I3xd4Ci1dsF3JWXHzJJhF+B95Fv5Bfo/JjvRiucCwKcI80IIqHZ0bK8Qmw2UAg=="
+    "created": "2026-12-29T23:32:15.989Z",
+    "verificationMethod": "did:web:wardy-meridian-market.vercel.app:meridian_market#key-1",
+    "proofValue": "wMrErKIIPWupSG5r/yQpGScy1L7jxnZSFen0o/5p2oVW73r+RrEQrXPSQJvtqlkRI31WEinSKHzBW74S4UrxDw=="
   }
 }

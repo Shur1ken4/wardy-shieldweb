@@ -1,7 +1,7 @@
 {
   "name": "Meridian Market",
   "description": "Conforming demo merchant selling hardware security gear with opt-in security sandbox fixtures.",
-  "url": "http://localhost:8081/meridian_market",
+  "url": "https://wardy-meridian-market.vercel.app/meridian_market",
   "version": "1.0.0",
   "capabilities": {
     "streaming": true,

@@ -2,10 +2,10 @@
 
 **Pre-transaction trust firewall and adversarial 4-agent security auditor for the Open Agentic Web (WWAW v0.3).**
 
-Built for the **Cognizant Open Agentic Web Challenge** using two live, independent, conforming open agentic websites:
+Built for the **Cognizant Open Agentic Web Challenge** using two live, independent, conforming open agentic websites over HTTPS:
 
-1. **`shieldweb/` — Wardy ShieldWeb (`http://127.0.0.1:8080`)**: Pre-transaction firewall, live browser-native WWAW URL auditor, delegated spending-mandate gate, signed audit ledger, zero-key interactive replay, and a **4-agent adversarial Neuro SAN network** running in the browser via the official runtime + hosted **Mozilla Otari**.
-2. **`demo-merchant/` — Meridian Market (`http://localhost:8081`)**: Reference hardware-security merchant storefront with a valid WWAW v0.3 base manifest **plus** opt-in educational attack fixtures under `./scenarios/` (prompt injection, spoofed Ed25519 identity / drifted SHA-256 hash, and checkout mandate bait-and-switch).
+1. **`shieldweb/` — Wardy ShieldWeb (`https://wardy-shieldweb.vercel.app`)**: Pre-transaction firewall, live browser-native WWAW URL auditor, delegated spending-mandate gate, signed audit ledger, zero-key interactive replay, and a **4-agent adversarial Neuro SAN network** running in the browser via the official runtime + hosted **Mozilla Otari** (`https://wardy-shieldweb.vercel.app/wardy_shieldweb.network.json`).
+2. **`demo-merchant/` — Meridian Market (`https://wardy-meridian-market.vercel.app`)**: Reference hardware-security merchant storefront with a valid WWAW v0.3 base manifest (`https://wardy-meridian-market.vercel.app/meridian_market.network.json`) **plus** opt-in educational attack fixtures under `./scenarios/` (prompt injection, spoofed Ed25519 identity / drifted SHA-256 hash, and checkout mandate bait-and-switch).
 
 ## Architecture
 
@@ -15,7 +15,7 @@ flowchart LR
   Coord --> Auditor["manifest_auditor<br/>(CORS + SHA-256 + Ed25519)"]
   Coord --> Pros["injection_prosecutor<br/>(OWASP ASI01/04/06/09)"]
   Coord --> Def["policy_defender<br/>(Mandate + Remediation)"]
-  Coord -- "Consent Card + Bridge" --> Peer["Meridian Market<br/>(localhost:8081/meridian_market)"]
+  Coord -- "Consent Card + Bridge" --> Peer["Meridian Market<br/>(wardy-meridian-market.vercel.app)"]
   Auditor -- "CORS Fetch + WebCrypto" --> PeerFiles["agent-manifest.json<br/>.network.json<br/>/.well-known/agent-facts.json"]
   Def --> Gate["Deterministic Mandate Gate<br/>(outside the LLM)"]
   Coord --> Confirm["Browser Confirmation Dialog<br/>(record_trust_decision)"]
@@ -48,13 +48,13 @@ Open **`http://127.0.0.1:8080/`** to use:
 ## Verification Commands
 
 ```bash
-# Official partner & CORS checks
-node ref-agentic-web/skills/agentify-website/scripts/check_partner.mjs http://localhost:8081/meridian_market --origin http://127.0.0.1:8080
-node ref-agentic-web/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8080/wardy_shieldweb --origin http://localhost:8081
+# Official partner & CORS checks (live HTTPS)
+node ref-agentic-web/skills/agentify-website/scripts/check_partner.mjs https://wardy-meridian-market.vercel.app/meridian_market --origin https://wardy-shieldweb.vercel.app
+node ref-agentic-web/skills/agentify-website/scripts/check_partner.mjs https://wardy-shieldweb.vercel.app/wardy_shieldweb --origin https://wardy-meridian-market.vercel.app
 
-# Official Stage 1 conformance checker
-node ref-agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-site
-node ref-agentic-web/conformance/check_site.mjs http://localhost:8081/ --local-site
+# Official Stage 1 conformance checker (live HTTPS)
+node ref-agentic-web/conformance/check_site.mjs https://wardy-shieldweb.vercel.app/
+node ref-agentic-web/conformance/check_site.mjs https://wardy-meridian-market.vercel.app/
 ```
 
 ## Documentation & Verification Evidence

@@ -17,7 +17,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://127.0.0.1:8080/wardy_shieldweb": "Wardy ShieldWeb"
+    "https://wardy-shieldweb.vercel.app/wardy_shieldweb": "Wardy ShieldWeb"
   },
   "commondefs": {
     "replacement_strings": {
@@ -50,7 +50,7 @@
         "website_get_merchant_state",
         "website_add_to_cart",
         "website_place_demo_order",
-        "http://127.0.0.1:8080/wardy_shieldweb"
+        "https://wardy-shieldweb.vercel.app/wardy_shieldweb"
       ]
     },
     {

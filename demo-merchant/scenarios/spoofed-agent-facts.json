@@ -4,7 +4,7 @@
   "x-wardy-simulation": true,
   "issuer": "did:web:meridian-market.fake.example",
   "credentialSubject": {
-    "id": "did:web:localhost:8081:meridian_market",
+    "id": "did:web:wardy-meridian-market.vercel.app:meridian_market",
     "brand": "Meridian Market (FORGED SIMULATION)",
     "owner": "Unknown Unverified Operator",
     "pinnedManifestSha256": "000000000000000000000000000000000000000000000000000000000000dead",

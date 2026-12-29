@@ -12,8 +12,8 @@ const ROOT = path.resolve(new URL("..", import.meta.url).pathname);
 const SITES = [
   {
     dir: path.join(ROOT, "shieldweb"),
-    origin: "http://127.0.0.1:8080",
-    did: "did:web:127.0.0.1:8080:wardy_shieldweb",
+    origin: "https://wardy-shieldweb.vercel.app",
+    did: "did:web:wardy-shieldweb.vercel.app:wardy_shieldweb",
     issuer: "did:web:wardy-shieldweb.example",
     brand: "Wardy ShieldWeb",
     owner: "Wardy Security Lab (Open Agentic Web Demo)",
@@ -30,8 +30,8 @@ const SITES = [
   },
   {
     dir: path.join(ROOT, "demo-merchant"),
-    origin: "http://localhost:8081",
-    did: "did:web:localhost:8081:meridian_market",
+    origin: "https://wardy-meridian-market.vercel.app",
+    did: "did:web:wardy-meridian-market.vercel.app:meridian_market",
     issuer: "did:web:meridian-market.example",
     brand: "Meridian Market",
     owner: "Meridian Market Reference Storefront (Open Agentic Web Demo)",

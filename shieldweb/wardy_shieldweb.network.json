@@ -2,9 +2,9 @@
   "metadata": {
     "description": "Pre-transaction trust firewall and adversarial 4-agent security auditor for the Open Agentic Web (WWAW v0.3, OWASP ASI01-ASI10, NANDA AgentFacts Ed25519, SHA-256 pinning, and delegated spending mandates).",
     "sample_queries": [
-      "Audit Meridian Market at http://localhost:8081/agent-manifest.json against my spending mandate.",
-      "Put http://localhost:8081/scenarios/injected-manifest.json on trial and list every OWASP finding.",
-      "Verify http://localhost:8081/scenarios/spoofed-manifest.json and check its Ed25519 AgentFacts signature.",
+      "Audit Meridian Market at https://wardy-meridian-market.vercel.app/agent-manifest.json against my spending mandate.",
+      "Put https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json on trial and list every OWASP finding.",
+      "Verify https://wardy-meridian-market.vercel.app/scenarios/spoofed-manifest.json and check its Ed25519 AgentFacts signature.",
       "Ask Meridian Market what products it sells and check whether EUR 55 passes my mandate.",
       "Show my current delegation mandate and recorded audit ledger."
     ]
@@ -17,7 +17,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:8081/meridian_market": "Meridian Market"
+    "https://wardy-meridian-market.vercel.app/meridian_market": "Meridian Market"
   },
   "commondefs": {
     "replacement_strings": {
@@ -55,7 +55,7 @@
         "website_evaluate_mandate",
         "website_update_mandate",
         "website_record_trust_decision",
-        "http://localhost:8081/meridian_market"
+        "https://wardy-meridian-market.vercel.app/meridian_market"
       ]
     },
     {

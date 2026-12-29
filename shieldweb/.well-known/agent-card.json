@@ -1,7 +1,7 @@
 {
   "name": "Wardy ShieldWeb",
   "description": "Pre-transaction trust firewall and adversarial 4-agent auditor for WWAW v0.3 sites.",
-  "url": "http://127.0.0.1:8080/wardy_shieldweb",
+  "url": "https://wardy-shieldweb.vercel.app/wardy_shieldweb",
   "version": "1.0.0",
   "capabilities": {
     "streaming": true,

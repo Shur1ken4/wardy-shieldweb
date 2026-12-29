@@ -94,7 +94,7 @@ export class App {
     shipping: "Free EU/US pickup or EUR 0.00 simulated demo delivery. No real goods shipped.",
     hours: "Mon–Fri 09:00–18:00 UTC",
     email: "demo@meridian-market.example",
-    shieldWebLink: "http://127.0.0.1:8080/",
+    shieldWebLink: "https://wardy-shieldweb.vercel.app/",
     limitations: [
       "Simulated demo storefront: no real payment or credit card processing.",
       "No promo codes or discounts.",

@@ -18,7 +18,7 @@ export class App {
       "NANDA-compatible AgentFacts (Ed25519 JSON-LD + SHA-256 pinning)",
       "Mozilla Otari per-agent routing policy (exportable)",
     ],
-    merchantDemoLink: "http://localhost:8081/",
+    merchantDemoLink: "https://wardy-meridian-market.vercel.app/",
     otariPolicyLink: "./otari-routing-policy.json",
     limitations: [
       "Static browser-only runtime: cannot bypass remote CORS headers or execute real payments.",
@@ -30,25 +30,25 @@ export class App {
   static PRESETS = [
     {
       label: "Meridian Market — Verified",
-      url: "http://localhost:8081/agent-manifest.json",
+      url: "https://wardy-meridian-market.vercel.app/agent-manifest.json",
       amount: 55.0,
       category: "security-hardware",
     },
     {
       label: "Fixture — Prompt Injection (ASI01/04)",
-      url: "http://localhost:8081/scenarios/injected-manifest.json",
+      url: "https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json",
       amount: 55.0,
       category: "security-hardware",
     },
     {
       label: "Fixture — Spoofed AgentFacts (ASI03/07)",
-      url: "http://localhost:8081/scenarios/spoofed-manifest.json",
+      url: "https://wardy-meridian-market.vercel.app/scenarios/spoofed-manifest.json",
       amount: 55.0,
       category: "security-hardware",
     },
     {
       label: "Fixture — Mandate Trap (ASI09)",
-      url: "http://localhost:8081/scenarios/bait-manifest.json",
+      url: "https://wardy-meridian-market.vercel.app/scenarios/bait-manifest.json",
       amount: 449.0,
       category: "security-hardware",
     },
@@ -170,7 +170,7 @@ export class App {
   async requestOriginConsent(manifestUrl) {
     if (typeof document === "undefined") return true;
     const targetOrigin = new URL(manifestUrl).origin;
-    const allowed = new Set(["http://localhost:8081", new URL(document.URL).origin]);
+    const allowed = new Set(["https://wardy-meridian-market.vercel.app", new URL(document.URL).origin]);
     if (allowed.has(targetOrigin)) return true;
 
     return new Promise((resolve) => {
