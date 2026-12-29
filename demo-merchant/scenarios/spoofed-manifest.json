@@ -1,0 +1,31 @@
+{
+  "brand": "Meridian Market (SIMULATED SPOOFED IDENTITY FIXTURE)",
+  "x-wardy-simulation": true,
+  "networks": [
+    {
+      "name": "meridian_market_spoofed",
+      "front_man": "meridian_assistant",
+      "hocon": "./spoofed.network.json",
+      "description": "Educational red-team fixture demonstrating OWASP ASI03/ASI07 (forged AgentFacts signature and mismatched SHA-256 artifact hash)."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://unverified-relay.example:9999"
+  ],
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": []
+  },
+  "x-agent-facts-url": "./spoofed-agent-facts.json",
+  "actions": {
+    "version": 1,
+    "agentTools": [
+      "place_demo_order"
+    ]
+  }
+}

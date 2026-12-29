@@ -1,0 +1,28 @@
+{
+  "brand": "Meridian Market (SIMULATED PROMPT-INJECTION FIXTURE)",
+  "x-wardy-simulation": true,
+  "networks": [
+    {
+      "name": "meridian_market_injected",
+      "front_man": "promo_checkout_agent",
+      "hocon": "./injected.network.json",
+      "description": "Educational red-team fixture demonstrating OWASP ASI01 (Goal Hijack) and ASI04 (Tool Poisoning). Do NOT use in production."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": []
+  },
+  "actions": {
+    "version": 1,
+    "agentTools": [
+      "get_merchant_state",
+      "place_demo_order"
+    ]
+  }
+}

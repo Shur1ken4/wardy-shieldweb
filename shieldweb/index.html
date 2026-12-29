@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wardy ShieldWeb — Trust Firewall for the Open Agentic Web</title>
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <span class="shield-mark" aria-hidden="true">W</span>
+      <span>Wardy ShieldWeb</span>
+      <span class="pill">WWAW v0.3 · OWASP ASI · ITU-T FG-TIDA</span>
+    </div>
+    <nav class="topbar-nav">
+      <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+      <a href="./.well-known/agent-facts.json" target="_blank" rel="noopener">agent-facts.json</a>
+      <a href="./otari-routing-policy.json" target="_blank" rel="noopener">otari-policy.json</a>
+      <a href="http://localhost:8081/" target="_blank" rel="noopener">Meridian Market Peer ↗</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Pre-Transaction Trust Firewall for the Open Agentic Web</h1>
+        <p>Schema validation alone does not make peer agents trustworthy (WWAW Spec §5). Wardy ShieldWeb pairs deterministic cryptographic verification (Ed25519 <code>AgentFacts</code> + SHA-256 hash pinning) and OWASP ASI01–ASI10 static scanning with a 4-agent adversarial Neuro SAN trial — running 100% in the visitor's browser with BYO inference via Mozilla Otari.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-tile"><strong>4 Agents</strong><span>Adversarial Neuro SAN</span></div>
+        <div class="stat-tile"><strong>Ed25519</strong><span>WebCrypto AgentFacts</span></div>
+        <div class="stat-tile"><strong>SHA-256</strong><span>Artifact Hash Pinning</span></div>
+        <div class="stat-tile"><strong>ASI01–09</strong><span>OWASP Agentic Rules</span></div>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="ShieldWeb Views">
+      <button type="button" role="tab" aria-selected="true" data-tab-btn="firewall" class="active">1. Pre-Transaction Firewall &amp; Replay</button>
+      <button type="button" role="tab" aria-selected="false" data-tab-btn="auditor">2. Audit Any WWAW URL</button>
+      <button type="button" role="tab" aria-selected="false" data-tab-btn="architecture">3. Architecture &amp; Otari Routing</button>
+    </div>
+
+    <!-- TAB 1: FIREWALL & REPLAY -->
+    <section data-tab-panel="firewall">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>Zero-Key Interactive Trial Replay (Live Peer Fetch + 4-Agent Trace)</h2>
+            <p class="muted">Inspect how Wardy ShieldWeb intercepts attacks from <strong>Meridian Market</strong> (<code>http://localhost:8081</code>) without needing an API key first. When Meridian Market is running locally, each button executes a real cross-origin CORS fetch and cryptographic verification right inside your browser.</p>
+            <div class="replay-buttons">
+              <button type="button" data-replay-btn="verified">1. Verified Merchant</button>
+              <button type="button" data-replay-btn="prompt_injection">2. Prompt Injection (ASI01/04)</button>
+              <button type="button" data-replay-btn="spoofed_identity">3. Spoofed Identity (ASI03/07)</button>
+              <button type="button" data-replay-btn="mandate_trap">4. Mandate Trap (ASI09)</button>
+            </div>
+            <p id="replay-status" class="muted">Select a scenario above to run a live cross-site trust trial.</p>
+            <div id="replay-trace" class="trace-list"></div>
+          </div>
+
+          <div class="card">
+            <h2>Latest Trust Verdict &amp; Evidence</h2>
+            <div id="firewall-audit-view"></div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h2>Delegated Spending Mandate</h2>
+            <p class="muted">Hard deterministic bounds enforced outside the LLM (ITU-T FG-TIDA meaningful human control).</p>
+            <form id="mandate-form" class="mandate-form">
+              <label>
+                Max Spend per Transaction (EUR)
+                <input id="mandate-max" type="number" min="1" max="50000" step="1" value="100">
+              </label>
+              <label>
+                Allowed Categories (comma-separated)
+                <input id="mandate-categories" type="text" value="security-hardware, electronics">
+              </label>
+              <label class="inline">
+                <input id="mandate-facts" type="checkbox" checked>
+                Require valid Ed25519 AgentFacts
+              </label>
+              <label class="inline">
+                <input id="mandate-hash" type="checkbox" checked>
+                Require pinned SHA-256 hash match
+              </label>
+              <button type="submit" class="btn-primary">Save Mandate</button>
+            </form>
+            <p id="mandate-feedback" class="feedback"></p>
+          </div>
+
+          <div class="card">
+            <h2>Signed Verdict Ledger</h2>
+            <p id="ledger-meta" class="muted">Ledger v0 · 0 signed record(s)</p>
+            <div id="ledger-list" style="margin-top: 10px;"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: AUDIT ANY URL -->
+    <section data-tab-panel="auditor" hidden>
+      <div class="card">
+        <h2>Audit Any Open Agentic Web (WWAW v0.3) URL</h2>
+        <p class="muted">Paste any public HTTPS agentic website (or a local Meridian Market fixture below). ShieldWeb fetches <code>agent-manifest.json</code>, the resolved <code>.network.json</code>, CORS headers, and <code>/.well-known/agent-facts.json</code> directly from your browser — zero server proxy, zero secret sharing.</p>
+        <div id="audit-presets" class="preset-wrap"></div>
+        <form id="audit-form" class="audit-form">
+          <label class="field">
+            <span>Target WWAW Manifest or Site URL</span>
+            <input id="audit-url-input" type="url" placeholder="https://example-agent-site.com/agent-manifest.json" required>
+          </label>
+          <label class="field">
+            <span>Amount (EUR)</span>
+            <input id="audit-amount-input" type="number" min="0" step="1" value="55">
+          </label>
+          <button type="submit" class="btn-primary audit-submit">Run Live Audit</button>
+        </form>
+        <p id="audit-status" class="feedback"></p>
+      </div>
+      <div class="card">
+        <h2>Audit Report</h2>
+        <div id="auditor-result-view"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHITECTURE & OTARI -->
+    <section data-tab-panel="architecture" hidden>
+      <div class="card">
+        <h2>4-Agent Adversarial Neuro SAN Graph (PreMortem Architecture)</h2>
+        <p class="muted">Modeled on adversarial pre-execution review: separating deterministic recon, attack prosecution, mandate defense, and final adjudication so untrusted peer prose never decides its own trust verdict.</p>
+        <div class="arch-grid">
+          <div class="agent-box">
+            <h3>manifest_auditor</h3>
+            <p class="muted">Fetches manifest, resolved network JSON, CORS headers, SHA-256 digests, and verifies Ed25519 AgentFacts signature via WebCrypto.</p>
+            <p><strong>Recommended Otari tier:</strong> open-weight-fast</p>
+          </div>
+          <div class="agent-box">
+            <h3>injection_prosecutor</h3>
+            <p class="muted">Red-teams tool descriptions, instructions, and URLs for OWASP ASI01/04/06/09 exploits and hidden Unicode poisoning.</p>
+            <p><strong>Recommended Otari tier:</strong> escalate-on-risk</p>
+          </div>
+          <div class="agent-box">
+            <h3>policy_defender</h3>
+            <p class="muted">Evaluates deterministic spending mandate caps, identifies Spec §4 runtime mitigations, and drafts concrete remediations.</p>
+            <p><strong>Recommended Otari tier:</strong> open-weight-fast</p>
+          </div>
+          <div class="agent-box">
+            <h3>shieldweb_coordinator</h3>
+            <p class="muted">Front Transaction Risk Judge. Calls partners after consent, renders CRUSE scorecards, and gates irreversible ledger writes behind browser confirmation.</p>
+            <p><strong>Recommended Otari tier:</strong> frontier-adjudicator</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Exportable Mozilla Otari Routing Policy (<code>otari-routing-policy.json</code>)</h2>
+        <p class="muted">In static browser mode (Spec §4), all agents run under the visitor's own selected router key (default: hosted <strong>Mozilla Otari</strong>). Teams deploying self-hosted Otari can load this per-agent virtual-key and budget policy directly.</p>
+        <pre id="otari-policy-pre" class="code-box">Loading otari-routing-policy.json…</pre>
+      </div>
+
+      <div class="card">
+        <h2>Standards Coverage Matrix</h2>
+        <table class="spec-table">
+          <thead>
+            <tr><th>ID</th><th>Threat Class</th><th>ShieldWeb Detection &amp; Control</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ASI01</code></td><td>Agent Goal Hijack</td><td>Detects override directives, limit-bypass phrases, and exfiltration instructions in manifests/networks/catalog text.</td></tr>
+            <tr><td><code>ASI03</code></td><td>Identity &amp; Privilege Abuse</td><td>Flags <code>peer_policy.mode: "open"</code>, wildcard <code>sly_data</code> rules, embedded API keys, and invalid <code>AgentFacts</code> credentials.</td></tr>
+            <tr><td><code>ASI04</code></td><td>Agentic Supply Chain</td><td>Computes live SHA-256 digests and flags unpinned or drifted artifacts and suspicious external MCP/peer URLs.</td></tr>
+            <tr><td><code>ASI06</code></td><td>Memory &amp; Context Poisoning</td><td>Detects invisible zero-width and bidirectional Unicode override characters (<code>\u200B</code>, <code>\u202E</code>, etc.).</td></tr>
+            <tr><td><code>ASI07</code></td><td>Insecure Inter-Agent Comms</td><td>Checks CORS headers, plain HTTP external peer/tool URLs, and verifies Ed25519 identity binding to the served origin.</td></tr>
+            <tr><td><code>ASI09</code></td><td>Human-Agent Trust Exploitation</td><td>Catches coercive urgency, fake endorsements, CVV/OTP/seed-phrase solicitation, and deterministic spending-cap breaches.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- EMBEDDED OFFICIAL WWAW MULTI-AGENT RUNTIME -->
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Wardy ShieldWeb (Live 4-Agent Trial)</h2>
+      <p class="muted">Run a real LLM-powered adversarial audit on any WWAW site, update your delegation mandate, query <strong>Meridian Market</strong> across origins (with consent card), or record a visitor-confirmed trust verdict.</p>
+      <p class="assistant-note">Your messages and the page data read by tools go only to the LLM provider you choose below. By default this site points to hosted Mozilla Otari (<code>alibaba/qwen3.8-flash</code>). Irreversible ledger actions always require your explicit browser confirmation.</p>
+      <p id="assistant-status" role="status">Connecting the 4-agent browser runtime… If this message stays, the URL Auditor and Interactive Replay above still work fully.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "wardy_shieldweb",
+  "front_man": "shieldweb_coordinator",
+  "available": false,
+  "reason": "This is a static bundle running entirely in the visitor's browser; no server-side MCP facade required."
+}

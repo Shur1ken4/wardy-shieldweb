@@ -1,0 +1,43 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://worldwideagenticweb.org/context/v1"
+  ],
+  "type": [
+    "VerifiableCredential",
+    "AgentFacts"
+  ],
+  "issuer": "did:web:meridian-market.example",
+  "issuanceDate": "2026-12-29T03:07:13.336Z",
+  "credentialSubject": {
+    "id": "did:web:localhost:8081:meridian_market",
+    "origin": "http://localhost:8081",
+    "network": "meridian_market",
+    "brand": "Meridian Market",
+    "owner": "Meridian Market Reference Storefront (Open Agentic Web Demo)",
+    "specProfile": "WWAW-MVP-0.3",
+    "capabilities": [
+      "catalog-read-bridge",
+      "demo-cart",
+      "human-confirmed-demo-checkout"
+    ],
+    "pinnedManifestSha256": "b79d3cf9ac41d2520712a7ee08b7683ba203d629ce23e96c6b705a7bffc2f243",
+    "pinnedNetworkSha256": "44076dfaff63ab476db147e701300047481fc1ac091692eb9823c33f1b5f49ee"
+  },
+  "publicKeyJwk": {
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true,
+    "alg": "Ed25519",
+    "crv": "Ed25519",
+    "x": "9JV1_rhPcrhRa0VyRPIX28DondXBbPHaV_8LwERaWoY",
+    "kty": "OKP"
+  },
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2026-12-29T03:07:13.336Z",
+    "verificationMethod": "did:web:localhost:8081:meridian_market#key-1",
+    "proofValue": "gpaijM5SX0HIp63WdeXOIvr0I3xd4Ci1dsF3JWXHzJJhF+B95Fv5Bfo/JjvRiucCwKcI80IIqHZ0bK8Qmw2UAg=="
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "brand": "Meridian Market",
+  "networks": [
+    {
+      "name": "meridian_market",
+      "front_man": "meridian_assistant",
+      "hocon": "./meridian_market.network.json",
+      "description": "Browse hardware security keys, travel adapters, and office supplies, add items to your cart, and place a simulated demo order. Includes opt-in security test fixtures for Wardy ShieldWeb.",
+      "tags": [
+        "agentified-website",
+        "commerce",
+        "security-sandbox"
+      ],
+      "sample_queries": [
+        "What products do you sell and what are their prices?",
+        "Add one Hardware Security Key to my cart.",
+        "Place a demo order for pickup. My name is Alex Chen.",
+        "Can Wardy ShieldWeb verify this merchant before checkout?",
+        "Can I pay with a real credit card or apply a promo code?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8080"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers (Wardy ShieldWeb), after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "meridian_market",
+    "front_man": "meridian_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "meridian_market",
+        "front_man": "meridian_assistant",
+        "aliases": [
+          "meridian_market",
+          "meridian_assistant"
+        ],
+        "url": "meridian_market"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_merchant_state",
+      "add_to_cart",
+      "place_demo_order"
+    ]
+  }
+}

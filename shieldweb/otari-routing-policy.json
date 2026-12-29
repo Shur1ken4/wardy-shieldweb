@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "description": "Reference Mozilla Otari routing policy for Wardy ShieldWeb multi-agent deployment. Demonstrates per-agent virtual key isolation, budget caps, and open-weight vs frontier risk-based model routing (Spec §4 compliant: browser visitor stays in full control of their active key when running client-side).",
+  "gateway": "https://api.otari.ai/api/v1",
+  "virtual_keys": [
+    {
+      "alias": "otk_auditor_ro",
+      "agent": "manifest_auditor",
+      "role": "Deterministic manifest, CORS, SHA-256 and AgentFacts summarizer",
+      "model_tier": "open-weight-fast",
+      "default_model": "alibaba/qwen3.8-flash",
+      "fallback_model": "google/gemini-2.5-flash",
+      "max_usd_per_day": 1.0,
+      "allowed_tools": ["website_audit_agent_site", "website_get_shield_state"]
+    },
+    {
+      "alias": "otk_prosecutor_ro",
+      "agent": "injection_prosecutor",
+      "role": "Adversarial OWASP ASI01/ASI04/ASI06/ASI09 red-team prosecutor",
+      "model_tier": "escalate-on-risk",
+      "default_model": "alibaba/qwen3.8-flash",
+      "escalate_model_when_findings_gte": "high",
+      "escalation_model": "anthropic/claude-sonnet-4.5",
+      "max_usd_per_day": 3.0,
+      "allowed_tools": ["website_audit_agent_site"]
+    },
+    {
+      "alias": "otk_defender_ro",
+      "agent": "policy_defender",
+      "role": "Delegation mandate evaluator & remediation counsel",
+      "model_tier": "open-weight-fast",
+      "default_model": "alibaba/qwen3.8-flash",
+      "max_usd_per_day": 1.0,
+      "allowed_tools": ["website_get_shield_state", "website_evaluate_mandate"]
+    },
+    {
+      "alias": "otk_judge_policy",
+      "agent": "shieldweb_coordinator",
+      "role": "Final Trust Risk Judge issuing CRUSE scorecards and human-confirmed ledger actions",
+      "model_tier": "frontier-adjudicator",
+      "default_model": "alibaba/qwen3.8-flash",
+      "escalation_model": "anthropic/claude-sonnet-4.5",
+      "max_usd_per_day": 2.5,
+      "allowed_tools": [
+        "manifest_auditor",
+        "injection_prosecutor",
+        "policy_defender",
+        "website_get_shield_state",
+        "website_audit_agent_site",
+        "website_evaluate_mandate",
+        "website_record_trust_decision",
+        "http://localhost:8081/meridian_market"
+      ]
+    }
+  ],
+  "guardrails": {
+    "strip_sly_data_from_prompts": true,
+    "deny_wildcard_peer_calls": true,
+    "require_human_confirmation_on_irreversible": true
+  }
+}

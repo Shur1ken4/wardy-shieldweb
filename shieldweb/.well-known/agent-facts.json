@@ -1,0 +1,45 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://worldwideagenticweb.org/context/v1"
+  ],
+  "type": [
+    "VerifiableCredential",
+    "AgentFacts"
+  ],
+  "issuer": "did:web:wardy-shieldweb.example",
+  "issuanceDate": "2026-12-29T03:07:13.331Z",
+  "credentialSubject": {
+    "id": "did:web:127.0.0.1:8080:wardy_shieldweb",
+    "origin": "http://127.0.0.1:8080",
+    "network": "wardy_shieldweb",
+    "brand": "Wardy ShieldWeb",
+    "owner": "Wardy Security Lab (Open Agentic Web Demo)",
+    "specProfile": "WWAW-MVP-0.3",
+    "capabilities": [
+      "wwaw-v0.3-audit",
+      "owasp-asi01-asi10-scan",
+      "ed25519-agentfacts-verify",
+      "sha256-hash-pinning",
+      "delegated-mandate-enforcement"
+    ],
+    "pinnedManifestSha256": "8630f2bf95ef243bdade3085efcf5e607760cd11ffca60511196fcc58be27e4a",
+    "pinnedNetworkSha256": "8b933c8738228383b60f163da922a767a1d6df5fafeeadb8623390313ebb7b48"
+  },
+  "publicKeyJwk": {
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true,
+    "alg": "Ed25519",
+    "crv": "Ed25519",
+    "x": "-_4aCiFh4HlMTUzBij42rxd1XaKu38dqot61kR_iGyc",
+    "kty": "OKP"
+  },
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2026-12-29T03:07:13.331Z",
+    "verificationMethod": "did:web:127.0.0.1:8080:wardy_shieldweb#key-1",
+    "proofValue": "+wJymIECYvhoMFXg1jwWF5bihJtZkUhX1J75VcijCVKqQY+3xt4DI1PxID6/ZtdmLNPN4zGl5HiE5tY5Omc0Dg=="
+  }
+}

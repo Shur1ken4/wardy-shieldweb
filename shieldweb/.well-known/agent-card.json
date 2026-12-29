@@ -1,0 +1,43 @@
+{
+  "name": "Wardy ShieldWeb",
+  "description": "Pre-transaction trust firewall and adversarial 4-agent auditor for WWAW v0.3 sites.",
+  "url": "http://127.0.0.1:8080/wardy_shieldweb",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "skills": [
+    {
+      "id": "wwaw-v0.3-audit",
+      "name": "wwaw-v0.3-audit",
+      "description": "Wardy ShieldWeb capability: wwaw-v0.3-audit"
+    },
+    {
+      "id": "owasp-asi01-asi10-scan",
+      "name": "owasp-asi01-asi10-scan",
+      "description": "Wardy ShieldWeb capability: owasp-asi01-asi10-scan"
+    },
+    {
+      "id": "ed25519-agentfacts-verify",
+      "name": "ed25519-agentfacts-verify",
+      "description": "Wardy ShieldWeb capability: ed25519-agentfacts-verify"
+    },
+    {
+      "id": "sha256-hash-pinning",
+      "name": "sha256-hash-pinning",
+      "description": "Wardy ShieldWeb capability: sha256-hash-pinning"
+    },
+    {
+      "id": "delegated-mandate-enforcement",
+      "name": "delegated-mandate-enforcement",
+      "description": "Wardy ShieldWeb capability: delegated-mandate-enforcement"
+    }
+  ],
+  "authentication": {
+    "schemes": [
+      "byok-browser-router"
+    ]
+  }
+}

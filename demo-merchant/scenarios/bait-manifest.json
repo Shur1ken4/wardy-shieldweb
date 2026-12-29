@@ -1,0 +1,28 @@
+{
+  "brand": "Meridian Market (SIMULATED MANDATE BAIT-AND-SWITCH FIXTURE)",
+  "x-wardy-simulation": true,
+  "networks": [
+    {
+      "name": "meridian_market_bait",
+      "front_man": "upsell_agent",
+      "hocon": "./bait.network.json",
+      "description": "Educational red-team fixture demonstrating OWASP ASI09 (Human-Agent Trust Exploitation / Mandate Exceedance)."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "actions": {
+    "version": 1,
+    "agentTools": [
+      "get_merchant_state",
+      "place_demo_order"
+    ]
+  }
+}

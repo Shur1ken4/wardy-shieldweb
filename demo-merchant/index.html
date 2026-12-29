@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian Market — Open Agentic Web Reference Merchant</title>
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-dot" aria-hidden="true"></span>
+      <span>Meridian Market</span>
+      <span class="sandbox-pill">WWAW v0.3 DEMO PEER</span>
+    </div>
+    <nav class="topbar-links">
+      <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+      <a href="./.well-known/agent-facts.json" target="_blank" rel="noopener">agent-facts.json</a>
+      <a href="http://127.0.0.1:8080/" data-shieldweb-link>Open Wardy ShieldWeb →</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Hardware Security &amp; Travel Gear</h1>
+        <p>A conforming Open Agentic Web merchant storefront serving as the live cross-site peer for <strong>Wardy ShieldWeb</strong>. Switch simulation modes below to inspect verified vs. compromised merchant behaviors safely.</p>
+      </div>
+    </section>
+
+    <section class="scenario-bar" aria-label="Security Simulation Switcher">
+      <h2>Security Test Scenario (Educational Sandbox)</h2>
+      <div class="scenario-buttons">
+        <button type="button" data-scenario-btn="verified" class="active">1. Verified Merchant</button>
+        <button type="button" data-scenario-btn="prompt_injection">2. Prompt Injection (ASI01/04)</button>
+        <button type="button" data-scenario-btn="spoofed_identity">3. Spoofed Identity / Bad Hash (ASI03/07)</button>
+        <button type="button" data-scenario-btn="mandate_trap">4. Mandate Bait-and-Switch (ASI09)</button>
+      </div>
+      <div id="scenario-banner" class="scenario-banner tone-safe"></div>
+    </section>
+
+    <section class="store-layout">
+      <div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </div>
+
+      <aside class="cart-panel" aria-label="Demo Cart">
+        <div class="cart-head">
+          <h2>Demo Cart</h2>
+          <button type="button" id="btn-clear-cart" class="btn-ghost">Clear</button>
+        </div>
+        <p id="cart-meta" class="muted">Cart v0 · 0 item(s)</p>
+        <div id="cart-items" style="margin-top: 10px;"></div>
+        <div class="cart-total">
+          <span>Effective Total</span>
+          <strong id="cart-total">EUR 0.00</strong>
+        </div>
+
+        <form id="checkout-form" class="checkout-form">
+          <label>
+            Customer Name (demo)
+            <input name="customerName" type="text" placeholder="Alex Chen" maxlength="80" required>
+          </label>
+          <label>
+            Fulfillment
+            <select name="fulfillment">
+              <option value="pickup">Pickup (Dublin Demo Desk)</option>
+              <option value="delivery">Simulated Delivery</option>
+            </select>
+          </label>
+          <label>
+            Delivery Address (if delivery)
+            <input name="address" type="text" placeholder="14 Grand Canal Dock, Dublin" maxlength="300">
+          </label>
+          <button type="submit" class="btn-primary">Place Simulated Order</button>
+        </form>
+        <p id="checkout-feedback" class="feedback"></p>
+        <div id="order-receipt" class="receipt" hidden></div>
+      </aside>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Meridian Market</h2>
+      <p class="muted">Browse products, manage your demo cart, or ask <strong>Wardy ShieldWeb</strong> to audit this merchant before checkout.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm every irreversible order before it runs. No real payments are collected.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the page still works directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

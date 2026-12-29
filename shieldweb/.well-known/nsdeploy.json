@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wardy_shieldweb",
+      "front_man": "shieldweb_coordinator",
+      "aliases": [
+        "wardy_shieldweb",
+        "shieldweb_coordinator"
+      ],
+      "url": "wardy_shieldweb"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,13 @@
+# External cloned reference repo (keep project repo clean & lightweight)
+ref-agentic-web/
+
+# Secrets & local env
+.env
+.env.*
+*.key
+*.pem
+*.log
+
+# OS / editor / deps
+.DS_Store
+node_modules/

@@ -1,0 +1,33 @@
+{
+  "name": "Meridian Market",
+  "description": "Conforming demo merchant selling hardware security gear with opt-in security sandbox fixtures.",
+  "url": "http://localhost:8081/meridian_market",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "skills": [
+    {
+      "id": "catalog-read-bridge",
+      "name": "catalog-read-bridge",
+      "description": "Meridian Market capability: catalog-read-bridge"
+    },
+    {
+      "id": "demo-cart",
+      "name": "demo-cart",
+      "description": "Meridian Market capability: demo-cart"
+    },
+    {
+      "id": "human-confirmed-demo-checkout",
+      "name": "human-confirmed-demo-checkout",
+      "description": "Meridian Market capability: human-confirmed-demo-checkout"
+    }
+  ],
+  "authentication": {
+    "schemes": [
+      "byok-browser-router"
+    ]
+  }
+}
