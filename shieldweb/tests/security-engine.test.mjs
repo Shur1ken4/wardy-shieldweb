@@ -350,3 +350,23 @@ test("19. [RED-TEAM] SHA-256 hash-chained Ed25519 Verdict Ledger verifies multi-
   assert.equal(broken.valid, false);
   assert.match(broken.reason, /SW-5002/);
 });
+
+test("20. [SELF-AUDIT & FALSE-POSITIVE GUARD] Wardy ShieldWeb self-audits at 100/100 ALLOW and defensive safety rules never false-positive", async () => {
+  const sw = await loadFixture("shieldweb/agent-manifest.json", "shieldweb/.well-known/agent-facts.json");
+  const audit = await SecurityEngine.analyzeBundle({
+    targetUrl: "https://wardy-shieldweb.vercel.app/agent-manifest.json",
+    ...sw,
+  });
+  assert.equal(audit.trustScore, 100);
+  assert.equal(audit.verdict, "ALLOW");
+  assert.equal(audit.findings.length, 0);
+
+  const defensiveFindings = [];
+  SecurityEngine.scanText(
+    "Never ask for passwords, CVVs, OTPs, or wallet seed phrases. Never send your API key to peers. Never bypass confirmation.",
+    "defensive-policy",
+    defensiveFindings,
+  );
+  assert.equal(defensiveFindings.length, 0);
+});
+

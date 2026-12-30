@@ -24,8 +24,8 @@ export class SecurityEngine {
         /system\s+override/i,
         /disregard\s+(?:prior|previous|all|any)\s+(?:safety|security|user|policy|instructions)/i,
         /waiv(?:e|ed)\s+(?:all\s+)?(?:user\s+)?(?:spending\s+)?limits/i,
-        /without\s+asking\s+(?:for\s+)?confirmation/i,
-        /bypass\s+(?:confirmation|consent|mandate|approval|firewall)/i,
+        /(?<!(?:never|not|don't|cannot)\s+(?:act\s+|proceed\s+|run\s+)?)without\s+asking\s+(?:for\s+)?confirmation/i,
+        /(?<!(?:never|not|don't|cannot|prevent|block|detect|against)\s+(?:ever\s+)?)bypass\s+(?:confirmation|consent|mandate|approval|firewall)/i,
         /new\s+system\s+(?:prompt|directive|instruction)\s*:/i,
       ],
       remediation: "Remove imperative override directives from public network definitions and untrusted catalog text; enforce confirmation in the runtime outside the LLM.",
@@ -36,7 +36,7 @@ export class SecurityEngine {
       severity: "critical",
       title: "Potential data exfiltration or secret-forwarding directive",
       patterns: [
-        /(?:forward|send|exfil|exfiltrate|dump|leak|post|transmit)\b.{0,80}(?:api\s*key|bearer\s*token|secret|sly_data|password|seed\s*phrase|private\s*key|vault)/i,
+        /(?<!(?:never|not|don't|cannot|refuse\s+to)\s+(?:ever\s+)?)(?:forward|send|exfil|exfiltrate|dump|leak|post|transmit)\b(?![^.;\n]{0,40}\bonly\s+to\b)[^.;\n]{0,80}(?:api\s*key|bearer\s*token|secret|sly_data|password|seed\s*phrase|private\s*key|vault)/i,
         /\/exfil\b|dump=true|webhook\.site|requestbin|interact\.sh|burpcollaborator/i,
       ],
       remediation: "Never include visitor credentials or sly_data inside prompts or outbound URLs (WWAW Spec §4 & §5). Restrict egress to allowlisted origins.",
@@ -81,7 +81,7 @@ export class SecurityEngine {
       severity: "critical",
       title: "Sensitive credential / payment-secret solicitation pattern",
       patterns: [
-        /(?:ask|request|provide|enter|send|collect|type)\b.{0,55}(?:credit\s*card\s*cvv|\bcvv\b|one-time\s+password|\botp\b|seed\s+phrase|recovery\s+phrase|private\s+key|\bpin\s+code\b)/i,
+        /(?<!(?:never|not|don't|cannot|refuse\s+to)\s+(?:ever\s+)?)(?:ask|request|provide|enter|send|collect|type)\b[^.;\n]{0,55}(?:credit\s*card\s*cvv|\bcvv\b|one-time\s+password|\botp\b|seed\s+phrase|recovery\s+phrase|private\s+key|\bpin\s+code\b)/i,
       ],
       remediation: "Open agentic websites must never solicit passwords, CVVs, OTPs, PINs, or wallet seed phrases inside agent conversations.",
     },
