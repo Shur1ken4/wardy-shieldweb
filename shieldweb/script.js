@@ -616,7 +616,7 @@ export class App {
       statusEl.textContent = `Running live cross-origin HTTPS scan + WebCrypto Ed25519 audit for "${scenario.label}"…`;
     }
     if (traceEl) {
-      traceEl.innerHTML = "";
+      traceEl.replaceChildren();
     }
 
     const liveAttempt = await this.auditUrl(scenario.merchantUrl, scenario.requestedAmount, scenario.category, { userInitiated: true });
@@ -691,7 +691,7 @@ export class App {
 
   renderAuditResult(container) {
     if (!container) return;
-    container.innerHTML = "";
+    container.replaceChildren();
     if (!this.latestAudit) {
       const p = document.createElement("p");
       p.className = "muted";
@@ -842,7 +842,7 @@ export class App {
     // Egress events
     const egressList = document.querySelector("#egress-log");
     if (egressList) {
-      egressList.innerHTML = "";
+      egressList.replaceChildren();
       if (!this.egressEvents.length) {
         const p = document.createElement("p");
         p.className = "muted";
@@ -873,7 +873,7 @@ export class App {
     }
     const ledgerList = document.querySelector("#ledger-list");
     if (ledgerList) {
-      ledgerList.innerHTML = "";
+      ledgerList.replaceChildren();
       if (!this.ledger.length) {
         const empty = document.createElement("p");
         empty.className = "muted";
@@ -1045,7 +1045,7 @@ export class App {
 
     const presetWrap = document.querySelector("#audit-presets");
     if (presetWrap) {
-      presetWrap.innerHTML = "";
+      presetWrap.replaceChildren();
       for (const preset of App.PRESETS) {
         const b = document.createElement("button");
         b.type = "button";

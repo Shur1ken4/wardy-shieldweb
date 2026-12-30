@@ -370,3 +370,24 @@ test("20. [SELF-AUDIT & FALSE-POSITIVE GUARD] Wardy ShieldWeb self-audits at 100
   assert.equal(defensiveFindings.length, 0);
 });
 
+test("21. [RED-TEAM] Deeply nested JSON (>32 levels) fails closed without uncaught stack crash", async () => {
+  let nested = { leaf: true };
+  for (let i = 0; i < 40; i += 1) {
+    nested = { child: nested };
+  }
+  const fakeFacts = {
+    credentialSubject: { origin: "https://bomb.example", pinnedManifestSha256: "aa", pinnedNetworkSha256: "bb", nested },
+    publicKeyJwk: { kty: "OKP", crv: "Ed25519", x: "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo" },
+    proof: { proofValue: "AAAA" },
+  };
+  const res = await SecurityEngine.verifyAgentFacts({
+    facts: fakeFacts,
+    manifestSha256: "aa",
+    networkSha256: "bb",
+    expectedOrigin: "https://bomb.example",
+  });
+  assert.equal(res.signatureValid, false);
+  assert.ok(res.issues.some((i) => i.includes("32-level security cap")));
+});
+
+

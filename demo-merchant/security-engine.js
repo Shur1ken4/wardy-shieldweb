@@ -146,17 +146,20 @@ export class SecurityEngine {
     },
   ];
 
-  static canonicalJson(value) {
+  static canonicalJson(value, depth = 0) {
+    if (depth > 32) {
+      throw new Error("JSON nesting depth exceeds 32-level security cap.");
+    }
     if (value === null || typeof value !== "object") {
       return JSON.stringify(value);
     }
     if (Array.isArray(value)) {
-      return `[${value.map((item) => SecurityEngine.canonicalJson(item)).join(",")}]`;
+      return `[${value.map((item) => SecurityEngine.canonicalJson(item, depth + 1)).join(",")}]`;
     }
     const keys = Object.keys(value)
       .filter((k) => k !== "__proto__" && value[k] !== undefined)
       .sort();
-    return `{${keys.map((k) => `${JSON.stringify(k)}:${SecurityEngine.canonicalJson(value[k])}`).join(",")}}`;
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${SecurityEngine.canonicalJson(value[k], depth + 1)}`).join(",")}}`;
   }
 
   static bytesToHex(bytes) {

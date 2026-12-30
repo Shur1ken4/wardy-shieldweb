@@ -28,7 +28,7 @@ class ShieldWebBadge extends HTMLElement {
       neutral: { bg: "#f1f5f9", bd: "#cbd5e1", fg: "#334155", dot: "#64748b" },
     }[tone] || { bg: "#f1f5f9", bd: "#cbd5e1", fg: "#334155", dot: "#64748b" };
 
-    this.shadowRoot.innerHTML = "";
+    this.shadowRoot.replaceChildren();
     const style = document.createElement("style");
     style.textContent = `
       :host { display: inline-block; font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
@@ -64,7 +64,14 @@ class ShieldWebBadge extends HTMLElement {
     if (!rawSrc) return;
     this.renderBadge({ tone: "neutral", label: "ShieldWeb Verifying…" });
     try {
-      const base = rawSrc.endsWith(".json") ? rawSrc : `${rawSrc.replace(/\/+$/, "")}/agent-manifest.json`;
+      const resolvedUrl = new URL(
+        rawSrc.endsWith(".json") ? rawSrc : `${rawSrc.replace(/\/+$/, "")}/agent-manifest.json`,
+        typeof location !== "undefined" ? location.href : "https://wardy-shieldweb.vercel.app/",
+      );
+      if (resolvedUrl.protocol !== "https:" && resolvedUrl.protocol !== "http:") {
+        throw new Error("Unsupported URL scheme");
+      }
+      const base = resolvedUrl.href;
       const mRes = await fetch(base, { mode: "cors", credentials: "omit" });
       if (!mRes.ok) throw new Error(`HTTP ${mRes.status}`);
       const mText = await mRes.text();

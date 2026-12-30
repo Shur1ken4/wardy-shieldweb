@@ -310,7 +310,7 @@ export class App {
     const banner = document.querySelector("#scenario-banner");
     if (banner) {
       banner.className = `scenario-banner tone-${scenario.tone}`;
-      banner.innerHTML = "";
+      banner.replaceChildren();
       const badge = document.createElement("span");
       badge.className = "badge";
       badge.textContent = scenario.badge;
@@ -322,7 +322,7 @@ export class App {
     // Catalog grid
     const grid = document.querySelector("#catalog-grid");
     if (grid) {
-      grid.innerHTML = "";
+      grid.replaceChildren();
       for (const product of App.PRODUCTS) {
         const card = document.createElement("article");
         card.className = "product-card";
@@ -370,7 +370,7 @@ export class App {
       cartMeta.textContent = `Cart v${state.cart.version} · ${state.cart.items.reduce((s, i) => s + i.quantity, 0)} item(s)`;
     }
     if (cartList) {
-      cartList.innerHTML = "";
+      cartList.replaceChildren();
       if (!state.cart.items.length) {
         const empty = document.createElement("p");
         empty.className = "muted";

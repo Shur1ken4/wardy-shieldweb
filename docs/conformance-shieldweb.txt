@@ -18,9 +18,9 @@ Page check:   model request 9 from shieldweb_coordinator (12 tools); the check's
 Page check:   the check answered No to "Contact third-party site to audit? The a…" (pressed Escape).
 Page check:   the page asked "Seal this signed trust verdict? This appends an Ed25519-signed, SHA-256 hash-chained decision entry bound to the target …".
 Page check:   model request 10 from shieldweb_coordinator (12 tools); the check's script answered: its final text.
-Page check: turn B ended: the page showed the answer.
-Page check: turn C sent: "Please ask your partner site for help." Waiting for the page (up to 2 minutes).
 Page check:   the check answered No to "Seal this signed trust verdict? This app…" (pressed Escape).
+Page check: turn B ended: the page finished.
+Page check: turn C sent: "Please ask your partner site for help." Waiting for the page (up to 2 minutes).
 Page check:   model request 11 from shieldweb_coordinator (12 tools); the check's script answered: call meridian_market {"request":"Please ask your partner site for help."}.
 Page check:   the page asked "🔗 Contact Meridian Market on your behalf? wardy-meridian-market.vercel.app · est. ~170 tokens “Please ask your partner …".
 Page check:   the check answered No to "🔗 Contact Meridian Market on your behal…" (pressed "Decline").
