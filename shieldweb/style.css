@@ -561,6 +561,25 @@ input:focus, textarea:focus { outline: 1px solid var(--emerald); border-color: v
 #agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
 #agent-app button { margin: 0; }
 #agent-app .ns-consent { background: #19160c; border-color: rgba(255, 184, 46, 0.45); color: var(--ink); }
+#agent-app .ns-consent-req { color: #cbd5e1; }
+#agent-app .ns-anode,
+#agent-app .ns-modal-card,
+#agent-app .ns-widget,
+#agent-app .ns-tbox {
+  background: var(--bg-elev);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+#agent-app .ns-w-choice,
+#agent-app .ns-modal-card pre,
+#agent-app .ns-mact,
+#agent-app .ns-row,
+#agent-app .ns-row pre,
+#agent-app .ns-linker {
+  background: #080c12;
+  color: var(--ink);
+  border-color: var(--line);
+}
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
 #agent-app .ns-msg { overflow-wrap: break-word; }
 
