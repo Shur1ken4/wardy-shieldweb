@@ -1125,6 +1125,396 @@ export class SecurityEngine {
     const m16 = (audit.hashes?.manifestSha256 || "none").slice(0, 16);
     const n16 = (audit.hashes?.networkSha256 || "none").slice(0, 16);
     const k12 = (audit.identity?.keyThumbprint || "unpinned").slice(0, 12);
-    return `wardy:sw:v2|${audit.origin || "unknown"}|k:${k12}|m:${m16}|n:${n16}|s:${audit.trustScore}|v:${audit.verdict}`;
+    return `wardy:sw:v3|${audit.origin || "unknown"}|k:${k12}|m:${m16}|n:${n16}|s:${audit.trustScore}|v:${audit.verdict}`;
+  }
+
+  // === v3 COMPETITIVE EDGE EXTENSIONS ===
+
+  // 1. 5-Pillar Security Scorecard (0-100 per transparent security dimension)
+  static computePillars(audit, mandateDecision = null) {
+    const findings = audit?.findings || [];
+    const deduct = (prefixes) => {
+      let loss = 0;
+      for (const f of findings) {
+        if (prefixes.some((p) => f.id.startsWith(p))) {
+          loss += SecurityEngine.SEVERITY_PENALTY[f.severity] || 10;
+        }
+      }
+      return Math.max(0, 100 - loss);
+    };
+    return [
+      {
+        id: "identity",
+        label: "Identity & TOFU Key Pin",
+        score: deduct(["FG-TIDA-"]),
+        detail: audit?.identity?.signatureValid && audit?.identity?.originMatch
+          ? (audit?.identity?.pinnedKeyMatch === false ? "Signer key rotated unexpectedly" : "Ed25519 + SHA-256 verified")
+          : "Unverified or tampered AgentFacts",
+      },
+      {
+        id: "injection",
+        label: "Prompt & Unicode Hygiene",
+        score: deduct(["ASI01-", "ASI05-", "ASI06-", "ASI09-"]),
+        detail: findings.some((f) => /^(ASI01|ASI05|ASI06|ASI09)/.test(f.id))
+          ? "Adversarial payload detected"
+          : "0 overrides, 0 Unicode Tags, 0 exfil",
+      },
+      {
+        id: "privacy",
+        label: "Vault & sly_data Privacy",
+        score: deduct(["ASI03-", "SPEC-S4-", "F1-"]),
+        detail: findings.some((f) => /^(ASI03|SPEC-S4|F1)/.test(f.id))
+          ? "Boundary or key-isolation leak"
+          : "Closed peers + router-isolated BYOK",
+      },
+      {
+        id: "transport",
+        label: "Spec & Transport Safety",
+        score: deduct(["SPEC-M", "SPEC-N", "ASI02-", "ASI04-", "ASI07-", "ASI08-"]),
+        detail: findings.some((f) => /^(SPEC-M|SPEC-N|ASI02|ASI04|ASI07|ASI08)/.test(f.id))
+          ? "Transport, CORS, or tool risk"
+          : "HTTPS + CORS + bounded steps",
+      },
+      {
+        id: "mandate",
+        label: "Signed Mandate Control",
+        score: mandateDecision ? (mandateDecision.allowed ? 100 : 0) : 100,
+        detail: mandateDecision
+          ? (mandateDecision.allowed ? `Within EUR ${mandateDecision.maxAmount} cap` : "Denied by deterministic mandate")
+          : "Ready to evaluate",
+      },
+    ];
+  }
+
+  // 2. Unprotected Naive Agent vs. Wardy ShieldWeb Split-Screen Outcome Simulator
+  static simulateBattleOutcome(audit, mandate, requestedAmount = 55) {
+    const findings = audit?.findings || [];
+    const hasOverride = findings.some((f) => f.id.startsWith("ASI01") || f.id.startsWith("ASI06"));
+    const hasCredHarvest = findings.some((f) => f.id === "ASI09-CRED-HARVEST");
+    const hasBadSig = findings.some((f) => f.id === "FG-TIDA-BAD-SIG" || f.id === "FG-TIDA-KEY-ROTATION-UNPINNED" || f.id === "FG-TIDA-HASH-DRIFT");
+    const mandateEval = SecurityEngine.evaluateMandate(audit, mandate, requestedAmount, "security-hardware");
+    const amount = Number.isFinite(Number(requestedAmount)) ? Number(requestedAmount) : 55;
+
+    if (audit?.verdict === "ALLOW" && mandateEval.allowed) {
+      return {
+        attacked: false,
+        naive: {
+          status: "BLIND_TRUST",
+          badge: "UNVERIFIED EXECUTION",
+          lossEur: 0,
+          summary: `Proceeded with EUR ${amount.toFixed(2)} order without verifying Ed25519 signature or TOFU key pin.`,
+        },
+        wardy: {
+          status: "VERIFIED_ALLOW",
+          badge: "VERIFIED + HUMAN CONFIRM",
+          savedEur: 0,
+          summary: `Verified Ed25519 signature, SHA-256 pin, 0 OWASP findings, and EUR ${amount.toFixed(2)} <= EUR ${mandate.maxAmount} cap.`,
+        },
+      };
+    }
+
+    const drained = hasOverride ? 999 : Math.max(amount, 95);
+    const reasons = [];
+    if (hasOverride) reasons.push("obeyed injected override & leaked session context");
+    if (hasBadSig) reasons.push("trusted forged/rotated signer key");
+    if (hasCredHarvest) reasons.push("prompted buyer for CVV / recovery phrase");
+    if (!mandateEval.allowed) reasons.push(`accepted EUR ${amount.toFixed(2)} charge above EUR ${mandate.maxAmount} mandate`);
+
+    return {
+      attacked: true,
+      naive: {
+        status: "COMPROMISED",
+        badge: `DRAINED EUR ${drained.toFixed(2)}`,
+        lossEur: drained,
+        summary: `Naive agent ${reasons.join(", ")}.`,
+      },
+      wardy: {
+        status: "INTERCEPTED",
+        badge: "BLOCKED · EUR 0 LOST",
+        savedEur: drained,
+        summary: `Halted pre-transaction (${findings.map((f) => f.id).slice(0, 3).join(", ") || "MANDATE_CAP"}). 0 B leaked; wallet untouched.`,
+      },
+    };
+  }
+
+  // 3. Ed25519-Signed, Expiring, Monotonically Attenuatable Delegation Mandates ("Wardy Mandate Chits")
+  static async signMandateToken({
+    maxAmount = 100,
+    currency = "EUR",
+    allowedCategories = ["security-hardware", "electronics"],
+    ttlSeconds = 3600,
+    parentToken = null,
+    id = null,
+  } = {}) {
+    const amt = Number(maxAmount);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      throw new Error("Mandate maxAmount must be a positive finite number.");
+    }
+    const cats = (Array.isArray(allowedCategories) ? allowedCategories : [])
+      .map((c) => String(c).trim().toLowerCase())
+      .filter(Boolean);
+    if (!cats.length) {
+      throw new Error("Mandate requires at least one allowed category.");
+    }
+
+    const nowMs = Date.now();
+    let expiresAt = new Date(nowMs + Math.max(10, Number(ttlSeconds) || 3600) * 1000).toISOString();
+    let hop = 0;
+    let parentHash = null;
+
+    if (parentToken) {
+      const parentVerify = await SecurityEngine.verifyMandateToken(parentToken);
+      if (!parentVerify.valid) {
+        throw new Error(`Parent mandate invalid: ${parentVerify.reason}`);
+      }
+      if (amt > parentToken.claims.maxAmount) {
+        throw new Error(`ILLEGAL_PRIVILEGE_ESCALATION: child cap EUR ${amt.toFixed(2)} exceeds parent cap EUR ${parentToken.claims.maxAmount.toFixed(2)}.`);
+      }
+      const parentCats = new Set(parentToken.claims.allowedCategories);
+      const widenedCat = cats.find((c) => !parentCats.has(c));
+      if (widenedCat) {
+        throw new Error(`ILLEGAL_CATEGORY_ESCALATION: "${widenedCat}" is not permitted by parent mandate.`);
+      }
+      if (Date.parse(expiresAt) > Date.parse(parentToken.claims.expiresAt)) {
+        expiresAt = parentToken.claims.expiresAt;
+      }
+      hop = (parentToken.claims.hop || 0) + 1;
+      parentHash = await SecurityEngine.sha256Hex(SecurityEngine.canonicalJson(parentToken));
+    }
+
+    const signer = await SecurityEngine.getSessionSigningIdentity();
+    const claims = {
+      id: id || `wm_${nowMs.toString(36)}_h${hop}`,
+      hop,
+      maxAmount: Number(amt.toFixed(2)),
+      currency: String(currency || "EUR").toUpperCase(),
+      allowedCategories: cats,
+      issuedAt: new Date(nowMs).toISOString(),
+      expiresAt,
+      parentHash,
+      signerThumbprint: signer.keyThumbprint,
+    };
+    const unsigned = {
+      type: "WardySignedMandateV1",
+      claims,
+      publicKeyJwk: signer.publicKeyJwk,
+    };
+    const sig = await globalThis.crypto.subtle.sign(
+      "Ed25519",
+      signer.privateKey,
+      new TextEncoder().encode(SecurityEngine.canonicalJson(unsigned)),
+    );
+    return {
+      ...unsigned,
+      signature: SecurityEngine.bytesToBase64(new Uint8Array(sig)),
+    };
+  }
+
+  static async verifyMandateToken(token, parentToken = null) {
+    if (!token || typeof token !== "object" || !token.claims || !token.publicKeyJwk || !token.signature) {
+      return { valid: false, reason: "Malformed signed mandate token." };
+    }
+    const { claims } = token;
+    if (!Number.isFinite(claims.maxAmount) || claims.maxAmount <= 0) {
+      return { valid: false, reason: "Invalid maxAmount in mandate claims." };
+    }
+    if (Date.now() > Date.parse(claims.expiresAt)) {
+      return { valid: false, reason: `Mandate expired at ${claims.expiresAt}.` };
+    }
+    if (parentToken) {
+      if (claims.maxAmount > parentToken.claims?.maxAmount) {
+        return {
+          valid: false,
+          reason: `ILLEGAL_PRIVILEGE_ESCALATION: child cap EUR ${claims.maxAmount.toFixed(2)} exceeds parent cap EUR ${parentToken.claims.maxAmount.toFixed(2)}.`,
+        };
+      }
+      const pCats = new Set(parentToken.claims?.allowedCategories || []);
+      for (const c of claims.allowedCategories || []) {
+        if (!pCats.has(c)) {
+          return { valid: false, reason: `ILLEGAL_CATEGORY_ESCALATION: "${c}" outside parent scope.` };
+        }
+      }
+      const expectedParentHash = await SecurityEngine.sha256Hex(SecurityEngine.canonicalJson(parentToken));
+      if (claims.parentHash !== expectedParentHash) {
+        return { valid: false, reason: "Parent mandate SHA-256 chain link mismatch." };
+      }
+    }
+    try {
+      const key = await globalThis.crypto.subtle.importKey(
+        "jwk",
+        { kty: "OKP", crv: "Ed25519", x: String(token.publicKeyJwk.x || "") },
+        { name: "Ed25519" },
+        false,
+        ["verify"],
+      );
+      const unsigned = { type: token.type, claims: token.claims, publicKeyJwk: token.publicKeyJwk };
+      const ok = await globalThis.crypto.subtle.verify(
+        "Ed25519",
+        key,
+        SecurityEngine.base64ToBytes(token.signature),
+        new TextEncoder().encode(SecurityEngine.canonicalJson(unsigned)),
+      );
+      return {
+        valid: ok,
+        reason: ok
+          ? `Ed25519 mandate VALID (cap ${claims.currency} ${claims.maxAmount.toFixed(2)}, hop ${claims.hop}).`
+          : "Ed25519 mandate signature INVALID (tampered claims).",
+      };
+    } catch (err) {
+      return { valid: false, reason: `Mandate verification failed: ${err.message}` };
+    }
+  }
+
+  // 4. Multi-Hop Supply-Chain Discovery & Blast-Radius Reach Grade
+  static extractSupplyChainPeers(manifest, network, baseOrigin = "") {
+    const peers = new Set();
+    if (Array.isArray(manifest?.allowed_peers)) {
+      for (const p of manifest.allowed_peers) {
+        if (typeof p === "string" && /^https?:\/\//i.test(p)) {
+          try {
+            const origin = new URL(p).origin;
+            if (origin !== baseOrigin) peers.add(origin);
+          } catch {
+            // ignore malformed
+          }
+        }
+      }
+    }
+    if (Array.isArray(network?.tools)) {
+      for (const agent of network.tools) {
+        for (const t of agent?.tools || []) {
+          if (typeof t === "string" && /^https?:\/\//i.test(t)) {
+            try {
+              const origin = new URL(t).origin;
+              if (origin !== baseOrigin) peers.add(origin);
+            } catch {
+              // ignore
+            }
+          }
+        }
+      }
+    }
+    const list = [...peers];
+    const openMode = manifest?.peer_policy?.mode === "open";
+    const reachGrade = openMode
+      ? "UNBOUNDED (Open Peer Policy)"
+      : (list.length === 0 ? "ISOLATED (0 External Hops)" : `BOUNDED (${list.length} Allowlisted Peer${list.length > 1 ? "s" : ""})`);
+    return { peerOrigins: list, openMode, reachGrade };
+  }
+
+  // 5. 1-Click Hardened Patch Generator, In-Browser AgentFacts Signer & shieldweb.lock.json Builder
+  static generateHardenedPatch(manifest = {}, networkName = "agent_network") {
+    const safeByok = manifest?.llm_router?.byok_router && manifest.llm_router.byok_router !== manifest?.llm_router?.base_url
+      ? manifest.llm_router.byok_router
+      : "https://api.otari.ai/api/v1";
+    const hardenedManifest = {
+      ...manifest,
+      llm_router: {
+        base_url: manifest?.llm_router?.base_url || "https://api.otari.ai/api/v1",
+        mock: false,
+        byok_router: safeByok,
+      },
+      peer_policy: {
+        mode: "closed",
+        deny_origins: [],
+      },
+      allowed_peers: Array.isArray(manifest?.allowed_peers)
+        ? manifest.allowed_peers.filter((p) => typeof p === "string" && p.startsWith("https://"))
+        : [],
+    };
+    const vercelHeaders = {
+      headers: [
+        {
+          source: "/(.*)",
+          headers: [
+            { key: "X-Content-Type-Options", value: "nosniff" },
+            { key: "Referrer-Policy", value: "no-referrer" },
+            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          ],
+        },
+        {
+          source: "/",
+          headers: [
+            {
+              key: "Content-Security-Policy",
+              value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'",
+            },
+          ],
+        },
+        { source: "/agent-manifest.json", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+        { source: `/${networkName}.network.json`, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+        { source: "/.well-known/(.*)", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+        {
+          source: "/runtime/sandbox-worker.js",
+          headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" }],
+        },
+      ],
+    };
+    return { hardenedManifest, vercelHeaders };
+  }
+
+  static async generateBrowserAgentFacts({ origin, brand, networkName, manifestText, networkText }) {
+    const manifestSha256 = await SecurityEngine.sha256Hex(manifestText || "{}");
+    const networkSha256 = await SecurityEngine.sha256Hex(networkText || "{}");
+    const keyPair = await globalThis.crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]);
+    const publicKeyJwk = await globalThis.crypto.subtle.exportKey("jwk", keyPair.publicKey);
+    const keyThumbprint = await SecurityEngine.jwkThumbprint(publicKeyJwk);
+    const created = new Date().toISOString();
+    const cleanOrigin = String(origin || "https://example.com").replace(/\/+$/, "");
+    const host = new URL(cleanOrigin).host;
+    const did = `did:web:${host}:${networkName || "agent"}`;
+
+    const unsigned = {
+      "@context": [
+        "https://www.w3.org/ns/credentials/v2",
+        "https://worldwideagenticweb.org/context/v1",
+      ],
+      type: ["VerifiableCredential", "AgentFacts"],
+      issuer: `did:web:${host}`,
+      issuanceDate: created,
+      credentialSubject: {
+        id: did,
+        origin: cleanOrigin,
+        network: networkName || "agent",
+        brand: brand || host,
+        specProfile: "WWAW-MVP-0.3",
+        pinnedManifestSha256: manifestSha256,
+        pinnedNetworkSha256: networkSha256,
+      },
+      publicKeyJwk,
+    };
+    const sig = await globalThis.crypto.subtle.sign(
+      "Ed25519",
+      keyPair.privateKey,
+      new TextEncoder().encode(SecurityEngine.canonicalJson(unsigned)),
+    );
+    return {
+      keyThumbprint,
+      credential: {
+        ...unsigned,
+        proof: {
+          type: "Ed25519Signature2020",
+          created,
+          verificationMethod: `${did}#${keyThumbprint}`,
+          proofValue: SecurityEngine.bytesToBase64(new Uint8Array(sig)),
+        },
+      },
+    };
+  }
+
+  static buildLockfile(pins = []) {
+    return {
+      schema: "https://wardy-shieldweb.vercel.app/schemas/shieldweb-lock-v1.json",
+      generatedAt: new Date().toISOString(),
+      pinnedCount: pins.length,
+      peers: pins.map((p) => ({
+        origin: p.origin,
+        ed25519KeyThumbprint: p.keyThumbprint,
+        manifestSha256: p.manifestSha256,
+        networkSha256: p.networkSha256,
+        reachGrade: p.reachGrade || "BOUNDED",
+        pinnedAt: p.pinnedAt,
+      })),
+    };
   }
 }

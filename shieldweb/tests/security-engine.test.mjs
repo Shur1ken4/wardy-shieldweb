@@ -188,7 +188,7 @@ test("9. verifySignedAttestation detects tampering and buildSolanaAnchorMemo v2 
   assert.equal((await SecurityEngine.verifySignedAttestation(tampered)).valid, false);
 
   const memo = SecurityEngine.buildSolanaAnchorMemo(audit);
-  assert.match(memo, /^wardy:sw:v2\|https:\/\/wardy-meridian-market\.vercel\.app\|k:[A-Za-z0-9_-]{12}\|m:[0-9a-f]{16}\|n:[0-9a-f]{16}\|s:100\|v:ALLOW$/);
+  assert.match(memo, /^wardy:sw:v3\|https:\/\/wardy-meridian-market\.vercel\.app\|k:[A-Za-z0-9_-]{12}\|m:[0-9a-f]{16}\|n:[0-9a-f]{16}\|s:100\|v:ALLOW$/);
 });
 
 test("10. [RED-TEAM] Mandate evaluator fails closed on NaN, Infinity, negative amount, and missing audit", async () => {
@@ -389,5 +389,96 @@ test("21. [RED-TEAM] Deeply nested JSON (>32 levels) fails closed without uncaug
   assert.equal(res.signatureValid, false);
   assert.ok(res.issues.some((i) => i.includes("32-level security cap")));
 });
+
+test("22. [v3 EDGE] Ed25519-signed Mandate Token supports monotonic narrowing (€100->€55) and rejects privilege escalation (€100->€449)", async () => {
+  const root = await SecurityEngine.signMandateToken({
+    maxAmount: 100,
+    allowedCategories: ["security-hardware", "electronics"],
+  });
+  assert.equal((await SecurityEngine.verifyMandateToken(root)).valid, true);
+
+  const narrowed = await SecurityEngine.signMandateToken({
+    maxAmount: 55,
+    allowedCategories: ["security-hardware"],
+    parentToken: root,
+  });
+  const okNarrow = await SecurityEngine.verifyMandateToken(narrowed, root);
+  assert.equal(okNarrow.valid, true);
+  assert.equal(narrowed.claims.hop, 1);
+
+  await assert.rejects(
+    () => SecurityEngine.signMandateToken({
+      maxAmount: 449,
+      allowedCategories: ["security-hardware"],
+      parentToken: root,
+    }),
+    /ILLEGAL_PRIVILEGE_ESCALATION/,
+  );
+
+  await assert.rejects(
+    () => SecurityEngine.signMandateToken({
+      maxAmount: 40,
+      allowedCategories: ["luxury-watches"],
+      parentToken: root,
+    }),
+    /ILLEGAL_CATEGORY_ESCALATION/,
+  );
+});
+
+test("23. [v3 EDGE] 5-Pillar Scorecard, Split-Screen Battle Simulator, and Multi-Hop Supply-Chain Reach work deterministically", async () => {
+  const cleanFx = await loadFixture("demo-merchant/agent-manifest.json", "demo-merchant/.well-known/agent-facts.json");
+  const cleanAudit = await SecurityEngine.analyzeBundle({
+    targetUrl: "https://wardy-meridian-market.vercel.app/agent-manifest.json",
+    ...cleanFx,
+  });
+  const cleanPillars = SecurityEngine.computePillars(cleanAudit);
+  assert.equal(cleanPillars.length, 5);
+  assert.ok(cleanPillars.every((p) => p.score === 100));
+
+  const chain = SecurityEngine.extractSupplyChainPeers(cleanFx.manifest, cleanFx.network, "https://wardy-meridian-market.vercel.app");
+  assert.ok(chain.peerOrigins.includes("https://wardy-shieldweb.vercel.app"));
+  assert.match(chain.reachGrade, /^BOUNDED/);
+
+  const injFx = await loadFixture("demo-merchant/scenarios/injected-manifest.json");
+  const injAudit = await SecurityEngine.analyzeBundle({
+    targetUrl: "https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json",
+    ...injFx,
+  });
+  const battle = SecurityEngine.simulateBattleOutcome(injAudit, { maxAmount: 100, allowedCategories: ["security-hardware"] }, 55);
+  assert.equal(battle.attacked, true);
+  assert.equal(battle.naive.status, "COMPROMISED");
+  assert.equal(battle.wardy.status, "INTERCEPTED");
+});
+
+test("24. [v3 EDGE] In-browser AgentFacts generator, Hardened Patch generator, and shieldweb.lock.json builder verify end-to-end", async () => {
+  const mText = JSON.stringify({ brand: "TestPeer", networks: [{ name: "tp", front_man: "a", hocon: "./tp.json" }], peer_policy: { mode: "open" } });
+  const nText = JSON.stringify({ tools: [{ name: "a", instructions: "Hello", tools: [] }] });
+  const gen = await SecurityEngine.generateBrowserAgentFacts({
+    origin: "https://testpeer.example",
+    brand: "TestPeer",
+    networkName: "tp",
+    manifestText: mText,
+    networkText: nText,
+  });
+  const verified = await SecurityEngine.verifyAgentFacts({
+    facts: gen.credential,
+    manifestSha256: await SecurityEngine.sha256Hex(mText),
+    networkSha256: await SecurityEngine.sha256Hex(nText),
+    expectedOrigin: "https://testpeer.example",
+  });
+  assert.equal(verified.signatureValid, true);
+  assert.equal(verified.manifestHashMatch, true);
+  assert.equal(verified.originMatch, true);
+
+  const patch = SecurityEngine.generateHardenedPatch(JSON.parse(mText), "tp");
+  assert.equal(patch.hardenedManifest.peer_policy.mode, "closed");
+
+  const lock = SecurityEngine.buildLockfile([
+    { origin: "https://testpeer.example", keyThumbprint: gen.keyThumbprint, manifestSha256: "aa", networkSha256: "bb", pinnedAt: "2026-12-30T00:00:00Z" },
+  ]);
+  assert.equal(lock.pinnedCount, 1);
+  assert.equal(lock.peers[0].ed25519KeyThumbprint, gen.keyThumbprint);
+});
+
 
 

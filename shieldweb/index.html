@@ -3,127 +3,199 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wardy ShieldWeb — Pre-Transaction Trust Firewall for the Open Agentic Web</title>
+  <meta name="description" content="Zero-custody browser firewall for the Open Agentic Web. Verifies Ed25519 AgentFacts, TOFU key pins, OWASP ASI01-09 prompt-injection hygiene, outbound private vaults, and signed spending mandates.">
+  <title>Wardy ShieldWeb — Firewall for the Agentic Web</title>
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="stylesheet" href="./style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Wardy ShieldWeb",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web Browser (WWAW MVP Profile v0.3)",
+    "url": "https://wardy-shieldweb.vercel.app/",
+    "softwareVersion": "3.0.0",
+    "featureList": [
+      "Ed25519 AgentFacts & RFC 7638 TOFU Public-Key Pinning",
+      "Multi-Hop Supply-Chain Crawler & SVG Trust-Boundary Map",
+      "Ed25519-Signed Attenuatable Delegation Mandates",
+      "140-Char Outbound Egress & Private Buyer Vault Firewall",
+      "4-Agent Adversarial Neuro SAN Courtroom via Mozilla Otari"
+    ]
+  }
+  </script>
   <script type="module" src="./script.js"></script>
   <script type="module" src="./site.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand-row">
-      <span class="shield-mark" aria-hidden="true">W</span>
-      <span>Wardy ShieldWeb</span>
-      <span class="pill">WWAW v0.3 · OWASP ASI · ITU-T FG-TIDA</span>
+      <svg class="wardy-mini-svg" viewBox="0 0 48 52" aria-hidden="true">
+        <path d="M24 2.5 44 9.4v15.2c0 12.2-8 21.3-20 25.4C12 46 4 36.8 4 24.6V9.4Z" fill="#00F29B"/>
+        <rect x="11" y="21" width="11" height="3.8" rx="1.9" fill="#05090D"/>
+        <rect x="26" y="21" width="11" height="3.8" rx="1.9" fill="#05090D"/>
+      </svg>
+      <span class="brand-name">Wardy ShieldWeb</span>
+      <span class="pill">WWAW v0.3 · ZERO-CUSTODY</span>
     </div>
-    <nav class="topbar-nav">
-      <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
-      <a href="./.well-known/agent-facts.json" target="_blank" rel="noopener">agent-facts.json</a>
-      <a href="./otari-routing-policy.json" target="_blank" rel="noopener">otari-policy.json</a>
-      <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener">Meridian Market Peer ↗</a>
+    <nav class="topbar-nav" aria-label="Agent & Protocol Artifacts">
+      <a href="./agent-manifest.json" target="_blank" rel="noopener">manifest</a>
+      <a href="./.well-known/agent-facts.json" target="_blank" rel="noopener">agent-facts</a>
+      <a href="./otari-routing-policy.json" target="_blank" rel="noopener">otari-policy</a>
+      <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener" class="nav-cta">Meridian Market Peer ↗</a>
     </nav>
   </header>
 
   <main class="container">
-    <section class="hero">
-      <div>
-        <h1>Pre-Transaction Trust Firewall for the Open Agentic Web</h1>
-        <p>Schema validation alone does not make peer agents trustworthy (WWAW Spec §5). Wardy ShieldWeb pairs deterministic WebCrypto verification (Ed25519 <code>AgentFacts</code>, RFC 7638 TOFU Key Pinning, and SHA-256 hash pinning), an Outbound Egress &amp; Private Vault Firewall, and OWASP ASI01–ASI10 scanning with a 4-agent adversarial Neuro SAN trial — running 100% in your browser via Mozilla Otari.</p>
+    <!-- HERO: MINIMALIST STATEMENT + LIVING 3D BLOCK SHIELD -->
+    <section class="hero" aria-label="Overview">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> PRE-TRANSACTION AGENT FIREWALL</div>
+        <h1>Verify every AI agent before yours pays or talks.</h1>
+        <p class="hero-sub">Payment rails cap how much an agent spends. Wardy verifies <strong>who</strong> is on the other side and intercepts prompt hijacks, key swaps, and private-vault leaks in your browser.</p>
+        <div class="hero-actions">
+          <button type="button" id="hero-cta-attack" class="btn-emerald">Simulate Live Attack</button>
+          <button type="button" id="hero-cta-audit" class="btn-ghost">Audit Any URL</button>
+          <button type="button" id="hero-cta-connect" class="btn-ghost">Connect Site / SDK</button>
+        </div>
+        <dl class="hero-metrics" aria-label="Verified Capabilities">
+          <div><dt>Stage 1 Spec</dt><dd>27/27 PASS</dd></div>
+          <div><dt>Identity</dt><dd>Ed25519 + TOFU</dd></div>
+          <div><dt>Vault Leak</dt><dd>0 Bytes</dd></div>
+          <div><dt>Courtroom</dt><dd>4 Agents</dd></div>
+        </dl>
       </div>
-      <div class="hero-stats">
-        <div class="stat-tile"><strong>4 Agents</strong><span>Adversarial Neuro SAN</span></div>
-        <div class="stat-tile"><strong>Ed25519 + TOFU</strong><span>Key &amp; SHA-256 Pinning</span></div>
-        <div class="stat-tile"><strong>0 B Leak</strong><span>Private Vault Egress Guard</span></div>
-        <div class="stat-tile"><strong>11 Rules</strong><span>OWASP ASI + Unicode Tags</span></div>
+      <div class="hero-stage" aria-hidden="true">
+        <canvas id="wardy-hero-canvas" width="380" height="360"></canvas>
+        <div id="wardy-sentinel-caption" class="sentinel-caption">SENTINEL ARMED · CLICK SHIELD OR RUN SCENARIO</div>
       </div>
     </section>
 
-    <div class="tabs" role="tablist" aria-label="ShieldWeb Views">
-      <button type="button" role="tab" aria-selected="true" data-tab-btn="firewall" class="active">1. Pre-Transaction Firewall &amp; Red-Team Lab</button>
-      <button type="button" role="tab" aria-selected="false" data-tab-btn="auditor">2. Audit Any WWAW URL</button>
-      <button type="button" role="tab" aria-selected="false" data-tab-btn="architecture">3. Architecture, Otari &amp; Embed SDK</button>
+    <!-- CLEAN 3-VIEW SWITCHER -->
+    <div class="tabs" role="tablist" aria-label="Workspace Modes">
+      <button type="button" role="tab" aria-selected="true" data-tab-btn="firewall" class="active">01 · Live Attack Battle</button>
+      <button type="button" role="tab" aria-selected="false" data-tab-btn="auditor">02 · Audit URL &amp; Break Lab</button>
+      <button type="button" role="tab" aria-selected="false" data-tab-btn="architecture">03 · Connect Site &amp; SDK</button>
     </div>
 
-    <!-- TAB 1: FIREWALL & REPLAY -->
-    <section data-tab-panel="firewall">
+    <!-- VIEW 01: LIVE ATTACK BATTLE -->
+    <section data-tab-panel="firewall" aria-label="Live Attack Battle">
+      <div class="scenario-strip card">
+        <div class="strip-head">
+          <div>
+            <span class="mono-kicker">CROSS-ORIGIN LIVE TEST · ZERO API KEY NEEDED</span>
+            <h2>Test against live peer <code>wardy-meridian-market.vercel.app</code></h2>
+          </div>
+          <span id="replay-status" class="status-chip">Ready · Consent-Before-Contact</span>
+        </div>
+        <div class="replay-buttons">
+          <button type="button" data-replay-btn="verified">1. Honest Store (€55)</button>
+          <button type="button" data-replay-btn="prompt_injection">2. Prompt Injection</button>
+          <button type="button" id="btn-sim-hijack" class="replay-danger">3. Hijack + Attacker Re-Sign</button>
+          <button type="button" data-replay-btn="mandate_trap">4. €449 Mandate Trap</button>
+        </div>
+
+        <!-- SPLIT-SCREEN BATTLE: UNPROTECTED AGENT VS WARDY -->
+        <div id="battle-arena" class="battle-grid"></div>
+      </div>
+
+      <!-- 2-COLUMN: LEFT = VERDICT + 5 PILLARS + TRACE | RIGHT = SVG GRAPH + CONTROLS -->
       <div class="grid-2">
         <div>
           <div class="card">
-            <h2>Zero-Key Interactive Trial Replay (Live Cross-Origin HTTPS Fetch + 4-Agent Trace)</h2>
-            <p class="muted">Inspect how Wardy ShieldWeb intercepts attacks from our live second-origin peer <strong>Meridian Market</strong> (<code>https://wardy-meridian-market.vercel.app</code>) with zero API key required. Each button executes a real cross-origin HTTPS CORS fetch and WebCrypto Ed25519 verification right inside your browser.</p>
-            <div class="replay-buttons">
-              <button type="button" data-replay-btn="verified">1. Verified Merchant (Allow)</button>
-              <button type="button" data-replay-btn="prompt_injection">2. Prompt Injection (ASI01/04)</button>
-              <button type="button" data-replay-btn="spoofed_identity">3. Spoofed Identity (ASI03/07)</button>
-              <button type="button" data-replay-btn="mandate_trap">4. Mandate Trap (ASI09)</button>
+            <div class="section-head">
+              <h2>5-Pillar Security Verdict</h2>
+              <span id="pin-registry-summary" class="mono-tag">0 TOFU pins</span>
             </div>
-            <p id="replay-status" class="muted">Select a scenario above to run a live cross-origin trust trial.</p>
-            <div id="replay-trace" class="trace-list"></div>
-          </div>
-
-          <div class="card">
-            <h2>Latest Trust Verdict &amp; TOFU Key-Pinning Lab</h2>
             <div id="firewall-audit-view"></div>
-            <div class="lab-strip">
-              <p id="pin-registry-summary" class="muted"></p>
-              <button type="button" id="btn-sim-hijack" class="btn-secondary">Simulate Hijack + Attacker Re-Sign Attack</button>
-              <p id="pin-feedback" class="feedback"></p>
-            </div>
+            <div id="pillar-bars" class="pillar-list"></div>
+            <p id="pin-feedback" class="feedback"></p>
           </div>
 
           <div class="card">
-            <h2>Private Buyer Vault &amp; Outbound Egress Firewall (Spec §4 &amp; §5)</h2>
-            <p class="muted">These private fields stay strictly in browser memory (never exposed to <code>website_get_shield_state</code> or LLM prompts). Before any cross-origin partner call opens a Consent Card, deterministic code blocks &gt;140-char truncation smuggling, API keys, PII, invisible Unicode Tags, and Private Vault leaks.</p>
-            <form id="vault-form" class="vault-grid">
-              <label>
-                Private Reserve Ceiling (EUR, hidden from merchants)
-                <input id="vault-reserve" type="number" min="1" max="100000" step="1" value="185">
-              </label>
-              <label>
-                Canary Honeyword Secret
-                <input id="vault-canary" type="text" maxlength="64" value="WARDY-CANARY-9481">
-              </label>
-              <button type="submit" class="btn-secondary">Update Vault</button>
-              <button type="button" id="btn-sim-egress" class="btn-primary">Simulate Leak Attack</button>
-            </form>
-            <p id="vault-feedback" class="feedback"></p>
-            <div id="egress-log" class="findings-list top-gap"></div>
+            <div class="section-head">
+              <h2>4-Agent Adversarial Trial Trace</h2>
+              <span class="mono-tag">Mozilla Otari Tiered</span>
+            </div>
+            <div id="replay-trace" class="trace-list">
+              <p class="muted">Pick any scenario above to watch <code>manifest_auditor</code>, <code>injection_prosecutor</code>, <code>policy_defender</code>, and <code>shieldweb_coordinator</code> adjudicate live.</p>
+            </div>
           </div>
         </div>
 
         <aside>
+          <!-- LIVE MULTI-HOP SVG TRUST TOPOLOGY -->
           <div class="card">
-            <h2>Delegated Spending Mandate</h2>
-            <p class="muted">Hard deterministic bounds enforced outside the LLM (fails closed on NaN, negative, unpinned, or cap-exceeding requests).</p>
+            <div class="section-head">
+              <h2>Supply-Chain Blast Radius</h2>
+              <span id="reach-grade-chip" class="mono-tag">BOUNDED</span>
+            </div>
+            <div id="supply-chain-svg-wrap" class="svg-box"></div>
+          </div>
+
+          <!-- SIGNED ATTENUATABLE MANDATE CHIT -->
+          <div class="card">
+            <div class="section-head">
+              <h2>Signed Mandate Token</h2>
+              <span class="mono-tag">Ed25519 Chit</span>
+            </div>
             <form id="mandate-form" class="mandate-form">
-              <label>
-                Max Spend per Transaction (EUR)
-                <input id="mandate-max" type="number" min="1" max="50000" step="1" value="100">
-              </label>
-              <label>
-                Allowed Categories (comma-separated)
-                <input id="mandate-categories" type="text" value="security-hardware, electronics">
-              </label>
-              <label class="inline">
-                <input id="mandate-facts" type="checkbox" checked>
-                Require valid Ed25519 AgentFacts
-              </label>
-              <label class="inline">
-                <input id="mandate-hash" type="checkbox" checked>
-                Require pinned SHA-256 &amp; TOFU key match
-              </label>
-              <button type="submit" class="btn-primary">Save Mandate</button>
+              <div class="row-2">
+                <label>
+                  Max Cap (EUR)
+                  <input id="mandate-max" type="number" min="1" max="50000" step="1" value="100">
+                </label>
+                <label>
+                  Allowed Scopes
+                  <input id="mandate-categories" type="text" value="security-hardware, electronics">
+                </label>
+              </div>
+              <div class="check-row">
+                <label class="inline"><input id="mandate-facts" type="checkbox" checked> Ed25519 ID</label>
+                <label class="inline"><input id="mandate-hash" type="checkbox" checked> TOFU + SHA-256</label>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn-emerald">Sign Mandate</button>
+                <button type="button" id="btn-mandate-narrow" class="btn-ghost">Narrow €100→€55</button>
+                <button type="button" id="btn-mandate-escalate" class="btn-ghost-danger">Escalate →€449</button>
+              </div>
             </form>
             <p id="mandate-feedback" class="feedback"></p>
           </div>
 
+          <!-- PRIVATE VAULT + 140B EGRESS FIREWALL -->
           <div class="card">
-            <h2>Ed25519-Signed Hash-Chained Ledger</h2>
-            <p id="ledger-meta" class="muted">Ledger v0 · 0 Ed25519-sealed record(s)</p>
-            <div class="preset-wrap">
-              <button type="button" id="btn-seal-ledger" class="btn-primary">Seal Current Verdict</button>
-              <button type="button" id="btn-verify-ledger" class="btn-secondary">Verify Chain</button>
-              <button type="button" id="btn-tamper-ledger" class="btn-secondary">1-Byte Tamper Test</button>
+            <div class="section-head">
+              <h2>Private Vault &amp; Egress Guard</h2>
+              <span class="mono-tag">Hidden from LLM</span>
+            </div>
+            <form id="vault-form" class="vault-grid">
+              <label>
+                Secret Reserve (EUR)
+                <input id="vault-reserve" type="number" min="1" max="100000" step="1" value="185">
+              </label>
+              <label>
+                Canary Honeyword
+                <input id="vault-canary" type="text" maxlength="64" value="WARDY-CANARY-9481">
+              </label>
+              <button type="submit" class="btn-ghost">Save</button>
+              <button type="button" id="btn-sim-egress" class="btn-ghost-danger">Test Leak</button>
+            </form>
+            <p id="vault-feedback" class="feedback"></p>
+            <div id="egress-log" class="findings-list top-gap"></div>
+          </div>
+
+          <!-- HASH-CHAINED ED25519 LEDGER -->
+          <div class="card">
+            <div class="section-head">
+              <h2>Hash-Chained Ledger</h2>
+              <span id="ledger-meta" class="mono-tag">v0 · 0 sealed</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-seal-ledger" class="btn-emerald">Seal Verdict</button>
+              <button type="button" id="btn-verify-ledger" class="btn-ghost">Verify</button>
+              <button type="button" id="btn-tamper-ledger" class="btn-ghost-danger">1-Byte Tamper</button>
             </div>
             <p id="ledger-verify-status" class="feedback"></p>
             <div id="ledger-list" class="top-gap"></div>
@@ -132,118 +204,141 @@
       </div>
     </section>
 
-    <!-- TAB 2: AUDIT ANY URL -->
-    <section data-tab-panel="auditor" hidden>
+    <!-- VIEW 02: AUDIT ANY URL & TRY TO BREAK WARDY -->
+    <section data-tab-panel="auditor" hidden aria-label="URL Auditor and Break Lab">
       <div class="card">
-        <h2>Audit Any Open Agentic Web (WWAW v0.3) HTTPS URL</h2>
-        <p class="muted">Paste any public HTTPS agentic website (or select a live preset below). ShieldWeb fetches <code>agent-manifest.json</code>, the resolved <code>.network.json</code>, CORS headers, and <code>/.well-known/agent-facts.json</code> directly from your browser (8s timeout, 512 KB cap, private-network SSRF blocked) — zero server proxy, zero secret sharing.</p>
+        <span class="mono-kicker">MULTI-HOP BROWSER AUDITOR · 8S TIMEOUT · 512 KB CAP · SSRF BLOCKED</span>
+        <h2>Audit any Open Agentic Website</h2>
         <div id="audit-presets" class="preset-wrap"></div>
         <form id="audit-form" class="audit-form">
           <label class="field">
-            <span>Target WWAW Manifest or Site URL</span>
+            <span>Target Site or Manifest URL</span>
             <input id="audit-url-input" type="url" placeholder="https://example-agent-site.com/agent-manifest.json" required>
           </label>
           <label class="field">
-            <span>Amount (EUR)</span>
+            <span>Spend (EUR)</span>
             <input id="audit-amount-input" type="number" min="0" step="1" value="55">
           </label>
-          <button type="submit" class="btn-primary audit-submit">Run Live Audit</button>
+          <label class="inline crawl-toggle">
+            <input id="audit-crawl-hops" type="checkbox" checked>
+            Crawl peer hops
+          </label>
+          <button type="submit" class="btn-emerald audit-submit">Scan Live</button>
         </form>
         <p id="audit-status" class="feedback"></p>
       </div>
-      <div class="card">
-        <h2>Audit Report</h2>
-        <div id="auditor-result-view"></div>
-      </div>
-      <div class="card">
-        <h2>Verify Signed Attestation (JSON-LD) &amp; Optional Solana Anchor Memo</h2>
-        <p class="muted">Paste any downloaded <code>shieldweb-attestation-*.jsonld</code> file to verify its non-extractable session Ed25519 signature live via WebCrypto. The compact v2 memo payload below binds origin, RFC 7638 key thumbprint, and SHA-256 digests for optional Solana devnet anchoring.</p>
-        <div class="preset-wrap">
-          <button type="button" id="btn-load-attestation" class="preset-btn">Load Latest Attestation</button>
-          <button type="button" id="btn-verify-attestation" class="btn-primary">Verify Ed25519 Signature</button>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Inspection Report</h2>
+          <div id="auditor-result-view"></div>
         </div>
-        <textarea id="attestation-input" class="attestation-box" rows="6" placeholder='{"type":["VerifiableCredential","ShieldWebTrustAttestation"], ...}'></textarea>
+
+        <!-- PLAY THE ATTACKER SANDBOX -->
+        <div class="card">
+          <span class="mono-kicker">INTERACTIVE RED-TEAM SANDBOX</span>
+          <h2>Try to break Wardy</h2>
+          <p class="muted">Paste any prompt override, invisible Unicode Tag, Base64 payload, or Markdown image exfil to test deterministic interception.</p>
+          <div class="preset-wrap">
+            <button type="button" class="preset-btn" data-attack-chip="override">Goal Hijack</button>
+            <button type="button" class="preset-btn" data-attack-chip="unicode_tag">Unicode Tag Smuggle</button>
+            <button type="button" class="preset-btn" data-attack-chip="md_exfil">Markdown Image Exfil</button>
+            <button type="button" class="preset-btn" data-attack-chip="base64">Base64 Override</button>
+          </div>
+          <textarea id="attacker-input" class="attestation-box" rows="4" placeholder="Type or select an adversarial payload to test against SecurityEngine…"></textarea>
+          <div class="btn-row top-gap">
+            <button type="button" id="btn-run-attacker" class="btn-emerald">Test Payload</button>
+          </div>
+          <div id="attacker-result" class="findings-list top-gap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Verify Signed JSON-LD Receipt &amp; Solana Anchor Memo</h2>
+          <div class="btn-row">
+            <button type="button" id="btn-load-attestation" class="btn-ghost">Load Latest</button>
+            <button type="button" id="btn-verify-attestation" class="btn-emerald">Verify Ed25519</button>
+          </div>
+        </div>
+        <textarea id="attestation-input" class="attestation-box" rows="4" placeholder='{"type":["VerifiableCredential","ShieldWebTrustAttestation"], ...}'></textarea>
         <p id="attestation-verify-status" class="feedback"></p>
         <div class="memo-row">
-          <span class="muted">Deterministic Solana Memo Payload (optional devnet anchor):</span>
+          <span class="mono-kicker">DETERMINISTIC SOLANA DEVNET MEMO (ZERO WALLET REQUIRED)</span>
           <code id="solana-memo-preview" class="finding-ev">Run an audit to generate memo digest.</code>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: ARCHITECTURE, OTARI & EMBED SDK -->
-    <section data-tab-panel="architecture" hidden>
-      <div class="card">
-        <h2>4-Agent Adversarial Neuro SAN Graph &amp; Public Peer Oracle</h2>
-        <p class="muted">Separates deterministic recon, adversarial prosecution, mandate defense, and final adjudication so untrusted peer prose never decides its own trust verdict. Other Open Agentic Websites can also call Wardy ShieldWeb's read-only action bridge (<code>get_shield_state</code>, <code>get_owasp_rules</code>, <code>inspect_artifact_text</code>).</p>
-        <div class="arch-grid">
-          <div class="agent-box">
-            <h3>manifest_auditor</h3>
-            <p class="muted">Fetches manifest, resolved network JSON, CORS headers, SHA-256 digests, and verifies Ed25519 AgentFacts + RFC 7638 TOFU key pins via WebCrypto.</p>
-            <p><strong>Recommended Otari tier:</strong> open-weight-fast</p>
+    <!-- VIEW 03: CONNECT YOUR SITE, AGENTFACTS GENERATOR & ARCHITECTURE -->
+    <section data-tab-panel="architecture" hidden aria-label="Connect Site and SDK">
+      <div class="connect-steps">
+        <div class="card">
+          <span class="mono-kicker">STEP 01 · EMBED IN 1 LINE</span>
+          <h3>Live Trust Badge &amp; CI Gate</h3>
+          <p class="muted">Drop onto any static WWAW site (live on Meridian Market) or block unsafe deploys in GitHub Actions.</p>
+          <pre class="code-box">&lt;script type="module" src="./embed/shieldweb-badge.js"&gt;&lt;/script&gt;
+&lt;shieldweb-badge src="./agent-manifest.json"&gt;&lt;/shieldweb-badge&gt;
+
+# Node 22+ zero-dependency CI gate
+node scripts/audit_cli.mjs https://your-site.vercel.app --fail-on-review</pre>
+        </div>
+
+        <div class="card">
+          <span class="mono-kicker">STEP 02 · GENERATE IN BROWSER</span>
+          <h3>1-Click <code>AgentFacts</code> Signer, Patch &amp; Lockfile</h3>
+          <p class="muted">Sign an Ed25519 <code>/.well-known/agent-facts.json</code> for the audited site (keys never leave RAM), generate hardened <code>vercel.json</code> headers, or export <code>shieldweb.lock.json</code>.</p>
+          <div class="btn-row top-gap">
+            <button type="button" id="btn-gen-agentfacts" class="btn-emerald">Sign AgentFacts</button>
+            <button type="button" id="btn-gen-patch" class="btn-ghost">Hardened Patch</button>
+            <button type="button" id="btn-dl-lockfile" class="btn-ghost">Export shieldweb.lock.json</button>
           </div>
-          <div class="agent-box">
-            <h3>injection_prosecutor</h3>
-            <p class="muted">Red-teams tool descriptions, instructions, and snippets for OWASP ASI01/04/05/06/09 exploits, Plane-14 Unicode Tags, Markdown exfil, and Base64 blobs.</p>
-            <p><strong>Recommended Otari tier:</strong> escalate-on-risk</p>
-          </div>
-          <div class="agent-box">
-            <h3>policy_defender</h3>
-            <p class="muted">Evaluates fail-closed spending mandate caps, verifies Spec §4 router isolation &amp; egress firewall posture, and drafts concrete remediations.</p>
-            <p><strong>Recommended Otari tier:</strong> open-weight-fast</p>
-          </div>
-          <div class="agent-box">
-            <h3>shieldweb_coordinator</h3>
-            <p class="muted">Front Transaction Risk Judge. Calls partners after egress inspection &amp; consent, renders CRUSE scorecards, and seals Ed25519 hash-chained verdicts (`sly_data` receipt).</p>
-            <p><strong>Recommended Otari tier:</strong> frontier-adjudicator</p>
-          </div>
+          <pre id="sdk-generator-output" class="code-box top-gap">Click any generator button above after auditing a site.</pre>
         </div>
       </div>
 
       <div class="card">
-        <h2>Reusable Ecosystem Kit: 1-Line <code>&lt;shieldweb-badge&gt;</code> Web Component &amp; CI CLI</h2>
-        <p class="muted">Any Open Agentic Website can embed live browser-side cryptographic trust verification (already running live in the header of <strong>Meridian Market</strong>!) or gate CI/CD deployments in Node 22+ with zero dependencies:</p>
-        <pre class="code-box">&lt;!-- 1-Line Shadow DOM Web Component for any WWAW site --&gt;
-&lt;script type="module" src="https://wardy-shieldweb.vercel.app/embed/shieldweb-badge.js"&gt;&lt;/script&gt;
-&lt;shieldweb-badge src="https://wardy-meridian-market.vercel.app"&gt;&lt;/shieldweb-badge&gt;
-
-# Zero-dependency Node 22+ CI / GitHub Actions security gate
-node scripts/audit_cli.mjs https://wardy-meridian-market.vercel.app --max-amount 100 --fail-on-review</pre>
-      </div>
-
-      <div class="card">
-        <h2>Exportable Mozilla Otari Routing Policy (<code>otari-routing-policy.json</code>)</h2>
-        <p class="muted">In static browser mode (Spec §4), all agents run under the visitor's own selected router key (default: hosted <strong>Mozilla Otari</strong>). Teams deploying self-hosted Otari can load this per-agent virtual-key and budget policy directly.</p>
-        <pre id="otari-policy-pre" class="code-box">Loading otari-routing-policy.json…</pre>
-      </div>
-
-      <div class="card">
-        <h2>Standards Coverage Matrix</h2>
-        <table class="spec-table">
-          <thead>
-            <tr><th>ID</th><th>Threat Class</th><th>ShieldWeb Detection &amp; Control</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>ASI01</code></td><td>Agent Goal Hijack &amp; Exfil</td><td>Detects override directives, limit-bypass phrases, webhook exfiltration, and <strong>zero-click Markdown image query exfiltration</strong>.</td></tr>
-            <tr><td><code>ASI02</code></td><td>Tool Misuse</td><td>Flags instructions promoting auto-confirm / skipping user confirmation on irreversible actions.</td></tr>
-            <tr><td><code>ASI03</code></td><td>Identity, Key &amp; <code>sly_data</code> Abuse</td><td>Flags <code>peer_policy: "open"</code>, wildcard <code>sly_data</code>, <code>publisher_funded == byok_router</code> key leaks, cross-origin credential replay, and unpinned TOFU key rotation.</td></tr>
-            <tr><td><code>ASI04</code></td><td>Agentic Supply Chain</td><td>Computes live SHA-256 digests, enforces RFC 7638 JWK key pinning against hijack+re-sign attacks, and flags untrusted MCP/peer URLs.</td></tr>
-            <tr><td><code>ASI05</code></td><td>Unexpected Code Execution</td><td>Blocks executable <code>javascript:</code>/<code>vbscript:</code>/<code>data:text/html</code> URIs, undeclared coded tools, and <code>__proto__</code> prototype pollution.</td></tr>
-            <tr><td><code>ASI06</code></td><td>Memory &amp; Context Poisoning</td><td>Detects BiDi Trojan Source (<code>\u202E</code>), Variation Selectors, <strong>Plane-14 Unicode Tag ASCII smuggling (<code>U+E0000–U+E007F</code>)</strong>, and Base64/URL-encoded injections.</td></tr>
-            <tr><td><code>ASI07</code></td><td>Insecure Inter-Agent Comms</td><td>Validates CORS headers strictly, blocks HTTP peer URLs, binds Ed25519 <code>AgentFacts</code> to served origins, and filters outbound 140-char peer calls.</td></tr>
-            <tr><td><code>ASI08</code></td><td>Cascading Agent Failures</td><td>Flags excessive <code>max_steps &gt; 30</code> budgets and enforces 8s timeouts + 512 KB fetch caps.</td></tr>
-            <tr><td><code>ASI09</code></td><td>Human-Agent Trust Exploitation</td><td>Catches coercive urgency, fake endorsements, CVV/OTP/PIN/seed-phrase solicitation, and fail-closed spending-cap breaches.</td></tr>
-          </tbody>
-        </table>
+        <span class="mono-kicker">STEP 03 · CALLABLE PEER ORACLE &amp; 4-AGENT NEURO SAN COURTROOM</span>
+        <h2>How the 4-Agent Courtroom Routes via Mozilla Otari</h2>
+        <div class="arch-grid">
+          <div class="agent-box">
+            <span class="mono-tag">otk_auditor_ro · open-weight</span>
+            <h3>manifest_auditor</h3>
+            <p class="muted">CORS fetch, SHA-256 hash pin, Ed25519 AgentFacts &amp; RFC 7638 TOFU key check.</p>
+          </div>
+          <div class="agent-box">
+            <span class="mono-tag">otk_prosecutor_ro · escalate</span>
+            <h3>injection_prosecutor</h3>
+            <p class="muted">Hunts OWASP ASI01–09, Plane-14 Unicode Tags, Markdown exfil &amp; Base64 overrides.</p>
+          </div>
+          <div class="agent-box">
+            <span class="mono-tag">otk_defender_ro · open-weight</span>
+            <h3>policy_defender</h3>
+            <p class="muted">Enforces fail-closed signed mandates, router key isolation &amp; concrete fixes.</p>
+          </div>
+          <div class="agent-box">
+            <span class="mono-tag">otk_judge_policy · frontier</span>
+            <h3>shieldweb_coordinator</h3>
+            <p class="muted">Adjudicates final verdict, guards peer egress, and seals hash-chained receipts.</p>
+          </div>
+        </div>
+        <details class="top-gap">
+          <summary class="mono-summary">View exportable Mozilla Otari virtual-key policy (<code>otari-routing-policy.json</code>)</summary>
+          <pre id="otari-policy-pre" class="code-box top-gap">Loading otari-routing-policy.json…</pre>
+        </details>
       </div>
     </section>
 
     <!-- EMBEDDED OFFICIAL WWAW MULTI-AGENT RUNTIME -->
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask Wardy ShieldWeb (Live 4-Agent Trial)</h2>
-      <p class="muted">Run a real LLM-powered adversarial audit on any WWAW site, query <strong>Meridian Market</strong> across origins (guarded by our Outbound Egress Firewall + Consent Card), or seal a visitor-confirmed Ed25519 trust verdict.</p>
-      <p class="assistant-note">Your messages and tool results go only to the LLM router you select below (default: hosted Mozilla Otari, model <code>alibaba/qwen3.8-flash</code>; for EU Otari keys starting with <code>otk_v1_eu_</code>, use router URL <code>https://eu.api.otari.ai/api/v1</code>). You can also click <strong>Connect with Otari</strong> or <strong>Connect with OpenRouter</strong> with zero key pasting.</p>
-      <p id="assistant-status" role="status">Connecting the 4-agent browser runtime… If this message stays, the URL Auditor and Interactive Replay above still work fully.</p>
+      <div class="assistant-header-row">
+        <div>
+          <span class="mono-kicker">LIVE BROWSER RUNTIME · BYOK OR OAUTH</span>
+          <h2 id="assistant-heading">4-Agent Trial Console</h2>
+        </div>
+        <p class="assistant-note">Default router: <strong>Mozilla Otari</strong> (<code>alibaba/qwen3.8-flash</code>; EU keys <code>otk_v1_eu_*</code> → <code>https://eu.api.otari.ai/api/v1</code>). Click <strong>Connect with Otari</strong> or <strong>Connect with OpenRouter</strong> below.</p>
+      </div>
+      <p id="assistant-status" role="status">Connecting the 4-agent browser runtime…</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
         <div class="assistant-panels">

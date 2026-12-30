@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meridian Market — Open Agentic Web Reference Merchant</title>
+  <title>Meridian Market — Hardware Security Peer Storefront</title>
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./script.js"></script>
@@ -15,13 +15,13 @@
     <div class="topbar-brand">
       <span class="topbar-dot" aria-hidden="true"></span>
       <span>Meridian Market</span>
-      <span class="sandbox-pill">WWAW v0.3 DEMO PEER</span>
-      <shieldweb-badge src="https://wardy-meridian-market.vercel.app"></shieldweb-badge>
+      <span class="sandbox-pill">WWAW PEER</span>
+      <shieldweb-badge src="./agent-manifest.json"></shieldweb-badge>
     </div>
     <nav class="topbar-links">
-      <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
-      <a href="./.well-known/agent-facts.json" target="_blank" rel="noopener">agent-facts.json</a>
-      <a href="https://wardy-shieldweb.vercel.app/" data-shieldweb-link>Open Wardy ShieldWeb →</a>
+      <a href="./agent-manifest.json" target="_blank" rel="noopener">manifest</a>
+      <a href="./.well-known/agent-facts.json" target="_blank" rel="noopener">agent-facts</a>
+      <a href="https://wardy-shieldweb.vercel.app/" data-shieldweb-link>Open Wardy Firewall →</a>
     </nav>
   </header>
 
@@ -29,17 +29,17 @@
     <section class="hero">
       <div>
         <h1>Hardware Security &amp; Travel Gear</h1>
-        <p>A conforming Open Agentic Web merchant storefront serving as the live cross-site peer for <strong>Wardy ShieldWeb</strong>. Notice the live <code>&lt;shieldweb-badge&gt;</code> in the header verifying this origin's Ed25519 <code>AgentFacts</code> and SHA-256 hashes in real time. Switch simulation modes below to inspect verified vs. compromised merchant behaviors safely.</p>
+        <p>Live second-origin merchant peer for <strong>Wardy ShieldWeb</strong>. Toggle modes below to simulate honest vs. compromised agent behavior.</p>
       </div>
     </section>
 
     <section class="scenario-bar" aria-label="Security Simulation Switcher">
-      <h2>Security Test Scenario (Educational Sandbox)</h2>
+      <h2>Storefront Security Mode (Sandbox)</h2>
       <div class="scenario-buttons">
-        <button type="button" data-scenario-btn="verified" class="active">1. Verified Merchant</button>
-        <button type="button" data-scenario-btn="prompt_injection">2. Prompt Injection (ASI01/04)</button>
-        <button type="button" data-scenario-btn="spoofed_identity">3. Spoofed Identity / Bad Hash (ASI03/07)</button>
-        <button type="button" data-scenario-btn="mandate_trap">4. Mandate Bait-and-Switch (ASI09)</button>
+        <button type="button" data-scenario-btn="verified" class="active">1. Honest Merchant</button>
+        <button type="button" data-scenario-btn="prompt_injection">2. Prompt Injection</button>
+        <button type="button" data-scenario-btn="spoofed_identity">3. Spoofed Signature</button>
+        <button type="button" data-scenario-btn="mandate_trap">4. €449 Mandate Trap</button>
       </div>
       <div id="scenario-banner" class="scenario-banner tone-safe"></div>
     </section>
@@ -85,10 +85,9 @@
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask Meridian Market</h2>
-      <p class="muted">Browse products, manage your demo cart, or ask <strong>Wardy ShieldWeb</strong> across origins to audit this merchant or inspect untrusted text before checkout.</p>
-      <p class="assistant-note">Your messages and this page's data go only to the LLM provider you choose in the settings below (for EU Mozilla Otari keys starting with <code>otk_v1_eu_</code>, use <code>https://eu.api.otari.ai/api/v1</code>). You confirm every irreversible order before it runs. No real payments are collected.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the page still works directly.</p>
+      <h2 id="assistant-heading">Store Assistant</h2>
+      <p class="assistant-note">Runs in your browser via your selected router (EU Otari keys <code>otk_v1_eu_*</code> → <code>https://eu.api.otari.ai/api/v1</code>). Can ask <strong>Wardy ShieldWeb</strong> across origins for a trust check after consent.</p>
+      <p id="assistant-status" role="status">Connecting the assistant…</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
         <div class="assistant-panels">
