@@ -2,6 +2,7 @@
 // then generates authentic Ed25519-signed AgentFacts pinned to final artifact hashes.
 
 import { execFileSync } from "node:child_process";
+import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname);
@@ -19,6 +20,13 @@ const targets = [
     manifest: path.join(ROOT, "shieldweb/agent-manifest.json"),
   },
 ];
+
+// Vendor the <shieldweb-badge> + engine into Meridian Market so the badge loads same-origin
+// (no partner contact before visitor consent, WWAW Spec §3.2 / check_site P5).
+console.log("\n=== Vendoring <shieldweb-badge> into Meridian Market ===");
+await mkdir(path.join(ROOT, "demo-merchant/embed"), { recursive: true });
+await copyFile(path.join(ROOT, "shieldweb/security-engine.js"), path.join(ROOT, "demo-merchant/security-engine.js"));
+await copyFile(path.join(ROOT, "shieldweb/embed/shieldweb-badge.js"), path.join(ROOT, "demo-merchant/embed/shieldweb-badge.js"));
 
 for (const t of targets) {
   console.log(`\n=== Building ${t.name} ===`);

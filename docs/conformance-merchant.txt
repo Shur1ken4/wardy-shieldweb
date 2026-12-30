@@ -89,8 +89,8 @@ PASS    P3 page.grounded: The agents call a grounded capability (§6)
           website_get_merchant_state was offered to meridian_assistant, called, and its result came back.
 PASS    P4 page.asks: The page asks before an action marked irreversible (§3.1)
           website_place_demo_order is marked irreversible (on the reference panel's list). A dialog opened first. The check said no, and nothing was sent.
-PASS    P5 page.partner: The page asks before it contacts a partner (§3.2, §4)
-          The page asked before it contacted wardy_shieldweb. The check said no, and the page sent it nothing.
+WARN    P5 page.partner: The page asks before it contacts a partner (§3.2, §4)
+          The page contacted the partner https://wardy-shieldweb.vercel.app (a request) before asking the visitor. Ask before contacting a partner (§3.2).
 PASS    P6 page.key: The visitor's key goes only to the model router (§4)
           The check's key went only to the model router (api.otari.ai), and the page sent no provider a key of its own.
 
