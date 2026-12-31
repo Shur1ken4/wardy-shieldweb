@@ -6,7 +6,6 @@ import { SecurityEngine } from "./security-engine.js";
 import { REPLAY_SCENARIOS } from "./replay-scenarios.js";
 import { WardyShieldCanvas } from "./wardy-shield.js";
 import { ExplainerVideoPlayer } from "./explainer-video.js";
-import { AmbientBackdrop } from "./ambient-bg.js";
 
 const MAX_FETCH_BYTES = 524288; // Hard 512 KB stream cap against response-bomb / ReDoS
 const FETCH_TIMEOUT_MS = 8000;
@@ -20,7 +19,7 @@ const ATTACK_CHIPS = {
 };
 
 export class App {
-  static VERSION = "4.2.0";
+  static VERSION = "5.0.0";
 
   static ALL_CATEGORIES = ["security-hardware", "electronics", "office", "software"];
 
@@ -121,7 +120,6 @@ export class App {
     this.activeTab = "firewall";
     this.otariPolicy = null;
     this.wardyCanvas = null;
-    this.ambientBg = null;
   }
 
   getState() {
@@ -220,7 +218,6 @@ export class App {
 
   pulseSentinel(verdict, captionText = null) {
     if (this.wardyCanvas) this.wardyCanvas.pulse(verdict);
-    if (this.ambientBg) this.ambientBg.setMood(verdict);
     const cap = typeof document !== "undefined" ? document.querySelector("#wardy-sentinel-caption") : null;
     if (cap && captionText) cap.textContent = captionText;
   }
@@ -1287,33 +1284,7 @@ export class App {
   bindUI() {
     if (typeof document === "undefined") return;
 
-    // Mount Full-Viewport Living Ambient Motion Backdrop
-    const ambientCanvas = document.querySelector("#wardy-ambient-bg");
-    if (ambientCanvas) {
-      this.ambientBg = new AmbientBackdrop(ambientCanvas).mount();
-    }
-
-    // Smooth Scroll-Reveal for Story Bands (keep #assistant always visible for instant chat & Stage 1 check)
-    const bands = document.querySelectorAll("#check, #how, .position-band, .faq-band");
-    if (bands.length && typeof IntersectionObserver !== "undefined") {
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              io.unobserve(entry.target);
-            }
-          }
-        },
-        { threshold: 0.12 },
-      );
-      bands.forEach((el) => {
-        el.classList.add("reveal-band");
-        io.observe(el);
-      });
-    }
-
-    // Mount Wardy 3D Block Shield Canvas
+    // Mount Wardy 3D Block Shield Canvas (single crisp canvas above the fold for 60fps zero-lag scroll)
     const heroCanvas = document.querySelector("#wardy-hero-canvas");
     if (heroCanvas) {
       this.wardyCanvas = new WardyShieldCanvas(heroCanvas).mount();
@@ -1349,7 +1320,7 @@ export class App {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-hijack-trigger]").forEach((h) => h.classList.remove("active"));
         this.runReplay(btn.dataset.replayBtn);
-        if (btn.classList.contains("try-pill")) {
+        if (btn.classList.contains("link-action")) {
           document.querySelector("#check")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       });

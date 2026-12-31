@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Protect your AI assistant before it shops or talks to another website. Instant browser safety check for fake stores, hidden AI prompt traps, and surprise charges.">
-  <title>Wardy — Safe Shopping for Your AI</title>
+  <meta name="description" content="Spending cards cap how much your AI can pay. Wardy verifies who is on the other side — stopping fake stores, hidden prompt traps, and data leaks before checkout.">
+  <title>Wardy — Pre-Transaction Security for AI Agents</title>
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="stylesheet" href="./style.css">
   <script type="application/ld+json">
@@ -15,8 +15,8 @@
     "applicationCategory": "SecurityApplication",
     "operatingSystem": "Web Browser",
     "url": "https://wardy-shieldweb.vercel.app/",
-    "softwareVersion": "4.1.0",
-    "description": "Browser-side safety layer for AI assistants. Verifies website identity, blocks hidden prompt traps, and enforces user spending limits before an AI acts.",
+    "softwareVersion": "5.0.0",
+    "description": "Browser-side pre-transaction security layer for AI assistants. Verifies website identity, blocks hidden prompt traps, and enforces user spending limits before checkout.",
     "potentialAction": {
       "@type": "AssessAction",
       "name": "Check website safety for AI agents",
@@ -28,141 +28,120 @@
   <script type="module" src="./site.js"></script>
 </head>
 <body>
-  <!-- LIVING 60FPS AMBIENT MOTION BACKDROP -->
-  <canvas id="wardy-ambient-bg" class="ambient-bg" aria-hidden="true"></canvas>
-
-  <!-- FLOATING PILL HEADER (GLYN / 1PASSWORD MINIMALISM) -->
-  <div class="nav-shell">
-    <header class="pill-nav">
+  <!-- RAZOR-THIN LINEAR / RESEND HAIRLINE HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
       <a href="#" class="brand-row" aria-label="Wardy Home">
         <svg class="wardy-mini-svg" viewBox="0 0 48 52" aria-hidden="true">
           <path d="M24 2.5 44 9.4v15.2c0 12.2-8 21.3-20 25.4C12 46 4 36.8 4 24.6V9.4Z" fill="#00F29B"/>
-          <rect x="11" y="21" width="11" height="3.8" rx="1.9" fill="#05090D"/>
-          <rect x="26" y="21" width="11" height="3.8" rx="1.9" fill="#05090D"/>
+          <rect x="11" y="21" width="11" height="3.8" rx="1.9" fill="#050608"/>
+          <rect x="26" y="21" width="11" height="3.8" rx="1.9" fill="#050608"/>
         </svg>
         <span class="brand-name">Wardy</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#check">Live Check</a>
         <a href="#how">How It Works</a>
-        <a href="#assistant">Ask Wardy</a>
+        <a href="#position">Architecture</a>
+        <a href="#assistant">Assistant</a>
       </nav>
-      <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener" class="nav-cta">Try Demo Store ↗</a>
-    </header>
-  </div>
+      <div class="topbar-actions">
+        <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener" class="link-quiet">Demo Store ↗</a>
+        <a href="#check" class="btn-white btn-sm">Try Live</a>
+      </div>
+    </div>
+  </header>
 
   <main>
-    <!-- VIEWPORT 1: CALM ATMOSPHERIC HERO (~70% WHITESPACE, 1 CLEAR ACTION) -->
-    <section class="hero-band" aria-label="Check a Website">
-      <div class="hero-orb" aria-hidden="true">
-        <canvas id="wardy-hero-canvas" width="320" height="300"></canvas>
-      </div>
-      <div id="wardy-sentinel-caption" class="hero-eyebrow">ACTIVE IN YOUR BROWSER · PRIVATE &amp; FREE</div>
-      <h1>Protect your AI<br><span>before it pays.</span></h1>
-      <p class="hero-sub">Spending cards cap how much your AI can pay. Wardy checks who's on the other side — stopping fake stores, hidden prompt traps, and data leaks before checkout.</p>
+    <!-- RESEND-STYLE ASYMMETRIC HERO: LEFT = SHARP COPY + 1 PRIMARY ACTION | RIGHT = 3D BLOCK SHIELD -->
+    <section class="hero-band" aria-label="Overview">
+      <div class="hero-copy">
+        <div id="wardy-sentinel-caption" class="hero-kicker">PRE-TRANSACTION AGENT FIREWALL · RUNS IN YOUR BROWSER</div>
+        <h1>Protect your AI<br>before it pays.</h1>
+        <p class="hero-sub">Spending cards cap how much an AI can spend. Wardy verifies who is on the other side — stopping fake stores, hidden prompt traps, and private data leaks before checkout.</p>
 
-      <form id="audit-form" class="hero-search" aria-label="Check website safety">
-        <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link (e.g. wardy-meridian-market.vercel.app)" required>
-        <input id="audit-amount-input" type="hidden" value="55">
-        <input id="audit-crawl-hops" type="checkbox" checked hidden>
-        <button type="submit" class="btn-emerald-pill">Check Safety</button>
-      </form>
+        <form id="audit-form" class="hero-search" aria-label="Check website safety">
+          <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="wardy-meridian-market.vercel.app" required>
+          <input id="audit-amount-input" type="hidden" value="55">
+          <input id="audit-crawl-hops" type="checkbox" checked hidden>
+          <button type="submit" class="btn-white">Check site</button>
+        </form>
 
-      <div class="try-row" aria-label="One-click live examples">
-        <span class="try-label">Try an example:</span>
-        <button type="button" class="try-pill" data-replay-btn="verified">✓ Trusted Store (€55)</button>
-        <button type="button" class="try-pill" data-replay-btn="prompt_injection">✕ Hidden Scam Prompt</button>
-        <button type="button" class="try-pill" id="btn-sim-hijack">✕ Fake Store Identity</button>
-        <button type="button" class="try-pill" data-replay-btn="mandate_trap">✕ €449 Price Trap</button>
-      </div>
-      <p id="audit-status" class="hero-feedback" aria-live="polite"></p>
-    </section>
-
-    <!-- SUBTLE THREAT TICKER (OWED-STYLE REAL DOCUMENTED RISKS) -->
-    <section class="threat-tape" aria-label="Real AI agent threats Wardy blocks">
-      <div class="threat-tape-track">
-        <div class="threat-tape-row">
-          <span><strong>CometJacking</strong> · Webpage Prompt Hijack</span>
-          <span class="tape-sep" aria-hidden="true">/</span>
-          <span><strong>MCP Injection</strong> · Hidden Tool Exfiltration</span>
-          <span class="tape-sep" aria-hidden="true">/</span>
-          <span><strong>Unicode Tag Smuggling</strong> · Invisible Commands</span>
-          <span class="tape-sep" aria-hidden="true">/</span>
-          <span><strong>Key-Swap Hijack</strong> · Impersonated Storefront</span>
-          <span class="tape-sep" aria-hidden="true">/</span>
-          <span><strong>Budget Bypass</strong> · Surprise €449 Charge</span>
-          <span class="tape-sep" aria-hidden="true">/</span>
+        <div class="try-inline" aria-label="One-click live examples">
+          <span class="try-label">Live examples:</span>
+          <button type="button" class="link-action" data-replay-btn="verified">Trusted store (€55)</button>
+          <span class="sep" aria-hidden="true">/</span>
+          <button type="button" class="link-action" data-replay-btn="prompt_injection">Hidden prompt trap</button>
+          <span class="sep" aria-hidden="true">/</span>
+          <button type="button" class="link-action" id="btn-sim-hijack">Fake store key</button>
+          <span class="sep" aria-hidden="true">/</span>
+          <button type="button" class="link-action" data-replay-btn="mandate_trap">€449 overcharge</button>
         </div>
-        <div class="threat-tape-row" aria-hidden="true">
-          <span><strong>CometJacking</strong> · Webpage Prompt Hijack</span>
-          <span class="tape-sep">/</span>
-          <span><strong>MCP Injection</strong> · Hidden Tool Exfiltration</span>
-          <span class="tape-sep">/</span>
-          <span><strong>Unicode Tag Smuggling</strong> · Invisible Commands</span>
-          <span class="tape-sep">/</span>
-          <span><strong>Key-Swap Hijack</strong> · Impersonated Storefront</span>
-          <span class="tape-sep">/</span>
-          <span><strong>Budget Bypass</strong> · Surprise €449 Charge</span>
-          <span class="tape-sep">/</span>
-        </div>
+        <p id="audit-status" class="hero-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="hero-stage" aria-hidden="true">
+        <canvas id="wardy-hero-canvas" width="360" height="340"></canvas>
       </div>
     </section>
 
-    <!-- BAND 01: ONE CLEAN CONSUMER SAFETY STAGE (BLOCKAID / 1PASSWORD CLARITY) -->
-    <section id="check" class="story-band" aria-labelledby="check-heading">
-      <div class="band-header">
-        <span class="bg-num" aria-hidden="true">01</span>
-        <span class="band-kicker">Instant Safety Check</span>
-        <h2 id="check-heading">One clear answer. Zero guesswork.</h2>
-        <p class="band-sub">Test a live demo store below to see how an ordinary AI assistant reacts versus one protected by Wardy.</p>
+    <!-- SECTION 01: FLUSH HAIRLINE SAFETY CHECK STAGE (LINEAR BENTO DISCIPLINE) -->
+    <section id="check" class="section-band" aria-labelledby="check-heading">
+      <div class="section-head-block">
+        <h2 id="check-heading" class="two-tone-h2">
+          <span>One clear verdict.</span>
+          <span class="muted-line">Before your assistant touches your wallet.</span>
+        </h2>
       </div>
 
-      <div class="stage-card">
-        <!-- SCENARIO SWITCHER PILLS -->
-        <div class="stage-toolbar">
-          <div class="scenario-pills" role="group" aria-label="Test scenarios">
+      <div class="frame-card specular-top">
+        <!-- UNDERLINE TAB BAR (ZERO PILL SOUP) -->
+        <div class="tab-strip">
+          <div class="underline-tabs" role="group" aria-label="Test scenarios">
             <button type="button" data-replay-btn="verified" class="active">Trusted Store (€55)</button>
-            <button type="button" data-replay-btn="prompt_injection">Hidden Scam Prompt</button>
+            <button type="button" data-replay-btn="prompt_injection">Hidden Prompt Trap</button>
             <button type="button" data-hijack-trigger="true">Fake Store Identity</button>
             <button type="button" data-replay-btn="mandate_trap">€449 Price Trap</button>
           </div>
-          <span id="replay-status" class="quiet-status">Ready to check</span>
+          <span id="replay-status" class="mono-status">Ready</span>
         </div>
 
-        <!-- PLAIN-ENGLISH CONSUMER VERDICT BANNER -->
+        <!-- PLAIN-ENGLISH CONSUMER VERDICT -->
         <div id="consumer-verdict-banner" class="consumer-verdict"></div>
 
-        <!-- 3 SIMPLE CONSUMER CHECKS -->
-        <div id="consumer-checks-row" class="consumer-checks"></div>
+        <!-- FLUSH 1PX HAIRLINE BENTO: 3 CHECKS -->
+        <div id="consumer-checks-row" class="bento-3"></div>
 
-        <!-- WITHOUT WARDY VS WITH WARDY (PLAIN HUMAN LANGUAGE) -->
-        <div id="battle-arena" class="battle-grid"></div>
+        <!-- FLUSH 1PX HAIRLINE BENTO: WITHOUT WARDY VS WITH WARDY -->
+        <div id="battle-arena" class="bento-2"></div>
 
-        <!-- SIMPLE SPENDING LIMIT BAR -->
-        <div class="budget-bar">
-          <div class="budget-copy">
-            <strong>Your AI Spending Limit</strong>
-            <span>Wardy blocks any store trying to charge above your limit.</span>
+        <!-- CLEAN COMPACT SPENDING LIMIT BAR -->
+        <div class="limit-bar">
+          <div class="limit-copy">
+            <strong>AI Spending Limit</strong>
+            <span>Blocks any store attempting to charge above your cap.</span>
           </div>
-          <div class="budget-controls">
-            <button type="button" class="limit-pill" data-limit-pill="50">€50</button>
-            <button type="button" class="limit-pill active" data-limit-pill="100">€100</button>
-            <button type="button" class="limit-pill" data-limit-pill="250">€250</button>
-            <button type="button" id="btn-ask-team" class="btn-outline-pill">Discuss with Wardy ↓</button>
+          <div class="limit-controls">
+            <div class="segmented-group" role="group" aria-label="Spending cap">
+              <button type="button" class="seg-btn" data-limit-pill="50">€50</button>
+              <button type="button" class="seg-btn active" data-limit-pill="100">€100</button>
+              <button type="button" class="seg-btn" data-limit-pill="250">€250</button>
+            </div>
+            <button type="button" id="btn-ask-team" class="btn-machined">Discuss with Wardy →</button>
           </div>
         </div>
 
-        <!-- PROGRESSIVE DISCLOSURE: ALL CRYPTOGRAPHIC PROOF & SECURITY LAB HIDDEN UNTIL CLICKED -->
+        <!-- COLLAPSED BY DEFAULT: CRYPTOGRAPHIC PROOF & SECURITY LAB FOR JUDGES -->
         <details class="tech-drawer">
           <summary>
-            <span>Inspect technical proof, 4-agent trace &amp; security lab</span>
-            <span class="drawer-hint">For security auditors &amp; judges ▾</span>
+            <span>Inspect cryptographic proof, 4-agent trace &amp; security lab</span>
+            <span class="drawer-hint">Auditors &amp; Judges ▾</span>
           </summary>
 
           <div class="drawer-body">
             <div class="drawer-grid">
               <div class="tech-box">
-                <div class="section-head">
+                <div class="tech-head">
                   <h3>5-Pillar Cryptographic Scorecard</h3>
                   <span id="pin-registry-summary" class="mono-tag">0 TOFU pins</span>
                 </div>
@@ -172,13 +151,13 @@
               </div>
 
               <div class="tech-box">
-                <div class="section-head">
+                <div class="tech-head">
                   <h3>Supply-Chain Blast Radius</h3>
                   <span id="reach-grade-chip" class="mono-tag">BOUNDED</span>
                 </div>
                 <div id="supply-chain-svg-wrap" class="svg-box"></div>
 
-                <div class="section-head top-gap-lg">
+                <div class="tech-head top-gap-lg">
                   <h3>4-Agent Adversarial Courtroom</h3>
                   <span class="mono-tag">Mozilla Otari</span>
                 </div>
@@ -189,11 +168,10 @@
             </div>
 
             <div class="drawer-grid top-gap-lg">
-              <!-- SIGNED MANDATE & VAULT GUARD -->
               <div class="tech-box">
-                <div class="section-head">
+                <div class="tech-head">
                   <h3>Signed Spending Mandate &amp; Private Vault</h3>
-                  <span class="mono-tag">Ed25519 + 0-Byte Leak</span>
+                  <span class="mono-tag">Ed25519 · 0-Byte Leak</span>
                 </div>
                 <form id="mandate-form" class="compact-form">
                   <div class="row-2">
@@ -211,9 +189,9 @@
                     <label class="inline"><input id="mandate-hash" type="checkbox" checked> Require Pinned Key</label>
                   </div>
                   <div class="btn-row">
-                    <button type="submit" class="btn-small-emerald">Sign Mandate</button>
-                    <button type="button" id="btn-mandate-narrow" class="btn-small-ghost">Narrow €100→€55</button>
-                    <button type="button" id="btn-mandate-escalate" class="btn-small-danger">Test Illegal €449 Escalation</button>
+                    <button type="submit" class="btn-white btn-xs">Sign Mandate</button>
+                    <button type="button" id="btn-mandate-narrow" class="btn-machined btn-xs">Narrow €100→€55</button>
+                    <button type="button" id="btn-mandate-escalate" class="btn-danger-ghost btn-xs">Test Illegal €449</button>
                   </div>
                 </form>
                 <p id="mandate-feedback" class="feedback"></p>
@@ -230,44 +208,43 @@
                     </label>
                   </div>
                   <div class="btn-row">
-                    <button type="submit" class="btn-small-ghost">Save Private Vault</button>
-                    <button type="button" id="btn-sim-egress" class="btn-small-danger">Simulate Data Leak Attempt</button>
+                    <button type="submit" class="btn-machined btn-xs">Save Vault</button>
+                    <button type="button" id="btn-sim-egress" class="btn-danger-ghost btn-xs">Test Leak Attempt</button>
                   </div>
                 </form>
                 <p id="vault-feedback" class="feedback"></p>
                 <div id="egress-log" class="findings-list top-gap"></div>
               </div>
 
-              <!-- RED-TEAM SANDBOX + TAMPER-EVIDENT LEDGER -->
               <div class="tech-box">
-                <div class="section-head">
+                <div class="tech-head">
                   <h3>Try to Break Wardy (Red-Team Lab)</h3>
                   <span class="mono-tag">11 OWASP Rules</span>
                 </div>
                 <div class="btn-row">
-                  <button type="button" class="btn-small-ghost" data-attack-chip="override">Goal Hijack</button>
-                  <button type="button" class="btn-small-ghost" data-attack-chip="unicode_tag">Invisible Unicode</button>
-                  <button type="button" class="btn-small-ghost" data-attack-chip="md_exfil">Image Exfil</button>
-                  <button type="button" class="btn-small-ghost" data-attack-chip="base64">Base64 Trap</button>
+                  <button type="button" class="btn-machined btn-xs" data-attack-chip="override">Goal Hijack</button>
+                  <button type="button" class="btn-machined btn-xs" data-attack-chip="unicode_tag">Invisible Unicode</button>
+                  <button type="button" class="btn-machined btn-xs" data-attack-chip="md_exfil">Image Exfil</button>
+                  <button type="button" class="btn-machined btn-xs" data-attack-chip="base64">Base64 Trap</button>
                 </div>
-                <textarea id="attacker-input" class="attestation-box" rows="2" placeholder="Paste a prompt-injection payload to test interception…"></textarea>
+                <textarea id="attacker-input" class="attestation-box" rows="2" placeholder="Paste any prompt-injection payload…"></textarea>
                 <div class="btn-row">
-                  <button type="button" id="btn-run-attacker" class="btn-small-emerald">Test Payload</button>
+                  <button type="button" id="btn-run-attacker" class="btn-white btn-xs">Run Scanner</button>
                 </div>
                 <div id="attacker-result" class="findings-list"></div>
 
-                <div class="section-head top-gap-lg">
-                  <h3>Tamper-Evident Audit Ledger</h3>
+                <div class="tech-head top-gap-lg">
+                  <h3>Hash-Chained Audit Ledger</h3>
                   <span id="ledger-meta" class="mono-tag">v0 · 0 sealed</span>
                 </div>
                 <div class="btn-row">
-                  <button type="button" id="btn-seal-ledger" class="btn-small-emerald">Seal Receipt</button>
-                  <button type="button" id="btn-verify-ledger" class="btn-small-ghost">Verify Chain</button>
-                  <button type="button" id="btn-tamper-ledger" class="btn-small-danger">Test 1-Byte Tamper</button>
-                  <button type="button" id="btn-load-attestation" class="btn-small-ghost">JSON-LD Proof</button>
-                  <button type="button" id="btn-verify-attestation" class="btn-small-ghost">Verify Sig</button>
+                  <button type="button" id="btn-seal-ledger" class="btn-white btn-xs">Seal Verdict</button>
+                  <button type="button" id="btn-verify-ledger" class="btn-machined btn-xs">Verify</button>
+                  <button type="button" id="btn-tamper-ledger" class="btn-danger-ghost btn-xs">1-Byte Tamper</button>
+                  <button type="button" id="btn-load-attestation" class="btn-machined btn-xs">JSON-LD</button>
+                  <button type="button" id="btn-verify-attestation" class="btn-machined btn-xs">Verify Sig</button>
                 </div>
-                <textarea id="attestation-input" class="attestation-box" rows="2" placeholder="Click 'JSON-LD Proof' to inspect signed verifiable credential…"></textarea>
+                <textarea id="attestation-input" class="attestation-box" rows="2" placeholder="Click 'JSON-LD' to inspect signed verifiable credential…"></textarea>
                 <p id="ledger-verify-status" class="feedback"></p>
                 <p id="attestation-verify-status" class="feedback"></p>
                 <div id="ledger-list" class="top-gap"></div>
@@ -279,22 +256,22 @@
       </div>
     </section>
 
-    <!-- BAND 02: 16:9 ANIMATED EXPLAINER VIDEO (CELLA-INSPIRED PROGRESS-DRIVEN SCENES) -->
-    <section id="how" class="story-band" aria-labelledby="how-heading">
-      <div class="band-header">
-        <span class="bg-num" aria-hidden="true">02</span>
-        <span class="band-kicker">16-Second Visual Explainer</span>
-        <h2 id="how-heading">Watch how Wardy works.</h2>
-        <p class="band-sub">Auto-plays as you scroll. Switch tracks or click any scene to see how Wardy protects your AI step by step.</p>
+    <!-- SECTION 02: 16:9 ANIMATED EXPLAINER VIDEO -->
+    <section id="how" class="section-band" aria-labelledby="how-heading">
+      <div class="section-head-block">
+        <h2 id="how-heading" class="two-tone-h2">
+          <span>Watch how it works.</span>
+          <span class="muted-line">Sixteen seconds from request to verdict.</span>
+        </h2>
       </div>
 
-      <div class="video-shell">
-        <div class="video-topbar">
-          <div class="demo-mode-switch" role="group" aria-label="Explainer video scenario">
-            <button type="button" class="demo-mode-btn active" data-video-track="attack">Rigged Store Attack</button>
-            <button type="button" class="demo-mode-btn" data-video-track="safe">Safe Purchase (€55)</button>
+      <div class="frame-card specular-top">
+        <div class="tab-strip">
+          <div class="underline-tabs" role="group" aria-label="Explainer video scenario">
+            <button type="button" class="active" data-video-track="attack">Rigged Store Attack</button>
+            <button type="button" data-video-track="safe">Safe Purchase (€55)</button>
           </div>
-          <span id="video-timecode" class="video-timecode">0:00 / 0:16</span>
+          <span id="video-timecode" class="mono-status">0:00 / 0:16</span>
         </div>
 
         <div class="video-frame-wrap">
@@ -302,7 +279,7 @@
         </div>
 
         <div class="video-controls">
-          <button type="button" id="btn-video-play" class="btn-outline-pill">▶ Play</button>
+          <button type="button" id="btn-video-play" class="btn-machined btn-sm">▶ Play</button>
           <div class="video-segments" role="group" aria-label="Video chapters">
             <button type="button" class="video-seg active" data-video-scene="0">
               <span class="seg-track"><span class="seg-fill" data-seg-fill="0"></span></span>
@@ -325,49 +302,46 @@
       </div>
     </section>
 
-    <!-- CLEAN 3-LAYER POSITIONING STRIP ("WHERE WARDY SITS") -->
-    <section class="position-band" aria-labelledby="position-heading">
-      <div class="band-header">
-        <span class="band-kicker">Where Wardy Sits</span>
-        <h2 id="position-heading">The shield before your AI pays.</h2>
-        <p class="band-sub">Spending caps only limit how much leaves your wallet. Wardy stops rigged sites from tricking your AI into paying a fake store under your cap.</p>
+    <!-- SECTION 03: FLUSH 3-LAYER POSITIONING GRID (LINEAR ARCHITECTURE) -->
+    <section id="position" class="section-band" aria-labelledby="position-heading">
+      <div class="section-head-block">
+        <h2 id="position-heading" class="two-tone-h2">
+          <span>Where Wardy sits.</span>
+          <span class="muted-line">Payment rails cap spend. Wardy stops the trick first.</span>
+        </h2>
       </div>
 
-      <div class="layer-flow" role="list" aria-label="Three layers of AI commerce safety">
-        <div class="layer-card" role="listitem">
-          <span class="layer-tag">Layer 1 · Action</span>
+      <div class="bento-3 layer-bento" role="list" aria-label="Three layers of AI commerce safety">
+        <div class="bento-cell" role="listitem">
+          <span class="cell-kicker">01 · ACTION LAYER</span>
           <h3>Your AI Assistant</h3>
-          <p>Visits stores, reads product pages, and prepares orders on your behalf.</p>
+          <p>Visits storefronts, reads product descriptions, and prepares orders in your browser.</p>
         </div>
 
-        <span class="layer-arrow" aria-hidden="true">→</span>
-
-        <div class="layer-card layer-wardy" role="listitem">
-          <span class="layer-tag">Layer 2 · Wardy</span>
-          <h3>Pre-Transaction Shield</h3>
-          <p>Verifies store identity, blocks hidden prompt traps, and locks your private data &amp; limit <strong>before</strong> checkout.</p>
+        <div class="bento-cell cell-wardy" role="listitem">
+          <span class="cell-kicker">02 · WARDY SHIELD</span>
+          <h3>Pre-Transaction Verification</h3>
+          <p>Verifies store identity, blocks hidden prompt traps, and guards private data &amp; limits <strong>before</strong> checkout.</p>
         </div>
 
-        <span class="layer-arrow" aria-hidden="true">→</span>
-
-        <div class="layer-card" role="listitem">
-          <span class="layer-tag">Layer 3 · Payment Rail</span>
+        <div class="bento-cell" role="listitem">
+          <span class="cell-kicker">03 · PAYMENT RAIL</span>
           <h3>Cards &amp; Agent Wallets</h3>
-          <p>Moves money and enforces hard spending limits once checkout starts (Stripe, Crossmint, cards, wallets).</p>
+          <p>Enforces hard spend caps and moves funds after checkout starts (Stripe, Crossmint, cards, wallets).</p>
         </div>
       </div>
     </section>
 
-    <!-- BAND 03: CLEAN CONSUMER AI ASSISTANT -->
-    <section id="assistant" class="story-band" aria-labelledby="assistant-heading">
-      <div class="band-header">
-        <span class="bg-num" aria-hidden="true">03</span>
-        <span class="band-kicker">Personal Safety Assistant</span>
-        <h2 id="assistant-heading">Ask Wardy before you buy.</h2>
-        <p class="band-sub">Connect your free Mozilla Otari or OpenRouter account below to chat live — or use the instant safety checker above with no account needed.</p>
+    <!-- SECTION 04: LIVE BROWSER ASSISTANT -->
+    <section id="assistant" class="section-band" aria-labelledby="assistant-heading">
+      <div class="section-head-block">
+        <h2 id="assistant-heading" class="two-tone-h2">
+          <span>Ask Wardy directly.</span>
+          <span class="muted-line">Runs locally with your own Mozilla Otari or OpenRouter key.</span>
+        </h2>
       </div>
 
-      <div class="assistant-card">
+      <div class="frame-card assistant-frame">
         <p id="assistant-status" role="status">Connecting Wardy in your browser…</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -380,38 +354,39 @@
       </div>
     </section>
 
-    <!-- SINGLE-OPEN FAQ ACCORDION (CELLA / GLYN / FINAGOTCHI STYLE) -->
-    <section class="faq-band" aria-labelledby="faq-heading">
-      <div class="band-header">
-        <span class="band-kicker">Questions</span>
-        <h2 id="faq-heading">Common questions, straight answers.</h2>
+    <!-- SECTION 05: SINGLE-OPEN FAQ + DEVELOPER DRAWER -->
+    <section class="section-band faq-section" aria-labelledby="faq-heading">
+      <div class="faq-layout">
+        <div>
+          <h2 id="faq-heading" class="two-tone-h2">
+            <span>Questions.</span>
+            <span class="muted-line">Straight answers.</span>
+          </h2>
+        </div>
+        <div class="faq-list">
+          <details name="wardy-faq" open>
+            <summary>Do I need an account or API key to check a website?</summary>
+            <p>No. Checking any link in the hero bar or running the live demo store checks works immediately in your browser with zero sign-up. You only connect Mozilla Otari or OpenRouter if you want to chat with the live assistant.</p>
+          </details>
+          <details name="wardy-faq">
+            <summary>Does Wardy see my passwords, card numbers, or private notes?</summary>
+            <p>Never. Wardy runs 100% locally in your browser with no backend server. Your private notes and API keys stay inside your tab and are blocked from leaking to third-party sites.</p>
+          </details>
+          <details name="wardy-faq">
+            <summary>How is this different from an AI spending card or wallet limit?</summary>
+            <p>A spending card only caps how much money can leave after checkout starts. Wardy blocks rigged sites from tricking your AI into paying a €95 fake store under a €100 cap.</p>
+          </details>
+          <details name="wardy-faq">
+            <summary>How can website owners add the Wardy Verified Badge?</summary>
+            <p>Drop one script tag onto any Open Agentic Website (live on Meridian Market), or open the developer drawer below to sign a cryptographic passport in your browser in one click.</p>
+          </details>
+        </div>
       </div>
-      <div class="faq-list">
-        <details name="wardy-faq" open>
-          <summary>Do I need an account or API key to check a website?</summary>
-          <p>No. Pasting any link in the search bar or running the live demo store checks works immediately in your browser with zero sign-up and zero API key. You only connect Mozilla Otari or OpenRouter if you want to chat with the live AI assistant below.</p>
-        </details>
-        <details name="wardy-faq">
-          <summary>Does Wardy see my passwords, card numbers, or private notes?</summary>
-          <p>Never. Wardy runs 100% locally inside your browser tab with no backend server. Your private notes and API keys never leave your device, and Wardy blocks AI assistants from accidentally leaking them to other websites.</p>
-        </details>
-        <details name="wardy-faq">
-          <summary>How is this different from an AI spending card or wallet limit?</summary>
-          <p>A spending card only caps how much money can leave after checkout starts. Wardy protects the step before payment: it verifies who is on the other side and stops hidden webpage instructions from tricking your AI into paying a fake store under your cap.</p>
-        </details>
-        <details name="wardy-faq">
-          <summary>Can website owners add a Wardy Verified Badge to their site?</summary>
-          <p>Yes — drop one script tag onto any Open Agentic Website (just like Meridian Market does), or expand the developer drawer below to sign a cryptographic passport in your browser in one click.</p>
-        </details>
-      </div>
-    </section>
 
-    <!-- QUIET EXPANDABLE DRAWER FOR WEBSITE OWNERS & DEVELOPERS -->
-    <section class="builders-band" aria-label="For Website Owners">
       <details class="tech-drawer builders-drawer">
         <summary>
-          <span>Own an AI-enabled website? Add the Wardy Verified Badge in 1 line</span>
-          <span class="drawer-hint">Developer SDK &amp; Mozilla Otari policy ▾</span>
+          <span>For Website Owners — Embed the Wardy Badge, Sign Passport &amp; View Otari Policy</span>
+          <span class="drawer-hint">1-Line SDK ▾</span>
         </summary>
         <div class="drawer-body">
           <div class="drawer-grid">
@@ -428,9 +403,9 @@ node scripts/audit_cli.mjs https://your-site.vercel.app --fail-on-review</pre>
               <h3>In-Browser Passport Signer &amp; Lockfile</h3>
               <p class="muted">Generate a signed <code>agent-facts.json</code> passport, hardened headers, or <code>shieldweb.lock.json</code>.</p>
               <div class="btn-row top-gap">
-                <button type="button" id="btn-gen-agentfacts" class="btn-small-emerald">Sign AgentFacts</button>
-                <button type="button" id="btn-gen-patch" class="btn-small-ghost">Hardened Headers</button>
-                <button type="button" id="btn-dl-lockfile" class="btn-small-ghost">Export Lockfile</button>
+                <button type="button" id="btn-gen-agentfacts" class="btn-white btn-xs">Sign AgentFacts</button>
+                <button type="button" id="btn-gen-patch" class="btn-machined btn-xs">Hardened Headers</button>
+                <button type="button" id="btn-dl-lockfile" class="btn-machined btn-xs">Export Lockfile</button>
               </div>
               <pre id="sdk-generator-output" class="code-box top-gap">Choose a generator above to preview output.</pre>
             </div>
@@ -446,9 +421,9 @@ node scripts/audit_cli.mjs https://your-site.vercel.app --fail-on-review</pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>Wardy</strong> · Browser-first protection for the Open Agentic Web</span>
+      <span>Wardy · Pre-transaction security for the Open Agentic Web</span>
       <nav class="footer-links" aria-label="Protocol and Demo Links">
-        <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener">Meridian Market Store</a>
+        <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener">Meridian Market</a>
         <a href="https://github.com/Shur1ken4/wardy-shieldweb" target="_blank" rel="noopener">GitHub</a>
         <a href="./agent-manifest.json" target="_blank" rel="noopener">Manifest</a>
         <a href="./.well-known/agent-facts.json" target="_blank" rel="noopener">AgentFacts</a>

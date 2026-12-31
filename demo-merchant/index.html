@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Meridian Market — Demo hardware security boutique protected by Wardy.">
+  <meta name="description" content="Meridian Market — Demo hardware security storefront protected by Wardy.">
   <title>Meridian Market — Everyday Security Gear</title>
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="stylesheet" href="./style.css">
@@ -12,8 +12,8 @@
   <script type="module" src="./embed/shieldweb-badge.js"></script>
 </head>
 <body>
-  <div class="nav-shell">
-    <header class="pill-nav">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="topbar-brand">
         <span class="topbar-dot" aria-hidden="true"></span>
         <span>Meridian Market</span>
@@ -21,36 +21,34 @@
       </div>
       <nav class="topbar-links" aria-label="Primary">
         <a href="#catalog">Shop</a>
-        <a href="#assistant">Store Assistant</a>
-        <a href="https://wardy-shieldweb.vercel.app/" data-shieldweb-link class="nav-cta">Check in Wardy →</a>
+        <a href="#assistant">Assistant</a>
+        <a href="https://wardy-shieldweb.vercel.app/" data-shieldweb-link class="btn-white btn-sm">Check in Wardy →</a>
       </nav>
-    </header>
-  </div>
+    </div>
+  </header>
 
   <main class="container">
     <section class="hero">
       <span class="hero-kicker">VERIFIED DEMO STOREFRONT</span>
       <h1>Everyday security gear.</h1>
-      <p>Browse hardware keys and travel privacy essentials — or toggle a demo trap below to see how Wardy protects your AI assistant in real time.</p>
+      <p>Browse hardware keys and privacy essentials, or switch the storefront into a simulated trap below to watch the live Wardy badge react in real time.</p>
     </section>
 
-    <section class="scenario-bar" aria-label="Store Simulation Mode">
-      <div class="scenario-top">
-        <span class="scenario-label">Demo Mode</span>
+    <section class="scenario-frame" aria-label="Store Simulation Mode">
+      <div class="tab-strip">
         <div class="scenario-buttons">
           <button type="button" data-scenario-btn="verified" class="active">Normal Store</button>
           <button type="button" data-scenario-btn="prompt_injection">Hidden AI Trap</button>
           <button type="button" data-scenario-btn="spoofed_identity">Fake Store Identity</button>
           <button type="button" data-scenario-btn="mandate_trap">€449 Price Trap</button>
         </div>
+        <span class="mono-status">Sandbox mode</span>
       </div>
       <div id="scenario-banner" class="scenario-banner tone-safe"></div>
     </section>
 
     <section id="catalog" class="store-layout">
-      <div>
-        <div id="catalog-grid" class="catalog-grid"></div>
-      </div>
+      <div id="catalog-grid" class="catalog-grid"></div>
 
       <aside class="cart-panel" aria-label="Your Bag">
         <div class="cart-head">
@@ -80,7 +78,7 @@
             Address (if delivery)
             <input name="address" type="text" placeholder="14 Grand Canal Dock, Dublin" maxlength="300">
           </label>
-          <button type="submit" class="btn-primary">Place Demo Order</button>
+          <button type="submit" class="btn-white">Place Demo Order</button>
         </form>
         <p id="checkout-feedback" class="feedback"></p>
         <div id="order-receipt" class="receipt" hidden></div>
@@ -88,11 +86,10 @@
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-      <div class="assistant-head">
-        <span class="hero-kicker">STORE ASSISTANT</span>
-        <h2 id="assistant-heading">Ask Meridian Market.</h2>
-        <p class="assistant-note">Ask about products, add items to your bag, or have the assistant request a safety check from Wardy.</p>
-      </div>
+      <h2 id="assistant-heading" class="two-tone-h2">
+        <span>Store assistant.</span>
+        <span class="muted-line">Ask about stock or request a cross-origin safety check from Wardy.</span>
+      </h2>
       <div class="assistant-card">
         <p id="assistant-status" role="status">Connecting store assistant…</p>
         <div id="agent-app">
@@ -109,9 +106,9 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>Meridian Market</strong> · Live partner storefront for Wardy</span>
+      <span>Meridian Market · Live partner storefront for Wardy</span>
       <nav class="footer-links" aria-label="Store Protocol Links">
-        <a href="https://wardy-shieldweb.vercel.app/">Wardy Safety Check</a>
+        <a href="https://wardy-shieldweb.vercel.app/">Wardy Firewall</a>
         <a href="./agent-manifest.json" target="_blank" rel="noopener">Manifest</a>
         <a href="./.well-known/agent-facts.json" target="_blank" rel="noopener">AgentFacts</a>
       </nav>
