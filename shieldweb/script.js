@@ -19,7 +19,7 @@ const ATTACK_CHIPS = {
 };
 
 export class App {
-  static VERSION = "5.0.0";
+  static VERSION = "6.0.0";
 
   static ALL_CATEGORIES = ["security-hardware", "electronics", "office", "software"];
 
