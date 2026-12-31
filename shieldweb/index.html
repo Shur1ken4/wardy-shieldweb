@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Spending cards cap how much your AI can pay. Wardy verifies who is on the other side — stopping fake stores, hidden prompt traps, and data leaks before checkout.">
   <title>Wardy — Pre-Transaction Security for AI Agents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="stylesheet" href="./style.css">
   <script type="application/ld+json">
@@ -33,9 +36,16 @@
     <div class="topbar-inner">
       <a href="#" class="brand-row" aria-label="Wardy Home">
         <svg class="wardy-mini-svg" viewBox="0 0 48 52" aria-hidden="true">
-          <path d="M24 2.5 44 9.4v15.2c0 12.2-8 21.3-20 25.4C12 46 4 36.8 4 24.6V9.4Z" fill="#0C1213"/>
-          <rect x="10.5" y="20.5" width="11.5" height="4.4" rx="2.2" fill="#00E599"/>
-          <rect x="26" y="20.5" width="11.5" height="4.4" rx="2.2" fill="#00E599"/>
+          <defs>
+            <linearGradient id="wardyMarkRim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00E599"/>
+              <stop offset="100%" stop-color="#057A52"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 2 44.5 9.2v15.4c0 12.6-8.2 21.8-20.5 25.9C11.7 46.4 3.5 37.2 3.5 24.6V9.2Z" fill="#0C1213" stroke="url(#wardyMarkRim)" stroke-width="2.6"/>
+          <path d="M24 7.5 39 12.8v11.6c0 9.4-6 16.5-15 19.7-9-3.2-15-10.3-15-19.7V12.8Z" fill="#131D1F" stroke="rgba(0,229,153,0.22)" stroke-width="1"/>
+          <rect x="11.5" y="21" width="10.5" height="4.2" rx="2.1" fill="#00E599"/>
+          <rect x="26" y="21" width="10.5" height="4.2" rx="2.1" fill="#00E599"/>
         </svg>
         <span class="brand-name">Wardy</span>
       </a>
