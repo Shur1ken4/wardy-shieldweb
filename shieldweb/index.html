@@ -75,6 +75,36 @@
       <p id="audit-status" class="hero-feedback" aria-live="polite"></p>
     </section>
 
+    <!-- SUBTLE THREAT TICKER (OWED-STYLE REAL DOCUMENTED RISKS) -->
+    <section class="threat-tape" aria-label="Real AI agent threats Wardy blocks">
+      <div class="threat-tape-track">
+        <div class="threat-tape-row">
+          <span><strong>CometJacking</strong> · Webpage Prompt Hijack</span>
+          <span class="tape-sep" aria-hidden="true">/</span>
+          <span><strong>MCP Injection</strong> · Hidden Tool Exfiltration</span>
+          <span class="tape-sep" aria-hidden="true">/</span>
+          <span><strong>Unicode Tag Smuggling</strong> · Invisible Commands</span>
+          <span class="tape-sep" aria-hidden="true">/</span>
+          <span><strong>Key-Swap Hijack</strong> · Impersonated Storefront</span>
+          <span class="tape-sep" aria-hidden="true">/</span>
+          <span><strong>Budget Bypass</strong> · Surprise €449 Charge</span>
+          <span class="tape-sep" aria-hidden="true">/</span>
+        </div>
+        <div class="threat-tape-row" aria-hidden="true">
+          <span><strong>CometJacking</strong> · Webpage Prompt Hijack</span>
+          <span class="tape-sep">/</span>
+          <span><strong>MCP Injection</strong> · Hidden Tool Exfiltration</span>
+          <span class="tape-sep">/</span>
+          <span><strong>Unicode Tag Smuggling</strong> · Invisible Commands</span>
+          <span class="tape-sep">/</span>
+          <span><strong>Key-Swap Hijack</strong> · Impersonated Storefront</span>
+          <span class="tape-sep">/</span>
+          <span><strong>Budget Bypass</strong> · Surprise €449 Charge</span>
+          <span class="tape-sep">/</span>
+        </div>
+      </div>
+    </section>
+
     <!-- BAND 01: ONE CLEAN CONSUMER SAFETY STAGE (BLOCKAID / 1PASSWORD CLARITY) -->
     <section id="check" class="story-band" aria-labelledby="check-heading">
       <div class="band-header">
@@ -246,82 +276,48 @@
       </div>
     </section>
 
-    <!-- BAND 02: INTERACTIVE VISUAL DEMO — HOW WARDY WORKS -->
+    <!-- BAND 02: 16:9 ANIMATED EXPLAINER VIDEO (CELLA-INSPIRED PROGRESS-DRIVEN SCENES) -->
     <section id="how" class="story-band" aria-labelledby="how-heading">
       <div class="band-header">
         <span class="bg-num" aria-hidden="true">02</span>
-        <span class="band-kicker">Interactive Walkthrough</span>
-        <h2 id="how-heading">Watch how Wardy steps in.</h2>
-        <p class="band-sub">Press play or click any step to see what happens between your AI assistant and an online store.</p>
+        <span class="band-kicker">16-Second Visual Explainer</span>
+        <h2 id="how-heading">Watch how Wardy works.</h2>
+        <p class="band-sub">Auto-plays as you scroll. Switch tracks or click any scene to see how Wardy protects your AI step by step.</p>
       </div>
 
-      <div class="demo-stage">
-        <div class="demo-topbar">
-          <div class="demo-mode-switch" role="group" aria-label="Demo scenario">
-            <button type="button" class="demo-mode-btn active" data-demo-mode="attack">Rigged Store Attack</button>
-            <button type="button" class="demo-mode-btn" data-demo-mode="safe">Safe Purchase (€55)</button>
+      <div class="video-shell">
+        <div class="video-topbar">
+          <div class="demo-mode-switch" role="group" aria-label="Explainer video scenario">
+            <button type="button" class="demo-mode-btn active" data-video-track="attack">Rigged Store Attack</button>
+            <button type="button" class="demo-mode-btn" data-video-track="safe">Safe Purchase (€55)</button>
           </div>
-          <button type="button" id="btn-demo-play" class="btn-outline-pill">▶ Play Walkthrough</button>
+          <span id="video-timecode" class="video-timecode">0:00 / 0:16</span>
         </div>
 
-        <!-- LIVE 3-NODE VISUAL FLOW DIAGRAM -->
-        <div id="demo-visual-track" class="demo-track mode-attack step-1" aria-live="polite">
-          <div class="flow-node node-ai">
-            <span class="node-icon" aria-hidden="true">AI</span>
-            <strong>Your AI Assistant</strong>
-            <span id="demo-node-ai-sub" class="node-sub">Wants to buy €55 key</span>
-          </div>
-
-          <div class="flow-pipe pipe-left" aria-hidden="true">
-            <span class="pipe-pulse"></span>
-          </div>
-
-          <div class="flow-node node-wardy">
-            <span class="node-icon node-shield" aria-hidden="true">W</span>
-            <strong>Wardy Shield</strong>
-            <span id="demo-node-wardy-sub" class="node-sub">Intercepting request</span>
-          </div>
-
-          <div class="flow-pipe pipe-right" aria-hidden="true">
-            <span class="pipe-pulse"></span>
-          </div>
-
-          <div class="flow-node node-store">
-            <span class="node-icon" aria-hidden="true">S</span>
-            <strong id="demo-node-store-title">Rigged Store</strong>
-            <span id="demo-node-store-sub" class="node-sub">Hidden prompt trap</span>
-          </div>
+        <div class="video-frame-wrap">
+          <canvas id="explainer-video-canvas" class="video-canvas" width="960" height="540" aria-label="Animated explainer video showing how Wardy checks store identity, scans hidden prompts, locks spending limits, and blocks rigged stores"></canvas>
         </div>
 
-        <!-- LIVE STEP NARRATIVE BANNER -->
-        <div id="demo-caption-box" class="demo-caption">
-          <span id="demo-step-pill" class="demo-step-pill">Step 1 of 4</span>
-          <strong id="demo-caption-title">Your AI tries to visit the store.</strong>
-          <p id="demo-caption-desc">Before your assistant reads the page or touches your budget, Wardy pauses the request in your browser.</p>
-        </div>
-
-        <!-- CLICKABLE 4-STEP TIMELINE -->
-        <div class="demo-steps-grid" role="tablist" aria-label="Walkthrough steps">
-          <button type="button" class="demo-step-btn active" data-demo-step="1">
-            <span class="step-num">01</span>
-            <strong>Request paused</strong>
-            <span>Wardy steps between your AI and the store.</span>
-          </button>
-          <button type="button" class="demo-step-btn" data-demo-step="2">
-            <span class="step-num">02</span>
-            <strong>Passport checked</strong>
-            <span>Verifies the store is genuine, not a clone.</span>
-          </button>
-          <button type="button" class="demo-step-btn" data-demo-step="3">
-            <span class="step-num">03</span>
-            <strong>Page &amp; limit scanned</strong>
-            <span>Catches hidden traps and checks your €100 cap.</span>
-          </button>
-          <button type="button" class="demo-step-btn" data-demo-step="4">
-            <span class="step-num">04</span>
-            <strong>Clear verdict</strong>
-            <span>Blocks threats silently or asks your final OK.</span>
-          </button>
+        <div class="video-controls">
+          <button type="button" id="btn-video-play" class="btn-outline-pill">▶ Play</button>
+          <div class="video-segments" role="group" aria-label="Video chapters">
+            <button type="button" class="video-seg active" data-video-scene="0">
+              <span class="seg-track"><span class="seg-fill" data-seg-fill="0"></span></span>
+              <span class="seg-label">01 · Pause</span>
+            </button>
+            <button type="button" class="video-seg" data-video-scene="1">
+              <span class="seg-track"><span class="seg-fill" data-seg-fill="1"></span></span>
+              <span class="seg-label">02 · Scan</span>
+            </button>
+            <button type="button" class="video-seg" data-video-scene="2">
+              <span class="seg-track"><span class="seg-fill" data-seg-fill="2"></span></span>
+              <span class="seg-label">03 · Lock</span>
+            </button>
+            <button type="button" class="video-seg" data-video-scene="3">
+              <span class="seg-track"><span class="seg-fill" data-seg-fill="3"></span></span>
+              <span class="seg-label">04 · Verdict</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -345,6 +341,32 @@
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- SINGLE-OPEN FAQ ACCORDION (CELLA / GLYN / FINAGOTCHI STYLE) -->
+    <section class="faq-band" aria-labelledby="faq-heading">
+      <div class="band-header">
+        <span class="band-kicker">Questions</span>
+        <h2 id="faq-heading">Common questions, straight answers.</h2>
+      </div>
+      <div class="faq-list">
+        <details name="wardy-faq" open>
+          <summary>Do I need an account or API key to check a website?</summary>
+          <p>No. Pasting any link in the search bar or running the live demo store checks works immediately in your browser with zero sign-up and zero API key. You only connect Mozilla Otari or OpenRouter if you want to chat with the live AI assistant below.</p>
+        </details>
+        <details name="wardy-faq">
+          <summary>Does Wardy see my passwords, card numbers, or private notes?</summary>
+          <p>Never. Wardy runs 100% locally inside your browser tab with no backend server. Your private notes and API keys never leave your device, and Wardy blocks AI assistants from accidentally leaking them to other websites.</p>
+        </details>
+        <details name="wardy-faq">
+          <summary>How is this different from an AI spending card or wallet limit?</summary>
+          <p>A spending card only caps how much money can leave after checkout starts. Wardy protects the step before payment: it verifies who is on the other side and stops hidden webpage instructions from tricking your AI into paying a fake store under your cap.</p>
+        </details>
+        <details name="wardy-faq">
+          <summary>Can website owners add a Wardy Verified Badge to their site?</summary>
+          <p>Yes — drop one script tag onto any Open Agentic Website (just like Meridian Market does), or expand the developer drawer below to sign a cryptographic passport in your browser in one click.</p>
+        </details>
       </div>
     </section>
 
