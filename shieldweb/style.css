@@ -43,9 +43,10 @@ body {
   z-index: 0;
   pointer-events: none;
 }
-.nav-shell, main, .site-footer {
+/* Note: keep main at z-index: auto so fixed runtime modals (.ns-modal, z-index: 50)
+   escape above .nav-shell (z-index: 40) instead of being trapped in a z-index: 1 context. */
+main, .site-footer {
   position: relative;
-  z-index: 1;
 }
 
 /* SMOOTH SCROLL REVEAL (CELLA / OWED STYLE) */
