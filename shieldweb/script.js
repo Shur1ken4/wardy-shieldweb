@@ -970,7 +970,7 @@ export class App {
       const fill = document.createElement("div");
       fill.className = "pillar-fill";
       fill.style.width = `${p.score}%`;
-      fill.style.background = p.score >= 80 ? "#00f29b" : (p.score >= 50 ? "#ffb82e" : "#ff4564");
+      fill.style.background = p.score >= 80 ? "#057a52" : (p.score >= 50 ? "#b45309" : "#c2410c");
       track.append(fill);
       const val = document.createElement("span");
       val.className = "pillar-val";
@@ -1028,12 +1028,12 @@ export class App {
     };
 
     const allowed = this.latestAudit.verdict === "ALLOW" && (this.latestMandateCheck?.allowed ?? true);
-    const edgeColor = allowed ? "#00f29b" : "#ff4564";
+    const edgeColor = allowed ? "#00e599" : "#f9572a";
 
     // Node 1: Visitor Browser + Wardy
-    addRect(8, 38, 102, 52, "#00f29b", "rgba(0,242,155,0.09)");
-    addText(16, 59, "Visitor + Wardy", "#00f29b", 10);
-    addText(16, 76, "0 B Vault Leak", "#8b9bb0", 9, "500");
+    addRect(8, 38, 102, 52, "#00e599", "rgba(0,229,153,0.09)");
+    addText(16, 59, "Visitor + Wardy", "#00e599", 10);
+    addText(16, 76, "0 B Vault Leak", "#9aa8a4", 9, "500");
 
     // Edge 1 -> 2
     addLine(110, 64, 145, 64, edgeColor, !allowed);
@@ -1045,33 +1045,33 @@ export class App {
     } catch {
       hostLabel = "target";
     }
-    addRect(145, 38, 112, 52, edgeColor, allowed ? "rgba(0,242,155,0.07)" : "rgba(255,69,100,0.11)");
-    addText(153, 59, hostLabel, "#f3f7fc", 9.5);
+    addRect(145, 38, 112, 52, edgeColor, allowed ? "rgba(0,229,153,0.07)" : "rgba(249,87,42,0.12)");
+    addText(153, 59, hostLabel, "#f4f5f2", 9.5);
     addText(153, 76, `${this.latestAudit.verdict} ${this.latestAudit.trustScore}/100`, edgeColor, 9.5);
 
     // Hop 2 peers
     const hops = this.supplyChain?.hopResults || [];
     if (this.supplyChain?.openMode) {
-      addLine(257, 64, 286, 64, "#ff4564", true);
-      addRect(286, 38, 86, 52, "#ff4564", "rgba(255,69,100,0.12)");
-      addText(293, 59, "ANY ORIGIN", "#ff8da1", 9.5);
-      addText(293, 76, "OPEN PEERS", "#ff4564", 9);
+      addLine(257, 64, 286, 64, "#f9572a", true);
+      addRect(286, 38, 86, 52, "#f9572a", "rgba(249,87,42,0.12)");
+      addText(293, 59, "ANY ORIGIN", "#ff9470", 9.5);
+      addText(293, 76, "OPEN PEERS", "#f9572a", 9);
     } else if (hops.length === 0) {
-      addText(272, 67, "0 downstream hops", "#8b9bb0", 9.5, "500");
+      addText(272, 67, "0 downstream hops", "#9aa8a4", 9.5, "500");
     } else {
       hops.slice(0, 2).forEach((hop, idx) => {
         const y = hops.length === 1 ? 38 : (idx === 0 ? 12 : 68);
         const hopOk = hop.verdict === "ALLOW" || hop.verdict === "PEER";
-        const c = hopOk ? "#00f29b" : "#ff4564";
+        const c = hopOk ? "#00e599" : "#f9572a";
         addLine(257, 64, 286, y + 22, c, !hopOk);
-        addRect(286, y, 88, 44, c, hopOk ? "rgba(0,242,155,0.06)" : "rgba(255,69,100,0.1)");
+        addRect(286, y, 88, 44, c, hopOk ? "rgba(0,229,153,0.06)" : "rgba(249,87,42,0.1)");
         let hHost = "peer";
         try {
           hHost = new URL(hop.origin).host.slice(0, 12);
         } catch {
           hHost = "peer";
         }
-        addText(292, y + 19, hHost, "#f3f7fc", 9);
+        addText(292, y + 19, hHost, "#f4f5f2", 9);
         addText(292, y + 34, hop.trustScore !== null ? `${hop.verdict} ${hop.trustScore}` : hop.verdict, c, 8.5);
       });
     }

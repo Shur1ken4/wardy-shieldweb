@@ -8,7 +8,7 @@
     "AgentFacts"
   ],
   "issuer": "did:web:meridian-market.example",
-  "issuanceDate": "2026-12-31T03:58:17.062Z",
+  "issuanceDate": "2026-12-31T04:10:08.550Z",
   "credentialSubject": {
     "id": "did:web:wardy-meridian-market.vercel.app:meridian_market",
     "origin": "https://wardy-meridian-market.vercel.app",
@@ -21,7 +21,7 @@
       "demo-cart",
       "human-confirmed-demo-checkout"
     ],
-    "pinnedManifestSha256": "169315e6441e5f40a5b82bb44ffc5fc27aa07ba85e4f20f422feecbb71a6c41c",
+    "pinnedManifestSha256": "07dfce9f4e0dcf27fc19ef1030eca6e17a5c02ef61e385f1ccd0f49f1c6f19ce",
     "pinnedNetworkSha256": "4b8cb3daaac9395600c838333ddd5128c6cff815353fbbc311d9a487e994fe14"
   },
   "publicKeyJwk": {
@@ -31,13 +31,13 @@
     "ext": true,
     "alg": "Ed25519",
     "crv": "Ed25519",
-    "x": "j6hJGKXByAc3A-OtkWA990S6n4s2QbWp28CgQAiJSUY",
+    "x": "S1VmKWuo5CGcPEuBR-St-p7mlt2ll-wWfijhrxKwLOM",
     "kty": "OKP"
   },
   "proof": {
     "type": "Ed25519Signature2020",
-    "created": "2026-12-31T03:58:17.062Z",
+    "created": "2026-12-31T04:10:08.550Z",
     "verificationMethod": "did:web:wardy-meridian-market.vercel.app:meridian_market#key-1",
-    "proofValue": "M/m0C0tjgvyVetmsU6mOk401FN0yD0Pr5CfeJgXmuRRdLgf3JI8a10fXJ7yiKVP5+LZBhDBiYoMOPmVJJGGHBQ=="
+    "proofValue": "ZiP5NYUaDpfOZGLpOXR1zZR6AGcS8ctHKMDGaHOHl9f6iJyrTDWK4rFy/ZpNON+ViiFqjZSk3qTjb1Cic4zPBQ=="
   }
 }

@@ -24,7 +24,7 @@ class ShieldWebBadge extends HTMLElement {
 
   renderBadge({ tone = "neutral", label = "Wardy Verifying…", detail = "", href = "https://wardy-shieldweb.vercel.app/" }) {
     const palette = {
-      safe: { bg: "rgba(5, 122, 82, 0.09)", bd: "rgba(5, 122, 82, 0.32)", fg: "#057a52", shield: "#1a1a1a", eye: "#00f29b" },
+      safe: { bg: "rgba(5, 122, 82, 0.09)", bd: "rgba(5, 122, 82, 0.32)", fg: "#057a52", shield: "#0c1213", eye: "#00e599" },
       warn: { bg: "rgba(180, 83, 9, 0.09)", bd: "rgba(180, 83, 9, 0.34)", fg: "#b45309", shield: "#b45309", eye: "#ffffff" },
       danger: { bg: "rgba(194, 65, 12, 0.1)", bd: "rgba(194, 65, 12, 0.38)", fg: "#c2410c", shield: "#c2410c", eye: "#ffffff" },
       neutral: { bg: "rgba(26, 26, 26, 0.06)", bd: "rgba(26, 26, 26, 0.16)", fg: "#626261", shield: "#626261", eye: "#ffffff" },

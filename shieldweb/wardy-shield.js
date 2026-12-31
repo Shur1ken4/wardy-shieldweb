@@ -13,9 +13,9 @@ const BURST_MS = 1050;
 const ASSEMBLE_MS = 550;
 
 const PULSE_COLORS = {
-  ALLOW: [0, 0.95, 0.61],   // #00F29B emerald
-  REVIEW: [1, 0.72, 0.18],  // #FFB82E amber
-  BLOCK: [1, 0.27, 0.39],   // #FF4564 crimson
+  ALLOW: [0, 0.90, 0.60],   // #00E599 Wardy emerald
+  REVIEW: [0.96, 0.62, 0.04], // #F59E0B warm amber
+  BLOCK: [0.98, 0.34, 0.16],  // #F9572A terracotta vermilion
 };
 
 function scatter(a, b) {
