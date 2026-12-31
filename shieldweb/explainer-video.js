@@ -326,8 +326,8 @@ export class ExplainerVideoPlayer {
     ctx.lineTo(660, 254);
     ctx.stroke();
 
-    // Moving request packet stopping cleanly at Wardy center (x=480)
-    const px = 318 + packetT * 140;
+    // Moving request packet launching cleanly outside the left card toward Wardy center (x=480)
+    const px = 362 + packetT * 98;
     ctx.save();
     ctx.globalAlpha = Math.max(0.2, e1);
     drawPill(ctx, px, 254, "€55 Request", "rgba(0,242,155,0.16)", "rgba(0,242,155,0.65)", "#00f29b", 12);
