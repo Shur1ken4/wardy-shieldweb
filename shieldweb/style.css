@@ -260,6 +260,7 @@ main {
 .story-band {
   padding: 76px 0 36px;
   position: relative;
+  scroll-margin-top: 88px;
 }
 .band-header {
   text-align: center;

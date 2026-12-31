@@ -5,7 +5,7 @@ import { SecurityEngine } from "./security-engine.js";
 import { ChatFollow } from "./chat-follow.js";
 
 export class AssistantMount {
-  static GREETING = "I'm Wardy ShieldWeb's Transaction Risk Judge. Give me any WWAW site URL (or Meridian Market fixture) and I'll coordinate manifest_auditor, injection_prosecutor, and policy_defender in a live pre-transaction trust trial — with Ed25519 AgentFacts + TOFU key-pin checks, SHA-256 hash pinning, OWASP ASI01–ASI10 analysis, outbound egress leak protection, and mandate enforcement.";
+  static GREETING = "Hi! I'm Wardy. Paste any website link or ask me to check a store before your AI shops or pays — I'll verify the store's identity, scan for hidden prompt traps, and enforce your spending limit right in your browser.";
 
   static DIALOGS = {
     record_trust_decision: {

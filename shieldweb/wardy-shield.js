@@ -10,7 +10,7 @@ const BLINK_EVERY_MS = 5200;
 const BLINK_FOR_MS = 130;
 const PULSE_MS = 1250;
 const BURST_MS = 1050;
-const ASSEMBLE_MS = 1350;
+const ASSEMBLE_MS = 550;
 
 const PULSE_COLORS = {
   ALLOW: [0, 0.95, 0.61],   // #00F29B emerald
@@ -217,9 +217,9 @@ export class WardyShieldCanvas {
     const pitch = Math.sin(time * 0.22) * 0.08 - this.look.y * 0.15;
 
     // Entry assembly whirlpool -> snaps cleanly into the 3D shield
-    const assembleT = Math.min(1, Math.max(0, (now - this.assembleStart) / ASSEMBLE_MS));
+    const assembleT = Math.min(1, Math.max(0.28, (now - this.assembleStart) / ASSEMBLE_MS));
     const ease = 1 - (1 - assembleT) ** 3;
-    const spread = 1 - ease;
+    const spread = (1 - ease) * 0.45;
 
     const p = this.pulseState;
     const elapsed = p ? now - p.start : 0;

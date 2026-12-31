@@ -1302,9 +1302,16 @@ export class App {
         const nextCap = Number(btn.dataset.limitPill);
         this.updateMandate({ maxAmount: nextCap });
         const allowed = this.latestMandateCheck?.allowed ?? true;
+        const safe = allowed && this.latestAudit?.verdict === "ALLOW";
+        const st = document.querySelector("#replay-status");
+        if (st) {
+          st.textContent = safe
+            ? `Safe to use · Within €${nextCap} limit`
+            : `Blocked · Over €${nextCap} limit`;
+        }
         this.pulseSentinel(
-          allowed && this.latestAudit?.verdict === "ALLOW" ? "ALLOW" : "BLOCK",
-          allowed
+          safe ? "ALLOW" : "BLOCK",
+          safe
             ? `SPENDING LIMIT SET TO €${nextCap}`
             : `BLOCKED · ORDER EXCEEDS YOUR €${nextCap} LIMIT`,
         );
