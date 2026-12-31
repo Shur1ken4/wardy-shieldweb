@@ -1294,7 +1294,7 @@ export class App {
     }
 
     // Smooth Scroll-Reveal for Story Bands (keep #assistant always visible for instant chat & Stage 1 check)
-    const bands = document.querySelectorAll("#check, #how, .faq-band");
+    const bands = document.querySelectorAll("#check, #how, .position-band, .faq-band");
     if (bands.length && typeof IntersectionObserver !== "undefined") {
       const io = new IntersectionObserver(
         (entries) => {
