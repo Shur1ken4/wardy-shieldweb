@@ -211,10 +211,10 @@ export class WardyShieldCanvas {
     const w = this.width || 440;
     const h = this.height || 420;
     const unit = Math.min(w, h) * 1.02;
+    const time = 4 + (now - this.startedAt) / 1000;
     const cx = w / 2;
     const floatY = Math.sin(time * 1.15) * 6;
     const cy = h * 0.49 + floatY;
-    const time = 4 + (now - this.startedAt) / 1000;
     const clamp = (v) => Math.max(-1, Math.min(1, v));
 
     const canvasRect = this.canvas.getBoundingClientRect();
