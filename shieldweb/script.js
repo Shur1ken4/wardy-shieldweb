@@ -6,6 +6,7 @@ import { SecurityEngine } from "./security-engine.js";
 import { REPLAY_SCENARIOS } from "./replay-scenarios.js";
 import { WardyShieldCanvas } from "./wardy-shield.js";
 import { ExplainerVideoPlayer } from "./explainer-video.js";
+import { AmbientBackdrop } from "./ambient-bg.js";
 
 const MAX_FETCH_BYTES = 524288; // Hard 512 KB stream cap against response-bomb / ReDoS
 const FETCH_TIMEOUT_MS = 8000;
@@ -120,6 +121,7 @@ export class App {
     this.activeTab = "firewall";
     this.otariPolicy = null;
     this.wardyCanvas = null;
+    this.ambientBg = null;
   }
 
   getState() {
@@ -218,6 +220,7 @@ export class App {
 
   pulseSentinel(verdict, captionText = null) {
     if (this.wardyCanvas) this.wardyCanvas.pulse(verdict);
+    if (this.ambientBg) this.ambientBg.setMood(verdict);
     const cap = typeof document !== "undefined" ? document.querySelector("#wardy-sentinel-caption") : null;
     if (cap && captionText) cap.textContent = captionText;
   }
@@ -1283,6 +1286,32 @@ export class App {
 
   bindUI() {
     if (typeof document === "undefined") return;
+
+    // Mount Full-Viewport Living Ambient Motion Backdrop
+    const ambientCanvas = document.querySelector("#wardy-ambient-bg");
+    if (ambientCanvas) {
+      this.ambientBg = new AmbientBackdrop(ambientCanvas).mount();
+    }
+
+    // Smooth Scroll-Reveal for Story Bands (keep #assistant always visible for instant chat & Stage 1 check)
+    const bands = document.querySelectorAll("#check, #how, .faq-band");
+    if (bands.length && typeof IntersectionObserver !== "undefined") {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.12 },
+      );
+      bands.forEach((el) => {
+        el.classList.add("reveal-band");
+        io.observe(el);
+      });
+    }
 
     // Mount Wardy 3D Block Shield Canvas
     const heroCanvas = document.querySelector("#wardy-hero-canvas");
