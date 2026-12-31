@@ -8,7 +8,7 @@
   --surface-2: #11141a;
   --ink: #f7f8f8;
   --muted: #8a929e;
-  --faint: #58606d;
+  --faint: #727b88;
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.15);
   --emerald: #00f29b;
@@ -38,7 +38,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(5, 6, 8, 0.88);
+  background: #050608;
   border-bottom: 1px solid var(--line);
 }
 .topbar-inner {
