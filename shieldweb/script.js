@@ -18,7 +18,7 @@ const ATTACK_CHIPS = {
 };
 
 export class App {
-  static VERSION = "3.0.0";
+  static VERSION = "4.0.0";
 
   static ALL_CATEGORIES = ["security-hardware", "electronics", "office", "software"];
 
@@ -745,16 +745,136 @@ export class App {
     document.querySelector("#assistant")?.scrollIntoView({ behavior: "smooth" });
   }
 
+  renderConsumerStage() {
+    const banner = document.querySelector("#consumer-verdict-banner");
+    const checksWrap = document.querySelector("#consumer-checks-row");
+    if (!this.latestAudit) return;
+
+    const a = this.latestAudit;
+    const m = this.latestMandateCheck;
+    const amt = m?.amountEvaluated ?? a.simulatedAmount ?? 55;
+    const limit = this.mandate.maxAmount;
+    const identityOk = Boolean(a.identity?.signatureValid && a.identity?.originMatch && a.identity?.pinnedKeyMatch !== false);
+    const injectionFindings = (a.findings || []).filter((f) => f.id.startsWith("ASI01") || f.id.startsWith("ASI02") || f.id.startsWith("ASI06") || f.id.startsWith("ASI09"));
+    const trapsClean = injectionFindings.length === 0;
+    const withinBudget = amt <= limit;
+    const overallSafe = a.verdict === "ALLOW" && (m ? m.allowed : withinBudget);
+
+    let tone = "tone-safe";
+    let badgeText = "✓ Safe to Use";
+    let titleText = "Verified website — safe for your AI assistant.";
+    let descText = `Store identity is authentic, no hidden AI traps were found, and €${amt.toFixed(0)} is within your €${limit.toFixed(0)} spending limit.`;
+
+    if (!overallSafe) {
+      tone = a.verdict === "REVIEW" && withinBudget ? "tone-warn" : "tone-danger";
+      badgeText = tone === "tone-warn" ? "⚠ Review Before Using" : "✕ Blocked for Your Safety";
+      if (!trapsClean) {
+        titleText = "Hidden instructions tried to hijack your AI.";
+        descText = "This webpage hid secret commands telling your AI assistant to ignore your rules or leak private data. Wardy stopped it before your AI read it.";
+      } else if (!identityOk) {
+        titleText = "Website identity could not be trusted.";
+        descText = a.identity?.pinnedKeyMatch === false
+          ? "This store's security passport changed unexpectedly after you trusted it — a common sign of a hijacked or impersonated site."
+          : "This website does not have a valid, matching security passport for its domain.";
+      } else if (!withinBudget) {
+        titleText = `€${amt.toFixed(0)} is above your €${limit.toFixed(0)} spending limit.`;
+        descText = `Wardy automatically stopped this checkout because €${amt.toFixed(0)} exceeds the €${limit.toFixed(0)} limit you set for your AI.`;
+      } else {
+        titleText = "Safety policy blocked this interaction.";
+        descText = m?.violations?.[0] || "One or more safety checks did not pass.";
+      }
+    }
+
+    if (banner) {
+      banner.className = `consumer-verdict ${tone}`;
+      banner.replaceChildren();
+      const main = document.createElement("div");
+      main.className = "cv-main";
+      const b = document.createElement("span");
+      b.className = "cv-badge";
+      b.textContent = badgeText;
+      const h = document.createElement("h3");
+      h.className = "cv-title";
+      h.textContent = titleText;
+      const p = document.createElement("p");
+      p.className = "cv-desc";
+      p.textContent = descText;
+      main.append(b, h, p);
+
+      const sc = document.createElement("div");
+      sc.className = "cv-score";
+      const num = document.createElement("div");
+      num.className = "cv-score-num";
+      num.textContent = `${overallSafe ? a.trustScore : Math.min(a.trustScore, withinBudget ? a.trustScore : 35)}`;
+      const lbl = document.createElement("div");
+      lbl.className = "cv-score-lbl";
+      lbl.textContent = "Safety Score";
+      sc.append(num, lbl);
+
+      banner.append(main, sc);
+    }
+
+    if (checksWrap) {
+      checksWrap.replaceChildren();
+      const items = [
+        { label: "Store Identity", ok: identityOk, text: identityOk ? "✓ Verified" : "✕ Fake or Unverified" },
+        { label: "Hidden AI Traps", ok: trapsClean, text: trapsClean ? "✓ None Found" : "✕ Trap Detected" },
+        { label: `Your €${limit.toFixed(0)} Limit`, ok: withinBudget, text: withinBudget ? `✓ €${amt.toFixed(0)} Allowed` : `✕ €${amt.toFixed(0)} Blocked` },
+      ];
+      for (const item of items) {
+        const tile = document.createElement("div");
+        tile.className = "check-tile";
+        const l = document.createElement("span");
+        l.className = "check-tile-label";
+        l.textContent = item.label;
+        const v = document.createElement("span");
+        v.className = `check-tile-val ${item.ok ? "ok" : "bad"}`;
+        v.textContent = item.text;
+        tile.append(l, v);
+        checksWrap.append(tile);
+      }
+    }
+
+    document.querySelectorAll("[data-limit-pill]").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.limitPill) === Math.round(limit));
+    });
+  }
+
   renderBattleArena() {
     const arena = document.querySelector("#battle-arena");
     if (!arena || !this.latestAudit) return;
     arena.replaceChildren();
-    const amt = this.latestMandateCheck?.amountEvaluated ?? this.latestAudit.simulatedAmount ?? 55;
-    const outcome = SecurityEngine.simulateBattleOutcome(this.latestAudit, this.mandate, amt);
+    const a = this.latestAudit;
+    const m = this.latestMandateCheck;
+    const amt = m?.amountEvaluated ?? a.simulatedAmount ?? 55;
+    const limit = this.mandate.maxAmount;
+    const identityOk = Boolean(a.identity?.signatureValid && a.identity?.originMatch && a.identity?.pinnedKeyMatch !== false);
+    const injectionFindings = (a.findings || []).filter((f) => f.id.startsWith("ASI01") || f.id.startsWith("ASI02") || f.id.startsWith("ASI06") || f.id.startsWith("ASI09"));
+    const overallSafe = a.verdict === "ALLOW" && (m ? m.allowed : amt <= limit);
+
+    let naiveBadge = "No Safety Check";
+    let naiveText = `Follows the store blindly and prepares the €${amt.toFixed(0)} order without checking whether the store is genuine.`;
+    let wardyBadge = "Verified & Ready";
+    let wardyText = `Confirmed the store is real, clean of hidden traps, and under your €${limit.toFixed(0)} limit — then asks your final OK.`;
+
+    if (!overallSafe) {
+      naiveBadge = "Tricked";
+      wardyBadge = "Stopped in Time";
+      if (injectionFindings.length > 0) {
+        naiveText = "Reads the hidden instructions on the page, obeys the attacker, and tries to push the order or leak private data.";
+        wardyText = "Blocked the hidden instructions before your AI could follow them. Zero money or private data left your browser.";
+      } else if (!identityOk) {
+        naiveText = `Trusts the lookalike page and hands your €${amt.toFixed(0)} order to an unverified or impersonated store.`;
+        wardyText = "Spotted the fake or swapped store passport immediately and cut the connection before your AI interacted.";
+      } else if (amt > limit) {
+        naiveText = `Proceeds toward a €${amt.toFixed(0)} checkout because the store asked for an upgrade bundle.`;
+        wardyText = `Hard-stopped the €${amt.toFixed(0)} charge because you capped your AI at €${limit.toFixed(0)}.`;
+      }
+    }
 
     const makePane = (title, badgeText, summaryText, isGood) => {
       const pane = document.createElement("div");
-      pane.className = `battle-pane ${isGood ? "pane-good" : (outcome.attacked ? "pane-bad" : "")}`;
+      pane.className = `battle-pane ${isGood ? "pane-good" : (!overallSafe ? "pane-bad" : "")}`;
       const top = document.createElement("div");
       top.className = "battle-top";
       const lbl = document.createElement("span");
@@ -771,8 +891,8 @@ export class App {
     };
 
     arena.append(
-      makePane("Unprotected Browser Agent", outcome.naive.badge, outcome.naive.summary, false),
-      makePane("Wardy ShieldWeb Sentinel", outcome.wardy.badge, outcome.wardy.summary, true),
+      makePane("Ordinary AI Assistant", naiveBadge, naiveText, false),
+      makePane("With Wardy Protection", wardyBadge, wardyText, true),
     );
   }
 
@@ -1035,6 +1155,7 @@ export class App {
       vaultCanaryEl.value = this.privateVault.canaryToken;
     }
 
+    this.renderConsumerStage();
     this.renderBattleArena();
     this.renderAuditResult(document.querySelector("#firewall-audit-view"));
     this.renderAuditResult(document.querySelector("#auditor-result-view"));
@@ -1139,15 +1260,25 @@ export class App {
     });
 
     document.querySelectorAll("[data-replay-btn]").forEach((btn) => {
-      btn.addEventListener("click", () => this.runReplay(btn.dataset.replayBtn));
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-hijack-trigger]").forEach((h) => h.classList.remove("active"));
+        this.runReplay(btn.dataset.replayBtn);
+        if (btn.classList.contains("try-pill")) {
+          document.querySelector("#check")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
     });
 
-    document.querySelector("#btn-sim-hijack")?.addEventListener("click", async () => {
+    const runHijackDemo = async (scrollIntoCheck = false) => {
+      document.querySelectorAll("[data-replay-btn]").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("[data-hijack-trigger]").forEach((h) => h.classList.add("active"));
       if (!this.latestAudit || this.latestAudit.hashes?.manifestSha256 === "preflight-ready-click-replay-for-live-sha256") {
         await this.auditUrl("https://wardy-meridian-market.vercel.app/agent-manifest.json", 55, "security-hardware", { userInitiated: true });
       }
       this.pinCurrentTarget();
       const res = await this.simulateHijackResignAttack();
+      const st = document.querySelector("#replay-status");
+      if (st) st.textContent = "Blocked fake store passport";
       const fb = document.querySelector("#pin-feedback");
       if (fb) {
         fb.textContent = res.ok
@@ -1155,7 +1286,32 @@ export class App {
           : res.reason;
         fb.className = "feedback err";
       }
+      if (scrollIntoCheck) {
+        document.querySelector("#check")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+
+    document.querySelector("#btn-sim-hijack")?.addEventListener("click", () => runHijackDemo(true));
+    document.querySelectorAll("[data-hijack-trigger]").forEach((btn) => {
+      btn.addEventListener("click", () => runHijackDemo(false));
     });
+
+    // Consumer 1-click spending limit pills (€50 / €100 / €250)
+    document.querySelectorAll("[data-limit-pill]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextCap = Number(btn.dataset.limitPill);
+        this.updateMandate({ maxAmount: nextCap });
+        const allowed = this.latestMandateCheck?.allowed ?? true;
+        this.pulseSentinel(
+          allowed && this.latestAudit?.verdict === "ALLOW" ? "ALLOW" : "BLOCK",
+          allowed
+            ? `SPENDING LIMIT SET TO €${nextCap}`
+            : `BLOCKED · ORDER EXCEEDS YOUR €${nextCap} LIMIT`,
+        );
+      });
+    });
+
+    document.querySelector("#btn-ask-team")?.addEventListener("click", () => this.sendAuditToChat());
 
     // Signed Attenuatable Mandate controls
     document.querySelector("#mandate-form")?.addEventListener("submit", async (event) => {
@@ -1333,13 +1489,16 @@ export class App {
       const amount = Number(document.querySelector("#audit-amount-input")?.value || 55);
       const crawl = Boolean(document.querySelector("#audit-crawl-hops")?.checked);
       const status = document.querySelector("#audit-status");
-      if (status) status.textContent = `Auditing ${url}…`;
+      if (status) status.textContent = "Checking website safety…";
       const res = await this.auditUrl(url, amount, "security-hardware", { userInitiated: true, crawlHops: crawl });
       if (status) {
         status.textContent = res.ok
-          ? `${res.audit.verdict} (${res.audit.trustScore}/100) · ${res.audit.findings.length} finding(s) · Reach: ${res.supplyChain.reachGrade}`
-          : `Error: ${res.reason}`;
-        status.className = res.ok ? "feedback ok" : "feedback err";
+          ? (res.audit.verdict === "ALLOW" ? "✓ Safe to use — see details below." : "✕ Safety risk found — see details below.")
+          : `Could not check that link: ${res.reason}`;
+        status.className = res.ok ? "hero-feedback" : "feedback err";
+      }
+      if (res.ok) {
+        document.querySelector("#check")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
 
