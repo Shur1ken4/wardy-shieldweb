@@ -13,9 +13,15 @@ const BURST_MS = 1050;
 const ASSEMBLE_MS = 550;
 
 const PULSE_COLORS = {
-  ALLOW: [0, 0.90, 0.60],   // #00E599 Wardy emerald
-  REVIEW: [0.96, 0.62, 0.04], // #F59E0B warm amber
-  BLOCK: [0.98, 0.34, 0.16],  // #F9572A terracotta vermilion
+  ALLOW: [0.02, 0.48, 0.32],   // #057A52 deep emerald (pops on #F2F2F0 stone)
+  REVIEW: [0.71, 0.33, 0.04],  // #B45309 warm amber
+  BLOCK: [0.76, 0.25, 0.05],   // #C2410C terracotta vermilion
+};
+
+const HIGHLIGHT_COLORS = {
+  ALLOW: [0, 0.84, 0.56],      // #00D68F Wardy emerald highlight
+  REVIEW: [0.96, 0.62, 0.04],  // #F59E0B amber highlight
+  BLOCK: [0.98, 0.34, 0.16],   // #F9572A vermilion highlight
 };
 
 function scatter(a, b) {
@@ -61,11 +67,19 @@ function project(x, y, z, yaw, pitch) {
   return { x: x1 * near, y: y2 * near, near };
 }
 
-function ramp(color, steps = 12) {
+function ramp(baseColor, highlightColor, steps = 12) {
+  const obsidian = [0.047, 0.071, 0.075]; // #0C1213 warm obsidian core
   return Array.from({ length: steps }, (_, index) => {
     const level = index / (steps - 1);
-    const mix = (ch) => Math.round(ch * (0.16 + level * 0.84) * 255);
-    return `rgb(${mix(color[0])},${mix(color[1])},${mix(color[2])})`;
+    const ch = (i) => {
+      if (level < 0.62) {
+        const t = level / 0.62;
+        return Math.round((obsidian[i] + (baseColor[i] - obsidian[i]) * t) * 255);
+      }
+      const t = (level - 0.62) / 0.38;
+      return Math.round((baseColor[i] + (highlightColor[i] - baseColor[i]) * t) * 255);
+    };
+    return `rgb(${ch(0)},${ch(1)},${ch(2)})`;
   });
 }
 
@@ -96,9 +110,9 @@ function eyeBlocks(rows, lookX, lookY) {
 }
 
 const RAMPS = {
-  ALLOW: ramp(PULSE_COLORS.ALLOW),
-  REVIEW: ramp(PULSE_COLORS.REVIEW),
-  BLOCK: ramp(PULSE_COLORS.BLOCK),
+  ALLOW: ramp(PULSE_COLORS.ALLOW, HIGHLIGHT_COLORS.ALLOW),
+  REVIEW: ramp(PULSE_COLORS.REVIEW, HIGHLIGHT_COLORS.REVIEW),
+  BLOCK: ramp(PULSE_COLORS.BLOCK, HIGHLIGHT_COLORS.BLOCK),
 };
 
 export class WardyShieldCanvas {
@@ -194,11 +208,12 @@ export class WardyShieldCanvas {
   draw(now) {
     const ctx = this.ctx;
     if (!ctx) return;
-    const w = this.width || 320;
-    const h = this.height || 320;
-    const unit = Math.min(w, h) * 0.94;
+    const w = this.width || 440;
+    const h = this.height || 420;
+    const unit = Math.min(w, h) * 1.02;
     const cx = w / 2;
-    const cy = h * 0.48;
+    const floatY = Math.sin(time * 1.15) * 6;
+    const cy = h * 0.49 + floatY;
     const time = 4 + (now - this.startedAt) / 1000;
     const clamp = (v) => Math.max(-1, Math.min(1, v));
 
@@ -233,9 +248,9 @@ export class WardyShieldCanvas {
     ctx.clearRect(0, 0, w, h);
 
     const activeKind = p ? p.kind : this.mood;
-    const rgb = PULSE_COLORS[activeKind].map((c) => Math.round(c * 255)).join(",");
-    const haloAlpha = 0.09 + strength * 0.16 + this.excite * 0.06;
-    const halo = ctx.createRadialGradient(cx, cy, unit * 0.04, cx, cy, unit * 0.56);
+    const rgb = HIGHLIGHT_COLORS[activeKind].map((c) => Math.round(c * 255)).join(",");
+    const haloAlpha = 0.035 + strength * 0.08 + this.excite * 0.025;
+    const halo = ctx.createRadialGradient(cx, cy, unit * 0.04, cx, cy, unit * 0.52);
     halo.addColorStop(0, `rgba(${rgb},${haloAlpha.toFixed(3)})`);
     halo.addColorStop(1, `rgba(${rgb},0)`);
     ctx.fillStyle = halo;
@@ -300,9 +315,9 @@ export class WardyShieldCanvas {
     const glaring = this.mood === "BLOCK" || burst > 0;
     const rows = blinking ? 1 : (glaring ? 2 : 3);
     ctx.globalAlpha = Math.max(0, 1 - spread * 1.4);
-    ctx.fillStyle = this.mood === "BLOCK" ? "#ff7a8f" : (this.mood === "REVIEW" ? "#ffd479" : "#6dffcb");
-    ctx.shadowColor = `rgb(${rgb})`;
-    ctx.shadowBlur = 12;
+    ctx.fillStyle = this.mood === "BLOCK" ? "#C2410C" : (this.mood === "REVIEW" ? "#B45309" : "#00C482");
+    ctx.shadowColor = "rgba(12, 18, 19, 0.24)";
+    ctx.shadowBlur = 8;
     for (const eye of eyeBlocks(rows, this.look.x, this.look.y)) {
       const seen = project(eye.x, eye.y, 0.045, yaw, pitch);
       const side = BLOCK_SIZE * unit * seen.near * 2.05;
