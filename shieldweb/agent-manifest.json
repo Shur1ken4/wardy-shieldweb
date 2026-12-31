@@ -5,7 +5,7 @@
       "name": "wardy_shieldweb",
       "front_man": "shieldweb_coordinator",
       "hocon": "./wardy_shieldweb.network.json",
-      "description": "Pre-transaction trust firewall and adversarial 4-agent security auditor for the Open Agentic Web. Checks WWAW v0.3 conformance, CORS, TOFU key + SHA-256 hash pinning, Ed25519 AgentFacts credentials, OWASP ASI01–ASI10 threats, outbound egress leaks, and delegated spending mandates.",
+      "description": "Check any AI-ready website before your assistant shops or pays. Paste a link to verify the store's identity, scan for hidden prompt traps, and enforce your spending limit in your browser.",
       "tags": [
         "agentified-website",
         "security",
