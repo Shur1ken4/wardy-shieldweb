@@ -24,11 +24,11 @@ class ShieldWebBadge extends HTMLElement {
 
   renderBadge({ tone = "neutral", label = "Wardy Verifying…", detail = "", href = "https://wardy-shieldweb.vercel.app/" }) {
     const palette = {
-      safe: { bg: "rgba(5, 122, 82, 0.09)", bd: "rgba(5, 122, 82, 0.32)", fg: "#057a52", shield: "#0c1213", eye: "#00e599" },
-      warn: { bg: "rgba(180, 83, 9, 0.09)", bd: "rgba(180, 83, 9, 0.34)", fg: "#b45309", shield: "#b45309", eye: "#ffffff" },
-      danger: { bg: "rgba(194, 65, 12, 0.1)", bd: "rgba(194, 65, 12, 0.38)", fg: "#c2410c", shield: "#c2410c", eye: "#ffffff" },
-      neutral: { bg: "rgba(26, 26, 26, 0.06)", bd: "rgba(26, 26, 26, 0.16)", fg: "#626261", shield: "#626261", eye: "#ffffff" },
-    }[tone] || { bg: "rgba(26, 26, 26, 0.06)", bd: "rgba(26, 26, 26, 0.16)", fg: "#626261", shield: "#626261", eye: "#ffffff" };
+      safe: { bg: "rgba(5, 122, 82, 0.09)", bd: "rgba(5, 122, 82, 0.32)", fg: "#057a52", fill: "rgba(5, 122, 82, 0.08)", stroke: "#057a52", eye: "#057a52" },
+      warn: { bg: "rgba(180, 83, 9, 0.09)", bd: "rgba(180, 83, 9, 0.34)", fg: "#b45309", fill: "rgba(180, 83, 9, 0.08)", stroke: "#b45309", eye: "#b45309" },
+      danger: { bg: "rgba(194, 65, 12, 0.1)", bd: "rgba(194, 65, 12, 0.38)", fg: "#c2410c", fill: "rgba(194, 65, 12, 0.09)", stroke: "#c2410c", eye: "#c2410c" },
+      neutral: { bg: "rgba(26, 26, 26, 0.06)", bd: "rgba(26, 26, 26, 0.16)", fg: "#626261", fill: "rgba(26, 26, 26, 0.05)", stroke: "#626261", eye: "#626261" },
+    }[tone] || { bg: "rgba(26, 26, 26, 0.06)", bd: "rgba(26, 26, 26, 0.16)", fg: "#626261", fill: "rgba(26, 26, 26, 0.05)", stroke: "#626261", eye: "#626261" };
 
     this.shadowRoot.replaceChildren();
     const style = document.createElement("style");
@@ -56,7 +56,10 @@ class ShieldWebBadge extends HTMLElement {
     svg.setAttribute("aria-hidden", "true");
     const path = document.createElementNS(ns, "path");
     path.setAttribute("d", SHIELD_D);
-    path.setAttribute("fill", palette.shield);
+    path.setAttribute("fill", palette.fill);
+    path.setAttribute("stroke", palette.stroke);
+    path.setAttribute("stroke-width", "4.2");
+    path.setAttribute("stroke-linejoin", "round");
     const eyeL = document.createElementNS(ns, "rect");
     eyeL.setAttribute("x", "11");
     eyeL.setAttribute("y", "21");
