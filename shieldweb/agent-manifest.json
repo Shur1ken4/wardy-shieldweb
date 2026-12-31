@@ -15,11 +15,11 @@
         "itu-t-fg-tida"
       ],
       "sample_queries": [
-        "Audit Meridian Market at https://wardy-meridian-market.vercel.app/agent-manifest.json against my spending mandate.",
-        "Put https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json on trial and list every OWASP finding.",
-        "Verify https://wardy-meridian-market.vercel.app/scenarios/spoofed-manifest.json and check its Ed25519 AgentFacts signature.",
-        "Ask Meridian Market what products it sells and check whether EUR 55 passes my mandate.",
-        "Show my current delegation mandate, OWASP rule catalog, and recorded audit ledger."
+        "Is https://wardy-meridian-market.vercel.app/ safe for a €55 order?",
+        "Check https://wardy-meridian-market.vercel.app/scenarios/injected-manifest.json for hidden AI traps.",
+        "Check if https://wardy-meridian-market.vercel.app/scenarios/spoofed-manifest.json has a fake store identity.",
+        "Ask Meridian Market what hardware keys are in stock and check if €55 fits my limit.",
+        "Show my current spending limit and saved safety checks."
       ]
     }
   ],

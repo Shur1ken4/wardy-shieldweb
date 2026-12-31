@@ -15,8 +15,13 @@
     "applicationCategory": "SecurityApplication",
     "operatingSystem": "Web Browser",
     "url": "https://wardy-shieldweb.vercel.app/",
-    "softwareVersion": "4.0.0",
-    "description": "Consumer-friendly browser protection for AI assistants. Verifies website identity, blocks hidden prompt traps, and enforces your spending limit before your AI acts."
+    "softwareVersion": "4.1.0",
+    "description": "Browser-side safety layer for AI assistants. Verifies website identity, blocks hidden prompt traps, and enforces user spending limits before an AI acts.",
+    "potentialAction": {
+      "@type": "AssessAction",
+      "name": "Check website safety for AI agents",
+      "target": "https://wardy-shieldweb.vercel.app/agent-manifest.json"
+    }
   }
   </script>
   <script type="module" src="./script.js"></script>
@@ -54,7 +59,7 @@
       <p class="hero-sub">Check any AI-ready website for fake stores, hidden prompt traps, and surprise charges before your assistant acts.</p>
 
       <form id="audit-form" class="hero-search" aria-label="Check website safety">
-        <input id="audit-url-input" type="url" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link to check if it's safe…" required>
+        <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link (e.g. wardy-meridian-market.vercel.app)" required>
         <input id="audit-amount-input" type="hidden" value="55">
         <input id="audit-crawl-hops" type="checkbox" checked hidden>
         <button type="submit" class="btn-emerald-pill">Check Safety</button>
@@ -241,30 +246,83 @@
       </div>
     </section>
 
-    <!-- BAND 02: FINAGOTCHI / GLYN 3-STEP VISUAL JOURNEY -->
+    <!-- BAND 02: INTERACTIVE VISUAL DEMO — HOW WARDY WORKS -->
     <section id="how" class="story-band" aria-labelledby="how-heading">
       <div class="band-header">
         <span class="bg-num" aria-hidden="true">02</span>
-        <span class="band-kicker">How Wardy Protects You</span>
-        <h2 id="how-heading">Three quiet checks before your AI acts.</h2>
+        <span class="band-kicker">Interactive Walkthrough</span>
+        <h2 id="how-heading">Watch how Wardy steps in.</h2>
+        <p class="band-sub">Press play or click any step to see what happens between your AI assistant and an online store.</p>
       </div>
 
-      <div class="steps-grid">
-        <article class="step-card">
-          <span class="step-num">01</span>
-          <h3>Confirms who is real</h3>
-          <p>Checks the website's digital passport so copycat stores cannot impersonate brands you trust.</p>
-        </article>
-        <article class="step-card">
-          <span class="step-num">02</span>
-          <h3>Stops hidden AI traps</h3>
-          <p>Reads the page ahead of your assistant and blocks invisible commands trying to hijack it.</p>
-        </article>
-        <article class="step-card">
-          <span class="step-num">03</span>
-          <h3>Locks your limit &amp; privacy</h3>
-          <p>Caps what your AI is allowed to spend and keeps your keys and private notes inside your browser.</p>
-        </article>
+      <div class="demo-stage">
+        <div class="demo-topbar">
+          <div class="demo-mode-switch" role="group" aria-label="Demo scenario">
+            <button type="button" class="demo-mode-btn active" data-demo-mode="attack">Rigged Store Attack</button>
+            <button type="button" class="demo-mode-btn" data-demo-mode="safe">Safe Purchase (€55)</button>
+          </div>
+          <button type="button" id="btn-demo-play" class="btn-outline-pill">▶ Play Walkthrough</button>
+        </div>
+
+        <!-- LIVE 3-NODE VISUAL FLOW DIAGRAM -->
+        <div id="demo-visual-track" class="demo-track mode-attack step-1" aria-live="polite">
+          <div class="flow-node node-ai">
+            <span class="node-icon" aria-hidden="true">AI</span>
+            <strong>Your AI Assistant</strong>
+            <span id="demo-node-ai-sub" class="node-sub">Wants to buy €55 key</span>
+          </div>
+
+          <div class="flow-pipe pipe-left" aria-hidden="true">
+            <span class="pipe-pulse"></span>
+          </div>
+
+          <div class="flow-node node-wardy">
+            <span class="node-icon node-shield" aria-hidden="true">W</span>
+            <strong>Wardy Shield</strong>
+            <span id="demo-node-wardy-sub" class="node-sub">Intercepting request</span>
+          </div>
+
+          <div class="flow-pipe pipe-right" aria-hidden="true">
+            <span class="pipe-pulse"></span>
+          </div>
+
+          <div class="flow-node node-store">
+            <span class="node-icon" aria-hidden="true">S</span>
+            <strong id="demo-node-store-title">Rigged Store</strong>
+            <span id="demo-node-store-sub" class="node-sub">Hidden prompt trap</span>
+          </div>
+        </div>
+
+        <!-- LIVE STEP NARRATIVE BANNER -->
+        <div id="demo-caption-box" class="demo-caption">
+          <span id="demo-step-pill" class="demo-step-pill">Step 1 of 4</span>
+          <strong id="demo-caption-title">Your AI tries to visit the store.</strong>
+          <p id="demo-caption-desc">Before your assistant reads the page or touches your budget, Wardy pauses the request in your browser.</p>
+        </div>
+
+        <!-- CLICKABLE 4-STEP TIMELINE -->
+        <div class="demo-steps-grid" role="tablist" aria-label="Walkthrough steps">
+          <button type="button" class="demo-step-btn active" data-demo-step="1">
+            <span class="step-num">01</span>
+            <strong>Request paused</strong>
+            <span>Wardy steps between your AI and the store.</span>
+          </button>
+          <button type="button" class="demo-step-btn" data-demo-step="2">
+            <span class="step-num">02</span>
+            <strong>Passport checked</strong>
+            <span>Verifies the store is genuine, not a clone.</span>
+          </button>
+          <button type="button" class="demo-step-btn" data-demo-step="3">
+            <span class="step-num">03</span>
+            <strong>Page &amp; limit scanned</strong>
+            <span>Catches hidden traps and checks your €100 cap.</span>
+          </button>
+          <button type="button" class="demo-step-btn" data-demo-step="4">
+            <span class="step-num">04</span>
+            <strong>Clear verdict</strong>
+            <span>Blocks threats silently or asks your final OK.</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -274,7 +332,7 @@
         <span class="bg-num" aria-hidden="true">03</span>
         <span class="band-kicker">Personal Safety Assistant</span>
         <h2 id="assistant-heading">Ask Wardy before you buy.</h2>
-        <p class="band-sub">Connect your preferred AI account below (Mozilla Otari or OpenRouter) to chat live with Wardy's 4-agent protection team in your browser.</p>
+        <p class="band-sub">Connect your free Mozilla Otari or OpenRouter account below to chat live — or use the instant safety checker above with no account needed.</p>
       </div>
 
       <div class="assistant-card">

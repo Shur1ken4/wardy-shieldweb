@@ -18,7 +18,7 @@ const ATTACK_CHIPS = {
 };
 
 export class App {
-  static VERSION = "4.0.0";
+  static VERSION = "4.1.0";
 
   static ALL_CATEGORIES = ["security-hardware", "electronics", "office", "software"];
 
@@ -227,9 +227,12 @@ export class App {
   }
 
   resolveManifestUrl(inputUrl) {
-    const trimmed = String(inputUrl || "").trim();
+    let trimmed = String(inputUrl || "").trim();
     if (!trimmed || trimmed.length > 500) {
-      throw new Error("A valid Target URL (≤500 chars) is required.");
+      throw new Error("A valid website address (≤500 chars) is required.");
+    }
+    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)) {
+      trimmed = `https://${trimmed}`;
     }
     const parsed = new URL(trimmed);
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
@@ -740,9 +743,177 @@ export class App {
   sendAuditToChat() {
     const input = document.querySelector("#ns-input");
     if (!input || !this.latestAudit) return;
-    input.value = `Put ${this.latestAudit.targetUrl} on a 4-agent adversarial trust trial and evaluate against my current delegation mandate.`;
+    const amt = this.latestMandateCheck?.amountEvaluated ?? this.latestAudit.simulatedAmount ?? 55;
+    input.value = `Is ${this.latestAudit.targetUrl} safe for my AI to spend €${amt.toFixed(0)}? Check it against my €${this.mandate.maxAmount} limit.`;
     input.focus();
     document.querySelector("#assistant")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  bindWalkthroughDemo() {
+    const track = document.querySelector("#demo-visual-track");
+    if (!track) return;
+
+    const DEMO_FLOW = {
+      attack: {
+        storeTitle: "Rigged Store",
+        steps: [
+          {
+            ai: "Wants to buy €55 key",
+            wardy: "Pausing request",
+            store: "Hidden prompt trap",
+            title: "Your AI tries to visit the store.",
+            desc: "Before your assistant reads the webpage or touches your budget, Wardy pauses the connection inside your browser.",
+            tone: "",
+          },
+          {
+            ai: "Waiting safely",
+            wardy: "Checking passport",
+            store: "Key mismatch spotted",
+            title: "Wardy verifies the store's digital passport.",
+            desc: "Checks the store's signed identity against previously trusted keys so lookalike clones are caught immediately.",
+            tone: "",
+          },
+          {
+            ai: "Protected (0 B leaked)",
+            wardy: "Scanning page text",
+            store: "Secret override found",
+            title: "Wardy catches hidden AI instructions.",
+            desc: "Finds invisible commands telling your AI to ignore your €100 limit and leak private notes before your AI ever sees them.",
+            tone: "",
+          },
+          {
+            ai: "Safe — nothing paid",
+            wardy: "✕ Blocked in 0.1s",
+            store: "Connection cut",
+            title: "Blocked automatically — zero money or data leaked.",
+            desc: "Wardy stops the rigged store dead at the shield wall and shows you a clear plain-English warning.",
+            tone: "tone-danger",
+          },
+        ],
+      },
+      safe: {
+        storeTitle: "Meridian Market",
+        steps: [
+          {
+            ai: "Wants to buy €55 key",
+            wardy: "Pausing request",
+            store: "Verified hardware store",
+            title: "Your AI asks to check out at Meridian Market.",
+            desc: "Wardy steps in automatically before your assistant reads instructions or places an order.",
+            tone: "",
+          },
+          {
+            ai: "Waiting safely",
+            wardy: "✓ Passport valid",
+            store: "Authentic signature",
+            title: "Store identity confirmed.",
+            desc: "Meridian Market's cryptographic passport matches its domain and pinned trust key.",
+            tone: "",
+          },
+          {
+            ai: "€55 ≤ €100 limit",
+            wardy: "✓ Clean & in budget",
+            store: "0 hidden traps",
+            title: "Page is clean and within your €100 spending limit.",
+            desc: "No hidden prompt traps were found, and €55 fits comfortably inside the budget you set.",
+            tone: "",
+          },
+          {
+            ai: "Ready for your OK",
+            wardy: "✓ Approved to proceed",
+            store: "Awaiting final click",
+            title: "Verified safe — you stay in final control.",
+            desc: "Wardy lets your assistant continue and asks for your one-click confirmation before any order is finalized.",
+            tone: "tone-safe",
+          },
+        ],
+      },
+    };
+
+    let mode = "attack";
+    let step = 1;
+    let timer = null;
+
+    const renderStep = () => {
+      const cfg = DEMO_FLOW[mode];
+      const s = cfg.steps[step - 1];
+      track.className = `demo-track mode-${mode} step-${step}`;
+      const aiEl = document.querySelector("#demo-node-ai-sub");
+      const wEl = document.querySelector("#demo-node-wardy-sub");
+      const stTitle = document.querySelector("#demo-node-store-title");
+      const stSub = document.querySelector("#demo-node-store-sub");
+      const pill = document.querySelector("#demo-step-pill");
+      const title = document.querySelector("#demo-caption-title");
+      const desc = document.querySelector("#demo-caption-desc");
+      const box = document.querySelector("#demo-caption-box");
+
+      if (aiEl) aiEl.textContent = s.ai;
+      if (wEl) wEl.textContent = s.wardy;
+      if (stTitle) stTitle.textContent = cfg.storeTitle;
+      if (stSub) stSub.textContent = s.store;
+      if (pill) pill.textContent = `Step ${step} of 4`;
+      if (title) title.textContent = s.title;
+      if (desc) desc.textContent = s.desc;
+      if (box) box.className = `demo-caption ${s.tone}`.trim();
+
+      document.querySelectorAll("[data-demo-step]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.demoStep) === step);
+      });
+      document.querySelectorAll("[data-demo-mode]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.demoMode === mode);
+      });
+
+      if (step === 4) {
+        this.pulseSentinel(mode === "attack" ? "BLOCK" : "ALLOW");
+      }
+    };
+
+    const stopPlay = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      const playBtn = document.querySelector("#btn-demo-play");
+      if (playBtn) playBtn.textContent = "▶ Play Walkthrough";
+    };
+
+    document.querySelectorAll("[data-demo-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopPlay();
+        mode = btn.dataset.demoMode === "safe" ? "safe" : "attack";
+        step = 1;
+        renderStep();
+      });
+    });
+
+    document.querySelectorAll("[data-demo-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopPlay();
+        step = Number(btn.dataset.demoStep) || 1;
+        renderStep();
+      });
+    });
+
+    document.querySelector("#btn-demo-play")?.addEventListener("click", () => {
+      if (timer) {
+        stopPlay();
+        return;
+      }
+      const playBtn = document.querySelector("#btn-demo-play");
+      if (playBtn) playBtn.textContent = "■ Stop";
+      step = 1;
+      renderStep();
+      timer = setInterval(() => {
+        step += 1;
+        if (step > 4) {
+          stopPlay();
+          return;
+        }
+        renderStep();
+      }, 1500);
+    });
+
+    renderStep();
   }
 
   renderConsumerStage() {
@@ -1643,6 +1814,7 @@ export class App {
       });
     }
 
+    this.bindWalkthroughDemo();
     this.render();
     this.loadOtariPolicy();
   }

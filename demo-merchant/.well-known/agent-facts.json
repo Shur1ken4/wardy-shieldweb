@@ -8,7 +8,7 @@
     "AgentFacts"
   ],
   "issuer": "did:web:meridian-market.example",
-  "issuanceDate": "2026-12-30T22:44:43.095Z",
+  "issuanceDate": "2026-12-31T02:03:07.187Z",
   "credentialSubject": {
     "id": "did:web:wardy-meridian-market.vercel.app:meridian_market",
     "origin": "https://wardy-meridian-market.vercel.app",
@@ -31,13 +31,13 @@
     "ext": true,
     "alg": "Ed25519",
     "crv": "Ed25519",
-    "x": "_HXWu3wv_qebmnrNjQhhICv7h42v0LtJiWvl58T-i_0",
+    "x": "5WuQ70Pg6tvLKyxyX2Ax_O0MpqBIgJExjEcLAkg5pzw",
     "kty": "OKP"
   },
   "proof": {
     "type": "Ed25519Signature2020",
-    "created": "2026-12-30T22:44:43.095Z",
+    "created": "2026-12-31T02:03:07.187Z",
     "verificationMethod": "did:web:wardy-meridian-market.vercel.app:meridian_market#key-1",
-    "proofValue": "ONEBY0rdQF06COfyGaUct9mOd4ffADDa5Xd6UJqzUhPlPNIyzRjytOAmLi3Pq0UhX5UvUvFZWxKoF8PaxId1Dw=="
+    "proofValue": "6WTEPHUGPldjShQGafQL+E3EyTCxXWmt9nwsiS93I7SSAE7mkaYFasKyTlzKTdKfDPIyNY9eQ/BYx+aooJfgAQ=="
   }
 }
