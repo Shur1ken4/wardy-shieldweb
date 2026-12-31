@@ -78,13 +78,13 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 42px;
-  padding: 0 18px;
-  border-radius: 9px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 10px;
   border: 1px solid var(--ink);
   background: var(--ink);
   color: #ffffff;
-  font: 600 14px/1 var(--sans);
+  font: 600 14.5px/1 var(--sans);
   letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
@@ -139,11 +139,12 @@ main {
 
 /* EDITORIAL LIGHT HERO WITH WARM ARCHITECTURAL LIGHT WASH + WARDY OBSIDIAN SHIELD */
 .hero-band {
+  min-height: 82vh;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(290px, 370px);
-  gap: 44px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(330px, 410px);
+  gap: 52px;
   align-items: center;
-  padding: 72px 0 76px;
+  padding: 72px 0 96px;
 }
 .hero-pill {
   display: inline-flex;
@@ -151,25 +152,25 @@ main {
   gap: 8px;
   background: #ffffff;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 5px 11px;
-  font-size: 12px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--ink-2);
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .hero-band h1 {
-  margin: 0 0 16px;
-  font-size: clamp(42px, 5.2vw, 58px);
+  margin: 0 0 20px;
+  font-size: clamp(46px, 5.8vw, 68px);
   font-weight: 650;
-  letter-spacing: -0.04em;
-  line-height: 1.04;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
   color: var(--ink);
 }
 .hero-sub {
-  margin: 0 0 28px;
-  max-width: 540px;
-  font-size: 17.5px;
+  margin: 0 0 34px;
+  max-width: 560px;
+  font-size: 18.5px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -241,23 +242,23 @@ main {
 }
 .shield-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
 .shield-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.07em; color: #a8b4b0; }
-#wardy-hero-canvas { width: 300px; height: 280px; cursor: pointer; }
+#wardy-hero-canvas { width: 350px; height: 325px; cursor: pointer; }
 
-/* SECTION CADENCE */
+/* SECTION CADENCE (VIBED.CARDS / HOPLITE GENEROUS SCALE & AIR) */
 .section-band {
-  padding: 72px 0 0;
+  padding: 108px 0 0;
   scroll-margin-top: 76px;
 }
-.section-head-block { margin-bottom: 26px; }
+.section-head-block { margin-bottom: 38px; }
 .editorial-h2 {
-  margin: 0 0 8px;
-  font-size: clamp(30px, 3.8vw, 42px);
+  margin: 0 0 12px;
+  font-size: clamp(36px, 4.4vw, 52px);
   font-weight: 650;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
   color: var(--ink);
 }
-.editorial-sub { margin: 0; font-size: 16.5px; color: var(--muted); max-width: 620px; }
+.editorial-sub { margin: 0; font-size: 18px; color: var(--muted); max-width: 640px; }
 
 /* CRISP WHITE SURFACE CARD */
 .white-card {
@@ -427,14 +428,14 @@ main {
   margin-bottom: 28px;
 }
 .anchor-head h2 {
-  margin: 0 0 8px;
-  font-size: clamp(30px, 3.8vw, 42px);
+  margin: 0 0 10px;
+  font-size: clamp(36px, 4.4vw, 50px);
   font-weight: 650;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
   color: #ffffff;
 }
-.anchor-head p { margin: 0; font-size: 16px; color: #a8b4b0; max-width: 560px; }
+.anchor-head p { margin: 0; font-size: 17.5px; color: #a8b4b0; max-width: 580px; }
 
 .dark-tabs {
   display: inline-flex;
