@@ -23,22 +23,23 @@
         <shieldweb-badge src="./agent-manifest.json"></shieldweb-badge>
       </div>
       <nav class="topbar-links" aria-label="Primary">
-        <a href="#catalog">Shop</a>
-        <a href="#assistant">Assistant</a>
-        <a href="https://wardy-shieldweb.vercel.app/" data-shieldweb-link class="btn-white btn-sm">Check in Wardy →</a>
+        <a href="#catalog">Hardware</a>
+        <a href="#assistant">Store AI</a>
+        <a href="https://wardy-shieldweb.vercel.app/" data-shieldweb-link class="btn-white btn-sm">← Back to Wardy</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <span class="hero-kicker">PROTECTED BY WARDY</span>
+      <span class="hero-kicker">LIVE PARTNER STORE · PROTECTED BY WARDY FIREWALL</span>
       <h1>Meridian Hardware.</h1>
-      <p>FIDO2 keys, Faraday sleeves, and steel backup kits — built for human buyers and AI agents with per-transaction verification.</p>
+      <p>This is a live partner store built to test Wardy across real websites. Verify its passport below, or simulate an attack to watch the Wardy badge in the top bar flip from safe to blocked.</p>
       <div class="hero-actions">
-        <a href="#assistant" class="btn-white">Connect your AI agent</a>
-        <a href="#catalog" class="btn-ghost-lg">Browse hardware</a>
+        <button type="button" id="btn-wardy-verify" class="btn-white">Verify store with Wardy</button>
+        <button type="button" id="btn-sim-attack" class="btn-ghost-lg">Simulate an attack</button>
       </div>
+      <div id="hero-wardy-result" class="hero-result" hidden role="status"></div>
     </section>
 
     <section id="catalog" class="store-layout">
@@ -80,7 +81,7 @@
     </section>
 
     <!-- SUBTLE COLLAPSIBLE SECURITY SIMULATION BAR (DOES NOT BREAK STORE REALISM) -->
-    <details class="sim-drawer">
+    <details id="sim-drawer" class="sim-drawer">
       <summary>
         <span>Security Test Mode — simulate a rigged store to watch the Wardy badge react</span>
         <span class="mono-status">Test controls ▾</span>

@@ -423,6 +423,49 @@ export class App {
     document.querySelectorAll("[data-scenario-btn]").forEach((btn) => {
       btn.addEventListener("click", () => this.setScenario(btn.dataset.scenarioBtn));
     });
+
+    const verifyBtn = document.querySelector("#btn-wardy-verify");
+    const simAttackBtn = document.querySelector("#btn-sim-attack");
+    const resultEl = document.querySelector("#hero-wardy-result");
+    const drawer = document.querySelector("#sim-drawer");
+
+    if (verifyBtn) {
+      verifyBtn.addEventListener("click", () => {
+        const badge = document.querySelector("shieldweb-badge");
+        const scenario = App.SCENARIOS[this.scenarioId] || App.SCENARIOS.verified;
+        if (badge) badge.setAttribute("src", scenario.manifestPath);
+        if (resultEl) {
+          resultEl.hidden = false;
+          if (this.scenarioId === "verified") {
+            resultEl.className = "hero-result is-safe";
+            resultEl.textContent = "Wardy Firewall · VERIFIED (100/100) — Real Ed25519 store passport, 0 hidden prompt traps. Safe for your AI agent.";
+          } else {
+            resultEl.className = "hero-result is-danger";
+            resultEl.textContent = `Wardy Firewall · BLOCKED — ${scenario.badge}: ${scenario.summary}`;
+          }
+        }
+      });
+    }
+
+    if (simAttackBtn) {
+      simAttackBtn.addEventListener("click", () => {
+        const next = this.scenarioId === "verified" ? "prompt_injection" : "verified";
+        this.setScenario(next);
+        simAttackBtn.textContent = next === "verified" ? "Simulate an attack" : "Restore safe store";
+        if (drawer) drawer.open = true;
+        if (resultEl) {
+          resultEl.hidden = false;
+          if (next === "verified") {
+            resultEl.className = "hero-result is-safe";
+            resultEl.textContent = "Store restored to Normal Mode — Wardy badge in the top bar is back to VERIFIED.";
+          } else {
+            resultEl.className = "hero-result is-danger";
+            resultEl.textContent = "Attack simulated! Look at the Wardy badge in the top bar and the red prompt trap injected into the first product card below.";
+          }
+        }
+      });
+    }
+
     const clearBtn = document.querySelector("#btn-clear-cart");
     if (clearBtn) {
       clearBtn.addEventListener("click", () => this.clearCart());
