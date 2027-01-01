@@ -18,8 +18,8 @@
     "applicationCategory": "SecurityApplication",
     "operatingSystem": "Web Browser",
     "url": "https://wardy-shieldweb.vercel.app/",
-    "softwareVersion": "6.0.0",
-    "description": "Browser-side pre-transaction security layer for AI assistants. Verifies website identity, blocks hidden prompt traps, and enforces user spending limits before checkout.",
+    "softwareVersion": "9.2.0",
+    "description": "The firewall between your AI and the web. Verifies cryptographic website identity, blocks hidden prompt-injection traps, and enforces user rules right in the browser.",
     "potentialAction": {
       "@type": "AssessAction",
       "name": "Check website safety for AI agents",
@@ -69,7 +69,7 @@
         <p class="hero-sub">Websites can hide invisible commands that hijack AI agents. Wardy inspects every site first — right in your browser.</p>
 
         <form id="audit-form" class="hero-search" aria-label="Check website safety">
-          <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link to scan…" required>
+          <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link…" required>
           <input id="audit-amount-input" type="hidden" value="55">
           <input id="audit-crawl-hops" type="checkbox" checked hidden>
           <button type="submit" class="btn-ink">Scan site</button>
@@ -477,7 +477,7 @@ node scripts/audit_cli.mjs https://your-site.vercel.app --fail-on-review</pre>
       <p>Free, open-source, and running 100% locally in your browser.</p>
       <div class="closing-actions">
         <a href="#check" class="btn-light-pill">Scan a site live</a>
-        <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener" class="btn-dark-outline">Open Meridian Hardware ↗</a>
+        <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener" class="btn-dark-outline">Open Meridian Market ↗</a>
       </div>
     </section>
   </main>

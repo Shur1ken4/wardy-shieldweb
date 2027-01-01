@@ -131,10 +131,10 @@ export class ScrollJourney {
   scrollToChapter(idx) {
     if (!this.section) return;
     const scrollable = Math.max(1, this.section.offsetHeight - window.innerHeight);
-    const targetFrac = (idx + 0.12) / CHAPTERS.length;
+    const targetFrac = idx === CHAPTERS.length - 1 ? 1 : (idx + 0.12) / CHAPTERS.length;
     const sectionTop = this.section.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({
-      top: sectionTop + scrollable * clamp(targetFrac, 0, 0.96),
+      top: sectionTop + scrollable * clamp(targetFrac, 0, 1),
       behavior: "smooth",
     });
   }
@@ -550,8 +550,44 @@ export class ScrollJourney {
       }
     }
 
-    const compact = W < 880;
-    const scale = compact ? 0.68 : 1;
+    const mobile = W < 760;
+    const compact = W < 960;
+    const phase = p < 0.25 ? 0 : (p < 0.5 ? 1 : (p < 0.75 ? 2 : 3));
+    const shieldEnter = clamp((p - 0.18) / 0.14);
+
+    if (mobile) {
+      // Clean vertical stack for 390px mobile — zero horizontal clipping or card collision!
+      const mScale = Math.min(0.84, (W - 44) / 260);
+      const topCardY = H * 0.34;
+      const botCardY = H * 0.71;
+      const midY = (topCardY + botCardY) / 2;
+      const midX = W / 2;
+
+      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = "rgba(12, 18, 19, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(midX, topCardY + 70 * mScale);
+      ctx.lineTo(midX, botCardY - 70 * mScale);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      this.drawStoreCard(ctx, midX, topCardY, mScale, phase, t);
+      this.drawAssistantCard(ctx, midX, botCardY, mScale, phase, pulse);
+
+      if (shieldEnter > 0.02) {
+        const shieldColor = phase === 2 ? "#C2410C" : "#057A52";
+        const stamp = phase === 2 ? "BLOCKED" : (phase === 3 ? "SAFE" : "FIREWALL");
+        this.drawCenterShield(ctx, midX, midY, mScale * 0.62 * shieldEnter, shieldColor, 0, t, stamp);
+      } else if (phase === 0) {
+        const frac = (t * 0.45) % 1;
+        const py = lerp(topCardY + 78 * mScale, botCardY - 78 * mScale, frac);
+        this.drawFlyingPacket(ctx, midX, py, "⚠ HIDDEN TRAP", "#C2410C", "rgba(194,65,12,0.12)");
+      }
+      return;
+    }
+
+    const scale = compact ? 0.78 : 1;
     const cy = H * 0.54;
     const spread = Math.min(W * 0.33, 390);
     const leftX = W / 2 - spread;
@@ -568,8 +604,6 @@ export class ScrollJourney {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const phase = p < 0.25 ? 0 : (p < 0.5 ? 1 : (p < 0.75 ? 2 : 3));
-    const shieldEnter = clamp((p - 0.18) / 0.14);
     const shieldScale = scale * (0.2 + 0.85 * (1 - (1 - shieldEnter) ** 3));
     const beamH = Math.min(H * 0.58, 370) * shieldEnter;
 
@@ -584,9 +618,9 @@ export class ScrollJourney {
       this.drawCenterShield(ctx, midX, cy, shieldScale, shieldColor, beamH, t, stamp);
     }
 
-    // Phase-specific flying packets & visual storytelling
-    const railStartRight = rightX - 124 * scale;
-    const railEndLeft = leftX + 120 * scale;
+    // Phase-specific flying packets with safe clearance from card edges
+    const railStartRight = rightX - 178 * scale;
+    const railEndLeft = leftX + 178 * scale;
 
     if (phase === 0) {
       // Unprotected: [⚠ HIDDEN COMMAND] flies straight from fake store into Your AI!

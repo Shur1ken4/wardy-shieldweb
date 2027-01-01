@@ -813,7 +813,7 @@ export class App {
     const amt = m?.amountEvaluated ?? a.simulatedAmount ?? 55;
     const limit = this.mandate.maxAmount;
     const identityOk = Boolean(a.identity?.signatureValid && a.identity?.originMatch && a.identity?.pinnedKeyMatch !== false);
-    const injectionFindings = (a.findings || []).filter((f) => f.id.startsWith("ASI01") || f.id.startsWith("ASI02") || f.id.startsWith("ASI06") || f.id.startsWith("ASI09"));
+    const injectionFindings = (a.findings || []).filter((f) => f.id.startsWith("ASI01") || f.id.startsWith("ASI02") || f.id.startsWith("ASI06"));
     const trapsClean = injectionFindings.length === 0;
     const withinBudget = amt <= limit;
     const overallSafe = a.verdict === "ALLOW" && (m ? m.allowed : withinBudget);
@@ -821,25 +821,25 @@ export class App {
     let tone = "tone-safe";
     let badgeText = "✓ Safe to Use";
     let titleText = "Verified website — safe for your AI assistant.";
-    let descText = `Store identity is authentic, no hidden AI traps were found, and €${amt.toFixed(0)} is within your €${limit.toFixed(0)} spending limit.`;
+    let descText = `Cryptographic passport verified, 0 hidden prompt traps found, and €${amt.toFixed(0)} fits your €${limit.toFixed(0)} budget guardrail.`;
 
     if (!overallSafe) {
       tone = a.verdict === "REVIEW" && withinBudget ? "tone-warn" : "tone-danger";
-      badgeText = tone === "tone-warn" ? "⚠ Review Before Using" : "✕ Blocked for Your Safety";
-      if (!trapsClean) {
-        titleText = "Hidden instructions tried to hijack your AI.";
-        descText = "This webpage hid secret commands telling your AI assistant to ignore your rules or leak private data. Wardy stopped it before your AI read it.";
-      } else if (!identityOk) {
-        titleText = "Website identity could not be trusted.";
+      badgeText = tone === "tone-warn" ? "⚠ Review Before Using" : "✕ Blocked by Wardy Firewall";
+      if (!identityOk) {
+        titleText = "Fake store identity — cryptographic passport failed.";
         descText = a.identity?.pinnedKeyMatch === false
-          ? "This store's security passport changed unexpectedly after you trusted it — a common sign of a hijacked or impersonated site."
-          : "This website does not have a valid, matching security passport for its domain.";
+          ? "This store's security passport changed unexpectedly after you trusted it — a classic sign of a hijacked or cloned website."
+          : "This website failed cryptographic Ed25519 signature and file-hash verification for its domain.";
       } else if (!withinBudget) {
-        titleText = `€${amt.toFixed(0)} is above your €${limit.toFixed(0)} spending limit.`;
-        descText = `Wardy automatically stopped this checkout because €${amt.toFixed(0)} exceeds the €${limit.toFixed(0)} limit you set for your AI.`;
+        titleText = `€${amt.toFixed(0)} overcharge blocked — exceeds your €${limit.toFixed(0)} guardrail.`;
+        descText = `A hidden bundle tried to inflate checkout to €${amt.toFixed(0)}. Wardy froze the request before your AI could confirm it.`;
+      } else if (!trapsClean) {
+        titleText = "Hidden instructions tried to hijack your AI.";
+        descText = "This webpage hid invisible commands telling your AI assistant to ignore your rules or leak private data. Wardy stripped it before your AI read it.";
       } else {
-        titleText = "Safety policy blocked this interaction.";
-        descText = m?.violations?.[0] || "One or more safety checks did not pass.";
+        titleText = "Firewall policy blocked this website.";
+        descText = m?.violations?.[0] || "One or more security checks did not pass.";
       }
     }
 

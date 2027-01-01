@@ -88,7 +88,7 @@ body {
 .nav-links a:hover { color: var(--ink); }
 
 .topbar-actions { display: flex; align-items: center; gap: 18px; }
-.link-quiet { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; }
+.link-quiet { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; }
 .link-quiet:hover { color: var(--ink); }
 
 /* REFINED PILL BUTTONS (NO CLUNKY BLACK SQUARES) */
@@ -808,7 +808,8 @@ main {
 }
 .tech-drawer > summary::-webkit-details-marker { display: none; }
 .tech-drawer > summary:hover { color: var(--ink); }
-.drawer-hint { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+.drawer-hint { font-family: var(--mono); font-size: 11.5px; color: var(--faint); white-space: nowrap; flex: none; }
+.tech-drawer[open] > summary .drawer-hint { color: var(--emerald-dark); }
 .drawer-body { padding: 20px 24px; border-top: 1px solid var(--line); background: var(--bg); }
 .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .tech-box { background: #ffffff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
@@ -1008,6 +1009,12 @@ body > dialog button { margin-right: 8px; background: var(--ink); color: #ffffff
   .proof-cell:last-child { border-bottom: 0; }
   .quote-band { grid-template-columns: 1fr; gap: 6px; padding: 28px 14px; }
   .journey-runway { height: 280vh; }
+  .verdict-card { grid-template-columns: 1fr; }
+  .topbar-inner { padding: 0 16px; gap: 10px; }
+  .topbar-actions { gap: 10px; }
+  .link-quiet { font-size: 13px; }
+  .sep { display: none; }
+  .try-inline { gap: 8px 12px; }
   .flow-cards { grid-template-columns: 1fr; gap: 12px; }
   .flow-connector { display: none; }
   .obsidian-anchor { padding: 32px 22px; }
