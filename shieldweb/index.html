@@ -49,24 +49,25 @@
         <span class="brand-name">Wardy</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#how">How It Works</a>
-        <a href="#check">Try It Live</a>
-        <a href="#assistant">Connect Agent</a>
+        <a href="#journey">How It Works</a>
+        <a href="#check">Live Firewall</a>
+        <a href="#compare">Compare</a>
+        <a href="#assistant">Assistant</a>
       </nav>
       <div class="topbar-actions">
         <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener" class="link-quiet">Partner store ↗</a>
-        <a href="#check" class="btn-ink btn-sm">Check a site</a>
+        <a href="#check" class="btn-ink btn-sm">Scan a site</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- HERO: SHARP FIREWALL POSITIONING + FREE-FLOATING 3D SHIELD -->
+    <!-- HERO: AIKIDO-LEVEL CLARITY — 1 CLAIM, 1 ACTION, ZERO CLUTTER -->
     <section class="hero-band" aria-label="Overview">
       <div class="hero-copy">
         <div id="wardy-sentinel-caption" class="hero-eyebrow">SAFE BROWSING FOR AI AGENTS</div>
         <h1>The <span class="brand-accent">firewall</span> between<br>your AI and the web.</h1>
-        <p class="hero-sub">Websites can hide invisible commands that hijack AI agents. Wardy inspects every site first — right in your browser.</p>
+        <p class="hero-sub">Wardy inspects every website before your AI clicks or pays.</p>
 
         <form id="audit-form" class="hero-search" aria-label="Check website safety">
           <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link…" required>
@@ -74,17 +75,6 @@
           <input id="audit-crawl-hops" type="checkbox" checked hidden>
           <button type="submit" class="btn-ink">Scan site</button>
         </form>
-
-        <div class="try-inline" aria-label="One-click live examples">
-          <span class="try-label">Try live:</span>
-          <button type="button" class="link-action" data-replay-btn="verified">Safe site</button>
-          <span class="sep" aria-hidden="true">/</span>
-          <button type="button" class="link-action" data-replay-btn="prompt_injection">Hijack trap</button>
-          <span class="sep" aria-hidden="true">/</span>
-          <button type="button" class="link-action" id="btn-sim-hijack">Fake store</button>
-          <span class="sep" aria-hidden="true">/</span>
-          <button type="button" class="link-action" data-replay-btn="mandate_trap">Price trap</button>
-        </div>
         <p id="audit-status" class="hero-feedback" aria-live="polite"></p>
       </div>
 
@@ -122,9 +112,8 @@
     <!-- SECTION 01: CRISP WHITE VERDICT CARD ON WARM STONE -->
     <section id="check" class="section-band" aria-labelledby="check-heading">
       <div class="section-head-block">
-        <span class="section-eyebrow">01 · LIVE FIREWALL</span>
+        <span class="section-eyebrow">01 · TRY IT LIVE</span>
         <h2 id="check-heading" class="editorial-h2">Test the firewall <span class="brand-accent">live.</span></h2>
-        <p class="editorial-sub">Switch between a verified website and real AI attacks.</p>
       </div>
 
       <div class="white-card">
@@ -160,7 +149,7 @@
         <!-- COLLAPSED BY DEFAULT: CRYPTOGRAPHIC PROOF & SECURITY LAB FOR JUDGES -->
         <details class="tech-drawer">
           <summary>
-            <span>Inspect cryptographic proof, 4-agent trace &amp; security lab</span>
+            <span>Inspect technical proof, 4-agent trace &amp; red-team lab</span>
             <span class="drawer-hint">Auditors &amp; Judges ▾</span>
           </summary>
 
@@ -282,116 +271,79 @@
       </div>
     </section>
 
-    <!-- SECTION 02: OBSIDIAN CINEMA STAGE (16:9 VIDEO + 4 GUARANTEES) -->
-    <section id="how" class="section-band" aria-labelledby="how-heading">
-      <div class="obsidian-anchor">
-        <div class="anchor-head">
-          <div>
-            <span class="section-eyebrow dark-eyebrow">02 · REAL-TIME INTERCEPT</span>
-            <h2 id="how-heading">How Wardy stops an attack <span class="brand-accent-light">in 0.1s.</span></h2>
-            <p>Watch Wardy pause a request, verify the store's passport, strip hidden page commands, and lock your budget before your agent acts.</p>
-          </div>
-          <div class="dark-tabs" role="group" aria-label="Explainer video scenario">
-            <button type="button" class="active" data-video-track="attack">Rigged Store</button>
-            <button type="button" data-video-track="safe">Safe Purchase (€55)</button>
-          </div>
-        </div>
-
-        <div class="video-frame-wrap">
-          <canvas id="explainer-video-canvas" class="video-canvas" width="960" height="540" aria-label="Animated explainer video showing how Wardy checks store identity, scans hidden prompts, locks spending limits, and blocks rigged stores"></canvas>
-        </div>
-
-        <div class="video-controls">
-          <button type="button" id="btn-video-play" class="btn-dark-ghost">▶ Play</button>
-          <div class="video-segments" role="group" aria-label="Video chapters">
-            <button type="button" class="video-seg active" data-video-scene="0">
-              <span class="seg-track"><span class="seg-fill" data-seg-fill="0"></span></span>
-              <span class="seg-label">01 · Pause</span>
-            </button>
-            <button type="button" class="video-seg" data-video-scene="1">
-              <span class="seg-track"><span class="seg-fill" data-seg-fill="1"></span></span>
-              <span class="seg-label">02 · Scan</span>
-            </button>
-            <button type="button" class="video-seg" data-video-scene="2">
-              <span class="seg-track"><span class="seg-fill" data-seg-fill="2"></span></span>
-              <span class="seg-label">03 · Lock</span>
-            </button>
-            <button type="button" class="video-seg" data-video-scene="3">
-              <span class="seg-track"><span class="seg-fill" data-seg-fill="3"></span></span>
-              <span class="seg-label">04 · Verdict</span>
-            </button>
-          </div>
-          <span id="video-timecode" class="dark-timecode">0:00 / 0:16</span>
-        </div>
-
-        <div class="anchor-pillars">
-          <div>
-            <h3>Runs in your browser</h3>
-            <p>No backend server, no custody. Your keys and private notes never leave your tab.</p>
-          </div>
-          <div>
-            <h3>Verifies real identity</h3>
-            <p>Checks each site's cryptographic passport and pinned key so copycat stores can't impersonate brands.</p>
-          </div>
-          <div>
-            <h3>Catches hidden prompts</h3>
-            <p>Scans webpages ahead of your AI to block invisible instructions and secret data-leak links.</p>
-          </div>
-          <div>
-            <h3>Enforces your limit</h3>
-            <p>Locks your signed spending cap before checkout starts — even if a rigged page tries to override it.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- EDITORIAL PULL-QUOTE DIVIDER -->
-    <section class="quote-band" aria-label="Core thesis">
-      <span class="quote-glyph" aria-hidden="true">“</span>
-      <div class="quote-body">
-        <blockquote>A browser shows webpages. A card caps your wallet. Wardy is the firewall that stops websites from hijacking your AI.</blockquote>
-        <span class="quote-meta">WHERE WARDY SITS IN THE STACK</span>
-      </div>
-    </section>
-
-    <!-- SECTION 03: CONNECTED 3-LAYER POSITIONING -->
-    <section id="position" class="section-band" aria-labelledby="position-heading">
+    <!-- SECTION 02: AIKIDO-STYLE COMPETITIVE COMPARISON MATRIX -->
+    <section id="compare" class="section-band" aria-labelledby="compare-heading">
       <div class="section-head-block">
-        <span class="section-eyebrow">03 · THE STACK</span>
-        <h2 id="position-heading" class="editorial-h2">Where Wardy <span class="brand-accent">sits.</span></h2>
+        <span class="section-eyebrow">02 · HOW WARDY COMPARES</span>
+        <h2 id="compare-heading" class="editorial-h2">Built for the <span class="brand-accent">open web.</span></h2>
+        <p class="editorial-sub">A browser shows pages. A card caps your wallet. Wardy stops websites from hijacking your AI.</p>
       </div>
 
-      <div class="flow-cards" role="list" aria-label="Three layers of AI web safety">
-        <div class="flow-card" role="listitem">
-          <span class="flow-step">01 · Your AI</span>
-          <h3>AI Assistant</h3>
-          <p>Browses, compares, and acts across the web for you.</p>
-        </div>
-
-        <div class="flow-connector" aria-hidden="true"></div>
-
-        <div class="flow-card flow-card-wardy" role="listitem">
-          <span class="flow-step">02 · Wardy Firewall</span>
-          <h3>Reads Every Site First</h3>
-          <p>Verifies cryptographic identity and kills hidden prompt traps in your browser.</p>
-        </div>
-
-        <div class="flow-connector" aria-hidden="true"></div>
-
-        <div class="flow-card" role="listitem">
-          <span class="flow-step">03 · The Open Web</span>
-          <h3>Stores &amp; Agent Sites</h3>
-          <p>Only verified, clean websites ever reach your AI or your wallet.</p>
-        </div>
+      <div class="compare-card">
+        <table class="compare-table" aria-label="Comparison between Wardy and alternatives">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col" class="col-wardy">Wardy</th>
+              <th scope="col">Spending Cards</th>
+              <th scope="col">Crypto Wallets</th>
+              <th scope="col">Cloud Proxies</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Stops hidden webpage commands</td>
+              <td class="col-wardy"><span class="mark-yes" aria-label="Yes">✓</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+              <td><span class="mark-yes" aria-label="Yes">✓</span></td>
+            </tr>
+            <tr>
+              <td>Verifies real store identity</td>
+              <td class="col-wardy"><span class="mark-yes" aria-label="Yes">✓</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+              <td><span class="mark-part" aria-label="Partial">~</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+            </tr>
+            <tr>
+              <td>Runs 100% in your browser (zero servers)</td>
+              <td class="col-wardy"><span class="mark-yes" aria-label="Yes">✓</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+              <td><span class="mark-part" aria-label="Partial">~</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+            </tr>
+            <tr>
+              <td>Blocks overcharges before checkout</td>
+              <td class="col-wardy"><span class="mark-yes" aria-label="Yes">✓</span></td>
+              <td><span class="mark-yes" aria-label="Yes">✓</span></td>
+              <td><span class="mark-part" aria-label="Partial">~</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+            </tr>
+            <tr>
+              <td>Works on any Open Agentic Website</td>
+              <td class="col-wardy"><span class="mark-yes" aria-label="Yes">✓</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+            </tr>
+            <tr>
+              <td>1-line verified badge for store owners</td>
+              <td class="col-wardy"><span class="mark-yes" aria-label="Yes">✓</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+              <td><span class="mark-no" aria-label="No">—</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- SECTION 04: CLEAN LIGHT-MODE ASSISTANT CARD -->
+    <!-- SECTION 03: LIVE AI ASSISTANT -->
     <section id="assistant" class="section-band" aria-labelledby="assistant-heading">
       <div class="section-head-block">
-        <span class="section-eyebrow">04 · CONNECT YOUR AGENT</span>
-        <h2 id="assistant-heading" class="editorial-h2">Connect your AI assistant <span class="brand-accent">live.</span></h2>
-        <p class="editorial-sub">Link Mozilla Otari or OpenRouter below to chat with Wardy and run live safety checks before any transaction.</p>
+        <span class="section-eyebrow">03 · LIVE ASSISTANT</span>
+        <h2 id="assistant-heading" class="editorial-h2">Chat with Wardy <span class="brand-accent">live.</span></h2>
+        <p class="editorial-sub">Connect Mozilla Otari or OpenRouter to test our 4-agent team in your browser.</p>
       </div>
 
       <div class="white-card assistant-frame">
@@ -407,30 +359,29 @@
       </div>
     </section>
 
-    <!-- SECTION 05: RULED OBJECTION SPLIT FAQ + DEVELOPER DRAWER -->
+    <!-- SECTION 04: RULED OBJECTION SPLIT FAQ + DEVELOPER DRAWER -->
     <section class="section-band" aria-labelledby="faq-heading">
       <div class="faq-layout">
         <div>
-          <span class="section-eyebrow">05 · QUESTIONS</span>
+          <span class="section-eyebrow">04 · QUESTIONS</span>
           <h2 id="faq-heading" class="editorial-h2">Questions, <span class="brand-accent">answered.</span></h2>
-          <p class="editorial-sub">Everything consumers, store owners, and judges ask first.</p>
         </div>
         <div class="faq-list">
           <details name="wardy-faq" open>
-            <summary>Do I need an account or API key to check a website?</summary>
-            <p>No. Checking any link in the hero bar or running the live demo store checks works immediately in your browser with zero sign-up. You only connect Mozilla Otari or OpenRouter if you want to chat with the live assistant.</p>
+            <summary>Do I need an account or API key to scan a site?</summary>
+            <p>No. Paste any link or use the live tests above right in your browser with zero sign-up. You only connect an AI key if you want to chat live.</p>
           </details>
           <details name="wardy-faq">
-            <summary>Does Wardy see my passwords, card numbers, or private notes?</summary>
-            <p>Never. Wardy runs 100% locally in your browser with no backend server. Your private notes and API keys stay inside your tab and are blocked from leaking to third-party sites.</p>
+            <summary>Does Wardy see my passwords or private keys?</summary>
+            <p>Never. Wardy runs 100% locally in your browser tab with zero backend servers.</p>
           </details>
           <details name="wardy-faq">
-            <summary>How is this different from an AI spending card or wallet limit?</summary>
-            <p>A spending card only caps how much money can leave after checkout starts. Wardy blocks rigged sites from tricking your AI into paying a €95 fake store under a €100 cap.</p>
+            <summary>How is this different from an AI spending card?</summary>
+            <p>A spending card only caps how much you can lose. Wardy blocks fake stores and hidden prompt traps before checkout starts.</p>
           </details>
           <details name="wardy-faq">
-            <summary>How can website owners add the Wardy Verified Badge?</summary>
-            <p>Drop one script tag onto any Open Agentic Website (live on Meridian Market), or open the developer drawer below to sign a cryptographic passport in your browser in one click.</p>
+            <summary>How do store owners add the Wardy Verified Badge?</summary>
+            <p>Add one script tag (live on Meridian Market) or open the 1-Line SDK drawer below.</p>
           </details>
         </div>
       </div>
