@@ -8,7 +8,7 @@
     "AgentFacts"
   ],
   "issuer": "did:web:wardy-shieldweb.example",
-  "issuanceDate": "2027-01-01T01:46:19.808Z",
+  "issuanceDate": "2027-01-01T01:54:37.169Z",
   "credentialSubject": {
     "id": "did:web:wardy-shieldweb.vercel.app:wardy_shieldweb",
     "origin": "https://wardy-shieldweb.vercel.app",
@@ -33,13 +33,13 @@
     "ext": true,
     "alg": "Ed25519",
     "crv": "Ed25519",
-    "x": "kv-wVGdLcyKYiLXEN1bD_yrarIsWv4qCb5SHG3cuevs",
+    "x": "zQ3GSq6D-yXbvaYN_4pQ3-5fHTOc5cZw5cRKNGnkcFo",
     "kty": "OKP"
   },
   "proof": {
     "type": "Ed25519Signature2020",
-    "created": "2027-01-01T01:46:19.808Z",
+    "created": "2027-01-01T01:54:37.169Z",
     "verificationMethod": "did:web:wardy-shieldweb.vercel.app:wardy_shieldweb#key-1",
-    "proofValue": "2qCCFCWYlc6/2sigBzU8ot47twYKG+C3jsuW6P4k5bDNMhPiVMPjuLAP+FNSP+oWcnVNOAUYOZX6FB/HgITxBw=="
+    "proofValue": "PzEgisNXyB6xABUvyVxKBkjt/A4KWtX8DswvYs+s/sJWbDqul6SVkQJcXOj4DVFouZDRyKScqicV6hVeBnf6BQ=="
   }
 }

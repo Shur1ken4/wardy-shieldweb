@@ -347,12 +347,13 @@ export class App {
         desc.textContent = product.description;
         const foot = document.createElement("div");
         foot.className = "product-foot";
-        const price = document.createElement("strong");
-        price.textContent = App.formatMoney(product.price);
+        const price = document.createElement("span");
+        price.className = "price-quiet";
+        price.textContent = `Per transaction · €${Number(product.price).toFixed(0)}`;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "btn-primary";
-        btn.textContent = "Add to Cart";
+        btn.className = "btn-ghost";
+        btn.textContent = "Select";
         btn.addEventListener("click", () => this.addItem(product.id, 1));
         foot.append(price, btn);
         card.append(top, h3, desc);

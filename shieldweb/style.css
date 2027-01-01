@@ -23,7 +23,6 @@
   --danger-soft: rgba(194, 65, 12, 0.09);
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
 }
 
@@ -202,43 +201,29 @@ main {
   margin-bottom: 12px;
 }
 .dark-eyebrow { color: var(--emerald); }
-.serif-accent {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--emerald-dark);
-  letter-spacing: -0.01em;
-  font-size: 1.1em;
-}
-.serif-accent-light {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--emerald);
-  letter-spacing: -0.01em;
-  font-size: 1.1em;
-}
+.brand-accent { color: var(--emerald-dark); }
+.brand-accent-light { color: var(--emerald); }
 .hero-band h1 {
   margin: 0 0 22px;
   font-family: var(--display);
   font-size: clamp(46px, 5.5vw, 66px);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.04em;
-  line-height: 1.03;
+  line-height: 1.04;
   color: var(--obsidian);
 }
 .hero-sub {
   margin: 0 0 32px;
-  max-width: 545px;
-  font-size: 17px;
+  max-width: 525px;
+  font-size: 17.5px;
   color: var(--muted);
-  line-height: 1.6;
+  line-height: 1.58;
 }
 
-/* FLUSH 1PX HAIRLINE PROOF RAIL (RUNLAYER PAPER INSTRUMENT) */
+/* SIMPLE 3-STEP CONSUMER RAIL */
 .proof-rail {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.52);
@@ -615,9 +600,10 @@ main {
   align-items: start;
 }
 .quote-glyph {
-  font-family: var(--serif);
-  font-size: 72px;
-  line-height: 0.8;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 56px;
+  line-height: 0.9;
   color: var(--emerald-dark);
   user-select: none;
 }

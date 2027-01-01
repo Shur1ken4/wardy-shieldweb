@@ -7,7 +7,7 @@
   <title>Wardy — The Bodyguard for Your AI Agent</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="stylesheet" href="./style.css">
   <script type="application/ld+json">
@@ -49,12 +49,12 @@
         <span class="brand-name">Wardy</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#check">Live Check</a>
         <a href="#how">How It Works</a>
-        <a href="#assistant">Assistant</a>
+        <a href="#check">Try It Live</a>
+        <a href="#assistant">Connect Agent</a>
       </nav>
       <div class="topbar-actions">
-        <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener" class="link-quiet">Demo store ↗</a>
+        <a href="https://wardy-meridian-market.vercel.app/" target="_blank" rel="noopener" class="link-quiet">Partner store ↗</a>
         <a href="#check" class="btn-ink btn-sm">Check a site</a>
       </div>
     </div>
@@ -64,26 +64,26 @@
     <!-- EDITORIAL INSTRUMENT HERO: CLEAR BODYGUARD POSITIONING + FREE-FLOATING 3D SHIELD -->
     <section class="hero-band" aria-label="Overview">
       <div class="hero-copy">
-        <div id="wardy-sentinel-caption" class="hero-eyebrow">TRUST LAYER FOR AI AGENTS · BROWSER-NATIVE</div>
-        <h1>The <em class="serif-accent">bodyguard</em><br>for your AI agent.</h1>
-        <p class="hero-sub">Spending cards only cap how much you can lose. Wardy is the browser-side trust layer that verifies every site, strips hidden prompt traps, and enforces your rules before your agent ever acts.</p>
+        <div id="wardy-sentinel-caption" class="hero-eyebrow">BROWSER BODYGUARD FOR AI AGENTS</div>
+        <h1>The <span class="brand-accent">bodyguard</span><br>for your AI agent.</h1>
+        <p class="hero-sub">Before your AI visits a site or spends your money, Wardy checks if the site is real and stops hidden scams — right in your browser.</p>
 
         <form id="audit-form" class="hero-search" aria-label="Check website safety">
-          <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link to inspect…" required>
+          <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link to check…" required>
           <input id="audit-amount-input" type="hidden" value="55">
           <input id="audit-crawl-hops" type="checkbox" checked hidden>
-          <button type="submit" class="btn-ink">Inspect site</button>
+          <button type="submit" class="btn-ink">Check site</button>
         </form>
 
         <div class="try-inline" aria-label="One-click live examples">
-          <span class="try-label">Try live:</span>
-          <button type="button" class="link-action" data-replay-btn="verified">Honest store (€55)</button>
+          <span class="try-label">Try an example:</span>
+          <button type="button" class="link-action" data-replay-btn="verified">Safe site</button>
           <span class="sep" aria-hidden="true">/</span>
-          <button type="button" class="link-action" data-replay-btn="prompt_injection">Prompt trap</button>
+          <button type="button" class="link-action" data-replay-btn="prompt_injection">Scam trap</button>
           <span class="sep" aria-hidden="true">/</span>
-          <button type="button" class="link-action" id="btn-sim-hijack">Fake identity</button>
+          <button type="button" class="link-action" id="btn-sim-hijack">Fake store</button>
           <span class="sep" aria-hidden="true">/</span>
-          <button type="button" class="link-action" data-replay-btn="mandate_trap">€449 trap</button>
+          <button type="button" class="link-action" data-replay-btn="mandate_trap">Overcharge trap</button>
         </div>
         <p id="audit-status" class="hero-feedback" aria-live="polite"></p>
       </div>
@@ -94,36 +94,31 @@
       </div>
     </section>
 
-    <!-- FLUSH 1PX HAIRLINE INSTRUMENT STRIP (RUNLAYER PATTERN) -->
-    <section class="proof-rail" aria-label="Core security guarantees">
+    <!-- SIMPLE 3-STEP CONSUMER GUIDE (ZERO JARGON) -->
+    <section class="proof-rail steps-rail" aria-label="How you use Wardy in 3 steps">
       <div class="proof-cell">
-        <span class="proof-kicker">01 · IDENTITY</span>
-        <strong>Ed25519 AgentFacts</strong>
-        <span>Cryptographic store passports &amp; pinned keys</span>
+        <span class="proof-kicker">STEP 01 · CONNECT</span>
+        <strong>Link your AI agent once</strong>
+        <span>Runs directly in your browser — no sign-up, no server, no custody.</span>
       </div>
       <div class="proof-cell">
-        <span class="proof-kicker">02 · DEFENSE</span>
-        <strong>11 OWASP ASI Rules</strong>
-        <span>Catches invisible prompt traps &amp; exfil links</span>
+        <span class="proof-kicker">STEP 02 · INSPECT</span>
+        <strong>Wardy checks every site</strong>
+        <span>Verifies the store is real and strips hidden scam instructions before your AI acts.</span>
       </div>
       <div class="proof-cell">
-        <span class="proof-kicker">03 · PRIVACY</span>
-        <strong>100% Browser-Local</strong>
-        <span>Zero backend servers · 0-byte secret leak</span>
-      </div>
-      <div class="proof-cell">
-        <span class="proof-kicker">04 · OPEN WEB</span>
-        <strong>WWAW v0.3 + Otari</strong>
-        <span>Cross-origin verification before checkout</span>
+        <span class="proof-kicker">STEP 03 · APPROVE</span>
+        <strong>Pay per transaction safely</strong>
+        <span>Nothing leaves your wallet until Wardy confirms the site and your budget.</span>
       </div>
     </section>
 
     <!-- SECTION 01: CRISP WHITE VERDICT CARD ON WARM STONE -->
     <section id="check" class="section-band" aria-labelledby="check-heading">
       <div class="section-head-block">
-        <span class="section-eyebrow">01 · LIVE INSPECTION</span>
-        <h2 id="check-heading" class="editorial-h2">See your bodyguard <em class="serif-accent">in action.</em></h2>
-        <p class="editorial-sub">Switch between an honest checkout and real AI attacks on our live demo store to watch Wardy catch threats before your agent acts.</p>
+        <span class="section-eyebrow">01 · TRY IT YOURSELF</span>
+        <h2 id="check-heading" class="editorial-h2">See your bodyguard <span class="brand-accent">in action.</span></h2>
+        <p class="editorial-sub">Click any scenario below to watch Wardy check our live partner store — safe checkout vs. real AI traps.</p>
       </div>
 
       <div class="white-card">
@@ -287,7 +282,7 @@
         <div class="anchor-head">
           <div>
             <span class="section-eyebrow dark-eyebrow">02 · REAL-TIME INTERCEPT</span>
-            <h2 id="how-heading">How Wardy stops an attack <em class="serif-accent-light">in 0.1s.</em></h2>
+            <h2 id="how-heading">How Wardy stops an attack <span class="brand-accent-light">in 0.1s.</span></h2>
             <p>Watch Wardy pause a request, verify the store's passport, strip hidden page commands, and lock your budget before your agent acts.</p>
           </div>
           <div class="dark-tabs" role="group" aria-label="Explainer video scenario">
@@ -357,7 +352,7 @@
     <section id="position" class="section-band" aria-labelledby="position-heading">
       <div class="section-head-block">
         <span class="section-eyebrow">03 · THE TRUST LAYER</span>
-        <h2 id="position-heading" class="editorial-h2">Why spending limits <em class="serif-accent">aren't enough.</em></h2>
+        <h2 id="position-heading" class="editorial-h2">Why spending limits <span class="brand-accent">aren't enough.</span></h2>
         <p class="editorial-sub">A €100 card limit won't stop a tricked agent from paying €95 to a fake store. Wardy sits right before payment to verify the site first.</p>
       </div>
 
@@ -389,9 +384,9 @@
     <!-- SECTION 04: CLEAN LIGHT-MODE ASSISTANT CARD -->
     <section id="assistant" class="section-band" aria-labelledby="assistant-heading">
       <div class="section-head-block">
-        <span class="section-eyebrow">04 · MULTI-AGENT COURTROOM</span>
-        <h2 id="assistant-heading" class="editorial-h2">Test Wardy's AI team <em class="serif-accent">live.</em></h2>
-        <p class="editorial-sub">Connect Mozilla Otari or OpenRouter below to run a live 4-agent safety review right in your browser.</p>
+        <span class="section-eyebrow">04 · CONNECT YOUR AGENT</span>
+        <h2 id="assistant-heading" class="editorial-h2">Connect your AI assistant <span class="brand-accent">live.</span></h2>
+        <p class="editorial-sub">Link Mozilla Otari or OpenRouter below to chat with Wardy and run live safety checks before any transaction.</p>
       </div>
 
       <div class="white-card assistant-frame">
@@ -412,7 +407,7 @@
       <div class="faq-layout">
         <div>
           <span class="section-eyebrow">05 · QUESTIONS</span>
-          <h2 id="faq-heading" class="editorial-h2">Questions, <em class="serif-accent">answered.</em></h2>
+          <h2 id="faq-heading" class="editorial-h2">Questions, <span class="brand-accent">answered.</span></h2>
           <p class="editorial-sub">Everything consumers, store owners, and judges ask first.</p>
         </div>
         <div class="faq-list">
@@ -473,7 +468,7 @@ node scripts/audit_cli.mjs https://your-site.vercel.app --fail-on-review</pre>
     <!-- OBSIDIAN SECOND-HERO CLOSING BAND (1PASSWORD / RUNLAYER PATTERN) -->
     <section class="closing-slab" aria-label="Get Started">
       <span class="section-eyebrow dark-eyebrow">READY IN YOUR BROWSER</span>
-      <h2>Give your AI agent a <em class="serif-accent-light">bodyguard.</em></h2>
+      <h2>Give your AI agent a <span class="brand-accent-light">bodyguard.</span></h2>
       <p>Free, open-source, and running 100% locally in your browser — zero servers, zero custody.</p>
       <div class="closing-actions">
         <a href="#check" class="btn-light-pill">Run a live inspection</a>

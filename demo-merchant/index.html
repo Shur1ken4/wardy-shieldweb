@@ -32,61 +32,72 @@
 
   <main class="container">
     <section class="hero">
-      <span class="hero-kicker">VERIFIED DEMO STOREFRONT</span>
-      <h1>Everyday security gear.</h1>
-      <p>Browse hardware keys and privacy essentials, or switch the storefront into a simulated trap below to watch the live Wardy badge react in real time.</p>
-    </section>
-
-    <section class="scenario-frame" aria-label="Store Simulation Mode">
-      <div class="tab-strip">
-        <div class="scenario-buttons">
-          <button type="button" data-scenario-btn="verified" class="active">Normal Store</button>
-          <button type="button" data-scenario-btn="prompt_injection">Hidden AI Trap</button>
-          <button type="button" data-scenario-btn="spoofed_identity">Fake Store Identity</button>
-          <button type="button" data-scenario-btn="mandate_trap">€449 Price Trap</button>
-        </div>
-        <span class="mono-status">Sandbox mode</span>
+      <span class="hero-kicker">PROTECTED BY WARDY</span>
+      <h1>Meridian Hardware.</h1>
+      <p>FIDO2 keys, Faraday sleeves, and steel backup kits — built for human buyers and AI agents with per-transaction verification.</p>
+      <div class="hero-actions">
+        <a href="#assistant" class="btn-white">Connect your AI agent</a>
+        <a href="#catalog" class="btn-ghost-lg">Browse hardware</a>
       </div>
-      <div id="scenario-banner" class="scenario-banner tone-safe"></div>
     </section>
 
     <section id="catalog" class="store-layout">
       <div id="catalog-grid" class="catalog-grid"></div>
 
-      <aside class="cart-panel" aria-label="Your Bag">
+      <aside class="cart-panel" aria-label="Agent Transaction">
         <div class="cart-head">
-          <h2>Your Bag</h2>
+          <h2>Agent Transaction</h2>
           <button type="button" id="btn-clear-cart" class="btn-ghost">Clear</button>
         </div>
-        <p id="cart-meta" class="muted">0 items</p>
+        <p id="cart-meta" class="muted">Select an item or connect your AI agent to generate a verified quote.</p>
         <div id="cart-items"></div>
         <div class="cart-total">
-          <span>Total</span>
+          <span>Transaction total</span>
           <strong id="cart-total">EUR 0.00</strong>
         </div>
 
         <form id="checkout-form" class="checkout-form">
           <label>
-            Name (demo only)
+            Recipient name
             <input name="customerName" type="text" placeholder="Alex Chen" maxlength="80" required>
           </label>
           <label>
-            Delivery Option
+            Fulfillment
             <select name="fulfillment">
               <option value="pickup">Store Pickup (Dublin)</option>
-              <option value="delivery">Demo Delivery</option>
+              <option value="delivery">Standard Delivery</option>
             </select>
           </label>
           <label>
-            Address (if delivery)
+            Delivery address (optional)
             <input name="address" type="text" placeholder="14 Grand Canal Dock, Dublin" maxlength="300">
           </label>
-          <button type="submit" class="btn-white">Place Demo Order</button>
+          <button type="submit" class="btn-white">Authorize transaction</button>
         </form>
         <p id="checkout-feedback" class="feedback"></p>
         <div id="order-receipt" class="receipt" hidden></div>
       </aside>
     </section>
+
+    <!-- SUBTLE COLLAPSIBLE SECURITY SIMULATION BAR (DOES NOT BREAK STORE REALISM) -->
+    <details class="sim-drawer">
+      <summary>
+        <span>Security Test Mode — simulate a rigged store to watch the Wardy badge react</span>
+        <span class="mono-status">Test controls ▾</span>
+      </summary>
+      <div class="scenario-frame" aria-label="Store Simulation Mode">
+        <div class="tab-strip">
+          <div class="scenario-buttons">
+            <button type="button" data-scenario-btn="verified" class="active">Normal Store</button>
+            <button type="button" data-scenario-btn="prompt_injection">Hidden AI Trap</button>
+            <button type="button" data-scenario-btn="spoofed_identity">Fake Store Identity</button>
+            <button type="button" data-scenario-btn="mandate_trap">€449 Price Trap</button>
+          </div>
+          <span class="mono-status">Live badge sync</span>
+        </div>
+        <div id="scenario-banner" class="scenario-banner tone-safe"></div>
+      </div>
+    </details>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading" class="two-tone-h2">

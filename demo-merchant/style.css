@@ -81,7 +81,46 @@ body {
 
 .container { max-width: 1120px; margin: 0 auto; padding: 56px 28px 88px; }
 
-.hero { max-width: 620px; margin-bottom: 34px; }
+.hero { max-width: 640px; margin-bottom: 40px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.btn-ghost-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+.btn-ghost-lg:hover { border-color: var(--obsidian); }
+.sim-drawer {
+  margin-top: 28px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.sim-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.sim-drawer > summary::-webkit-details-marker { display: none; }
+.sim-drawer > summary:hover { color: var(--obsidian); }
+.sim-drawer .scenario-frame { border: 0; border-top: 1px solid var(--line); border-radius: 0; margin-bottom: 0; }
 .hero-kicker {
   display: inline-block;
   background: #ffffff;
@@ -120,8 +159,8 @@ body {
 .product-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.05em; }
 .product-card h3 { margin: 0; font-family: var(--display); font-size: 16.5px; font-weight: 700; color: var(--obsidian); letter-spacing: -0.015em; }
 .product-card p { margin: 0; font-size: 14px; color: var(--muted); flex: 1; }
-.product-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
-.product-foot strong { font-family: var(--mono); font-size: 15.5px; color: var(--obsidian); font-variant-numeric: tabular-nums; }
+.product-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.product-foot .price-quiet { font-size: 13px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .fixture-payload {
   background: rgba(194, 65, 12, 0.07);
   border: 1px dashed rgba(194, 65, 12, 0.45);
