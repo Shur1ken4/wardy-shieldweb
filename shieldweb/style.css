@@ -320,12 +320,12 @@ main {
   display: block;
 }
 
-/* FINAGOTCHI-STYLE SCROLL-UNLOCK ANIMATED JOURNEY */
-.journey-band { padding-top: 96px; }
+/* FINAGOTCHI-STYLE SCROLL-UNLOCK ANIMATED JOURNEY (BIG VISUAL STAGE, MINIMAL TEXT) */
+.journey-band { padding-top: 56px; }
 .journey-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 36px;
   align-items: start;
 }
 .journey-timeline {
