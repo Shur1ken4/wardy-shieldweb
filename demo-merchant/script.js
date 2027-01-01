@@ -312,6 +312,10 @@ export class App {
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
+    const simAttackBtn = document.querySelector("#btn-sim-attack");
+    if (simAttackBtn) {
+      simAttackBtn.textContent = this.scenarioId === "verified" ? "Simulate an attack" : "Restore safe store";
+    }
 
     const banner = document.querySelector("#scenario-banner");
     if (banner) {

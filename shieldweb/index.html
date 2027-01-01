@@ -94,63 +94,26 @@
       </div>
     </section>
 
-    <!-- VISUAL-FIRST SCROLL-UNLOCK ANIMATED JOURNEY (MINIMAL TEXT, BIG MOTION) -->
-    <section id="journey" class="section-band journey-band" aria-labelledby="journey-heading">
-      <div class="section-head-block">
-        <span class="section-eyebrow">SCROLL TO SEE HOW IT WORKS</span>
-        <h2 id="journey-heading" class="editorial-h2">Read every site <span class="brand-accent">before your AI does.</span></h2>
-      </div>
+    <!-- FULL-BLEED SCROLL-DRIVEN ANIMATED STORY (NO BLACK BOX — RUNS ON THE WHOLE WEBSITE) -->
+    <section id="journey" class="journey-runway" aria-label="How Wardy protects your AI step by step">
+      <div class="journey-sticky">
+        <canvas id="journey-stage-canvas" class="journey-canvas" aria-label="Full-screen scroll-driven animation showing Wardy firewall blocking website hijack traps"></canvas>
 
-      <div class="journey-grid">
-        <div class="journey-timeline" role="list" aria-label="Four stages of Wardy firewall">
-          <div class="journey-spine" aria-hidden="true">
-            <span id="journey-spine-fill" class="journey-spine-fill"></span>
-          </div>
-
-          <button type="button" class="journey-step is-active is-unlocked" data-journey-step="0">
-            <span class="step-num">01</span>
-            <div class="step-copy">
-              <h3>Website hides a trap</h3>
-              <p>Invisible text inside a page tries to hijack your AI.</p>
-            </div>
-          </button>
-
-          <button type="button" class="journey-step" data-journey-step="1">
-            <span class="step-num">02</span>
-            <div class="step-copy">
-              <h3>Wardy steps in</h3>
-              <p>Runs locally in your browser — inspects every site first.</p>
-            </div>
-          </button>
-
-          <button type="button" class="journey-step" data-journey-step="2">
-            <span class="step-num">03</span>
-            <div class="step-copy">
-              <h3>Trap shattered</h3>
-              <p>Fake identities and hidden prompts blocked in 0.1s.</p>
-            </div>
-          </button>
-
-          <button type="button" class="journey-step" data-journey-step="3">
-            <span class="step-num">04</span>
-            <div class="step-copy">
-              <h3>Safe sites pass</h3>
-              <p>Verified websites get the green light automatically.</p>
-            </div>
-          </button>
+        <div class="journey-overlay-top">
+          <span id="journey-kicker" class="journey-kicker">01 / 04 · THE THREAT</span>
+          <h2 id="journey-title" class="journey-title">Website hides a trap.</h2>
+          <p id="journey-sub" class="journey-sub">Invisible text inside a page tries to hijack your AI.</p>
         </div>
 
-        <div class="journey-stage-col">
-          <div class="journey-stage-card">
-            <div class="journey-stage-bar">
-              <span id="journey-stage-tag" class="stage-tag">01 · THE THREAT</span>
-              <span id="journey-stage-badge" class="stage-badge">UNPROTECTED AI</span>
-            </div>
-            <canvas id="journey-stage-canvas" width="720" height="420" aria-label="Interactive scroll-driven animation showing Wardy firewall blocking website hijack traps"></canvas>
-            <div class="journey-stage-foot">
-              <span>Scroll or click steps to explore</span>
-              <a href="#check" class="stage-jump">Test live firewall ↓</a>
-            </div>
+        <div class="journey-overlay-bottom">
+          <div class="journey-track" aria-hidden="true">
+            <span id="journey-progress-fill" class="journey-track-fill"></span>
+          </div>
+          <div class="journey-pills" role="tablist" aria-label="Animation chapters">
+            <button type="button" class="journey-pill is-active" data-journey-step="0">01 · Trap</button>
+            <button type="button" class="journey-pill" data-journey-step="1">02 · Firewall</button>
+            <button type="button" class="journey-pill" data-journey-step="2">03 · Blocked</button>
+            <button type="button" class="journey-pill" data-journey-step="3">04 · Verified</button>
           </div>
         </div>
       </div>
