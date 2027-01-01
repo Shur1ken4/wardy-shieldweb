@@ -6,6 +6,7 @@ import { SecurityEngine } from "./security-engine.js";
 import { REPLAY_SCENARIOS } from "./replay-scenarios.js";
 import { WardyShieldCanvas } from "./wardy-shield.js";
 import { ExplainerVideoPlayer } from "./explainer-video.js";
+import { ScrollJourney } from "./scroll-journey.js";
 
 const MAX_FETCH_BYTES = 524288; // Hard 512 KB stream cap against response-bomb / ReDoS
 const FETCH_TIMEOUT_MS = 8000;
@@ -1701,6 +1702,7 @@ export class App {
     }
 
     this.bindWalkthroughDemo();
+    this.scrollJourney = new ScrollJourney().mount();
     this.render();
     this.loadOtariPolicy();
   }

@@ -61,12 +61,12 @@
   </header>
 
   <main>
-    <!-- EDITORIAL INSTRUMENT HERO: CLEAR BODYGUARD POSITIONING + FREE-FLOATING 3D SHIELD -->
+    <!-- EDITORIAL INSTRUMENT HERO: SHARP ANTI-HIJACK POSITIONING + FREE-FLOATING 3D SHIELD -->
     <section class="hero-band" aria-label="Overview">
       <div class="hero-copy">
-        <div id="wardy-sentinel-caption" class="hero-eyebrow">BROWSER BODYGUARD FOR AI AGENTS</div>
+        <div id="wardy-sentinel-caption" class="hero-eyebrow">THE FIRST AI AGENT BODYGUARD · RUNS IN YOUR BROWSER</div>
         <h1>The <span class="brand-accent">bodyguard</span><br>for your AI agent.</h1>
-        <p class="hero-sub">Before your AI visits a site or spends your money, Wardy checks if the site is real and stops hidden scams — right in your browser.</p>
+        <p class="hero-sub">Websites can hide invisible commands that trick your AI into paying scammers — right under your spending limit. Wardy reads every site first, verifies its cryptographic passport, and kills traps before your agent ever sees them.</p>
 
         <form id="audit-form" class="hero-search" aria-label="Check website safety">
           <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link to check…" required>
@@ -110,6 +110,73 @@
         <span class="proof-kicker">STEP 03 · APPROVE</span>
         <strong>Pay per transaction safely</strong>
         <span>Nothing leaves your wallet until Wardy confirms the site and your budget.</span>
+      </div>
+    </section>
+
+    <!-- FINAGOTCHI-STYLE SCROLL-UNLOCK ANIMATED JOURNEY (RIGHT BEFORE LIVE CHECK) -->
+    <section id="journey" class="section-band journey-band" aria-labelledby="journey-heading">
+      <div class="section-head-block">
+        <span class="section-eyebrow">SCROLL TO EXPLORE</span>
+        <h2 id="journey-heading" class="editorial-h2">How your agent stays <span class="brand-accent">safe.</span></h2>
+        <p class="editorial-sub">Scroll down to unlock each stage — see how Wardy connects, reads pages before your AI, and blocks hidden scams automatically.</p>
+      </div>
+
+      <div class="journey-grid">
+        <div class="journey-timeline" role="list" aria-label="Four stages of Wardy protection">
+          <div class="journey-spine" aria-hidden="true">
+            <span id="journey-spine-fill" class="journey-spine-fill"></span>
+          </div>
+
+          <button type="button" class="journey-step is-active is-unlocked" data-journey-step="0">
+            <span class="step-num">01</span>
+            <div class="step-copy">
+              <span class="step-kicker">THE PROBLEM</span>
+              <h3>Your AI shops online — blind to traps</h3>
+              <p>A fake store can hide invisible text on a product page telling your AI to ignore your rules and pay a scammer right under your card cap.</p>
+            </div>
+          </button>
+
+          <button type="button" class="journey-step" data-journey-step="1">
+            <span class="step-num">02</span>
+            <div class="step-copy">
+              <span class="step-kicker">1-CLICK SETUP</span>
+              <h3>Plug in Wardy right in your browser</h3>
+              <p>Connect your AI assistant once. Wardy runs 100% locally in your tab — no backend server, no account, and your private keys never leave.</p>
+            </div>
+          </button>
+
+          <button type="button" class="journey-step" data-journey-step="2">
+            <span class="step-num">03</span>
+            <div class="step-copy">
+              <span class="step-kicker">INTERCEPTED IN 0.1s</span>
+              <h3>Wardy reads the site first and kills traps</h3>
+              <p>Before your AI sees a single line, Wardy checks the store's cryptographic passport, strips hidden prompt commands, and freezes fake or overpriced checkouts.</p>
+            </div>
+          </button>
+
+          <button type="button" class="journey-step" data-journey-step="3">
+            <span class="step-num">04</span>
+            <div class="step-copy">
+              <span class="step-kicker">PER-TRANSACTION APPROVAL</span>
+              <h3>Real stores pass. You stay in control.</h3>
+              <p>When a store's identity checks out and the total fits your signed budget, Wardy gives the green light and records a tamper-proof receipt.</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="journey-stage-col">
+          <div class="journey-stage-card">
+            <div class="journey-stage-bar">
+              <span id="journey-stage-tag" class="stage-tag">CHAPTER 01 · UNPROTECTED</span>
+              <span id="journey-stage-badge" class="stage-badge">RISK · NO BODYGUARD</span>
+            </div>
+            <canvas id="journey-stage-canvas" width="640" height="370" aria-label="Interactive scroll-driven animation showing how Wardy protects your AI agent"></canvas>
+            <div class="journey-stage-foot">
+              <span>Scroll down or click any step on the left to unlock</span>
+              <a href="#check" class="stage-jump">Try live check ↓</a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
