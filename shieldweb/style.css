@@ -165,8 +165,8 @@ main {
 .hero-band {
   min-height: 76vh;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(380px, 460px);
-  gap: 36px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(360px, 430px);
+  gap: 32px;
   align-items: center;
   padding: 56px 0 64px;
 }
@@ -205,12 +205,14 @@ main {
 .brand-accent { color: var(--emerald-dark); }
 .brand-accent-light { color: var(--emerald); }
 .hero-band h1 {
-  margin: 0 0 22px;
+  margin: 0 0 20px;
   font-family: var(--display);
-  font-size: clamp(46px, 5.5vw, 66px);
+  font-size: clamp(40px, 4.5vw, 56px);
   font-weight: 700;
   letter-spacing: -0.04em;
-  line-height: 1.04;
+  line-height: 1.06;
+  text-wrap: balance;
+  max-width: 15ch;
   color: var(--obsidian);
 }
 .hero-sub {
