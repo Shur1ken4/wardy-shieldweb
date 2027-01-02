@@ -882,6 +882,17 @@ export class App {
       }
     }
 
+    const targetHostEl = document.querySelector("#scanned-target-host");
+    if (targetHostEl) {
+      let label = a.hostLabel || a.origin || a.targetUrl || "wardy-meridian-market.vercel.app";
+      try {
+        label = new URL(a.targetUrl || a.origin).host + (a.targetUrl?.includes("/scenarios/") ? ` · ${a.targetUrl.split("/").pop().replace("-manifest.json", "")}` : "");
+      } catch {
+        // keep fallback label
+      }
+      targetHostEl.textContent = label;
+    }
+
     if (banner) {
       banner.className = `consumer-verdict ${tone}`;
       banner.replaceChildren();

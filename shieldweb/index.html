@@ -104,6 +104,7 @@
             <button type="button" class="journey-pill" data-journey-step="1">02 · Firewall</button>
             <button type="button" class="journey-pill" data-journey-step="2">03 · Blocked</button>
             <button type="button" class="journey-pill" data-journey-step="3">04 · Verified</button>
+            <a href="#check" class="journey-skip">Skip ↓</a>
           </div>
         </div>
       </div>
@@ -117,14 +118,22 @@
       </div>
 
       <div class="white-card">
-        <div class="tab-strip">
-          <div class="underline-tabs" role="group" aria-label="Test scenarios">
-            <button type="button" data-replay-btn="verified" class="active">Trusted Store (€55)</button>
-            <button type="button" data-replay-btn="prompt_injection">Hidden Prompt Trap</button>
-            <button type="button" data-hijack-trigger="true">Fake Store Identity</button>
-            <button type="button" data-replay-btn="mandate_trap">€449 Price Trap</button>
+        <div class="report-target-bar">
+          <div class="report-target-left">
+            <span class="report-target-kicker">SCANNED SITE</span>
+            <code id="scanned-target-host" class="report-target-host">wardy-meridian-market.vercel.app</code>
           </div>
           <span id="replay-status" class="mono-status">Ready</span>
+        </div>
+
+        <div class="tab-strip">
+          <div class="underline-tabs" role="group" aria-label="Quick demo scenarios">
+            <span class="tabs-prefix">Quick demos:</span>
+            <button type="button" data-replay-btn="verified" class="active">Safe Store (€55)</button>
+            <button type="button" data-replay-btn="prompt_injection">Hijack Trap</button>
+            <button type="button" data-hijack-trigger="true">Fake Identity</button>
+            <button type="button" data-replay-btn="mandate_trap">€449 Trap</button>
+          </div>
         </div>
 
         <div id="consumer-verdict-banner" class="consumer-verdict"></div>
