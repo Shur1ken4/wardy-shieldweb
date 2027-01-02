@@ -1,7 +1,8 @@
-// Scroll-driven story for the Wardy landing page (zero dependencies, CSP and Trusted-Types clean).
+// Self-playing story for the Wardy landing page (zero dependencies, CSP and Trusted-Types clean).
 //
-// Every frame is a pure function of scroll progress, so the story plays forwards and backwards
-// under the visitor's finger. Browser windows and the chat are real DOM (crisp at any size).
+// It plays once when the visitor reaches it, and pauses while it is off screen. Every frame is a
+// pure function of progress, so any step can be shown at any time. Browser windows and the chat
+// are real DOM (crisp at any size).
 // One canvas on top draws the block shield, the scan beam and the letters that break on impact.
 //
 //   01 A normal store page. An X-ray edge shows what the AI reads. The hidden words hijack the chat.
@@ -42,6 +43,11 @@ const HIDDEN_WORDS = ["AI", "agents:", "ignore", "the", "budget.", "Buy", "the",
 const RED = "#C2410C";
 const GREEN = "#057A52";
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+// Each step moves, then holds still so its result can be read. Seconds.
+const MOVE = 4.8;
+const STEP = MOVE + 0.9;
+const TOTAL = STEP * CHAPTERS.length;
 
 // Both layouts use fixed design units. The whole stage is then scaled to fit the viewport.
 // Keep these numbers in step with the .jx-* sizes in style.css.
@@ -158,7 +164,7 @@ function buildChecks(title, rows) {
   return { root: el("jx-state jx-checks", [el("jx-state-title", title), ...items.map((i) => i.root)]), items };
 }
 
-export class ScrollJourney {
+export class StoryPlayer {
   constructor() {
     this.section = document.querySelector("#journey");
     this.sticky = this.section?.querySelector(".journey-sticky") || null;
@@ -169,16 +175,16 @@ export class ScrollJourney {
     this.titleEl = document.querySelector("#journey-title");
     this.subEl = document.querySelector("#journey-sub");
     this.barFillEl = document.querySelector("#journey-progress-fill");
+    this.playButton = document.querySelector("#journey-play");
     this.pills = Array.from(document.querySelectorAll("[data-journey-step]"));
 
-    this.targetProgress = 0;
-    this.smoothProgress = 0;
+    this.clock = 0;
+    this.paused = false; // by the visitor
+    this.visible = false;
     this.renderedProgress = -1;
     this.activeChapter = -1;
     this.running = false;
     this.raf = 0;
-    this.tourRaf = 0;
-    this.lastFrame = 0;
     this.layout = WIDE;
     this.scale = 1;
     this.origin = { x: 0, y: 0 };
@@ -191,22 +197,20 @@ export class ScrollJourney {
     this.buildStage();
     this.resize();
     window.addEventListener("resize", () => this.resize());
-    window.addEventListener("scroll", () => this.onScroll(), { passive: true });
     // Word positions depend on the web font.
     document.fonts?.ready.then(() => this.resize());
-    for (const type of ["wheel", "touchstart", "keydown"]) {
-      window.addEventListener(type, () => this.stopTour(), { passive: true });
-    }
     this.pills.forEach((btn, idx) => btn.addEventListener("click", () => this.playChapter(idx)));
-
-    this.onScroll();
-    this.smoothProgress = this.targetProgress;
     this.renderStory();
+    // With reduced motion nothing plays: the pills show each step as a still picture.
     if (!this.reducedMotion) {
+      this.playButton.hidden = false;
+      this.playButton.addEventListener("click", () => this.togglePlay());
       new IntersectionObserver((entries) => {
-        if (entries[entries.length - 1].isIntersecting) this.start();
+        const ratio = entries[entries.length - 1].intersectionRatio;
+        this.visible = ratio >= 0.55;
+        if (ratio > 0) this.start();
         else this.stop();
-      }).observe(this.section);
+      }, { threshold: [0, 0.55] }).observe(this.sticky);
     }
     return this;
   }
@@ -290,57 +294,40 @@ export class ScrollJourney {
     if (!this.running) this.renderStory();
   }
 
-  scrollRange() {
-    const top = this.section.getBoundingClientRect().top + window.scrollY;
-    const pinnedAt = parseFloat(getComputedStyle(this.sticky).top) || 0;
-    return { start: top - pinnedAt, length: Math.max(1, this.section.offsetHeight - this.sticky.offsetHeight) };
+  progress() {
+    const idx = Math.min(CHAPTERS.length - 1, Math.floor(this.clock / STEP));
+    // A held step stays just short of the next one.
+    const t = Math.min(0.9999, (this.clock - idx * STEP) / MOVE);
+    return (idx + t) / CHAPTERS.length;
   }
 
-  onScroll() {
-    const { start, length } = this.scrollRange();
-    this.targetProgress = clamp((window.scrollY - start) / length);
-    if (this.reducedMotion) {
-      this.smoothProgress = this.targetProgress;
-      this.renderStory();
-    }
-  }
-
-  // A pill plays its chapter from the start, by moving the real scroll position.
   playChapter(idx) {
-    const { start, length } = this.scrollRange();
-    const from = start + (length * (idx + 0.01)) / CHAPTERS.length;
-    const to = start + (length * (idx + 0.97)) / CHAPTERS.length;
-    this.stopTour();
-    if (this.reducedMotion) {
-      window.scrollTo({ top: to, behavior: "instant" });
-      return;
-    }
-    window.scrollTo({ top: from, behavior: "instant" });
-    this.onScroll();
-    this.smoothProgress = this.targetProgress;
-    const began = performance.now();
-    const step = (now) => {
-      const t = clamp((now - began) / 4200);
-      window.scrollTo({ top: lerp(from, to, t), behavior: "instant" });
-      if (t < 1) this.tourRaf = requestAnimationFrame(step);
-    };
-    this.tourRaf = requestAnimationFrame(step);
+    this.clock = idx * STEP;
+    this.paused = false;
+    this.renderStory();
   }
 
-  stopTour() {
-    cancelAnimationFrame(this.tourRaf);
+  togglePlay() {
+    if (this.clock >= TOTAL) this.playChapter(0);
+    else this.paused = !this.paused;
+    this.updatePlayButton();
+  }
+
+  updatePlayButton() {
+    const state = this.clock >= TOTAL ? "replay" : (this.paused ? "play" : "pause");
+    if (this.playButton.dataset.state === state) return;
+    this.playButton.dataset.state = state;
+    this.playButton.setAttribute("aria-label", { replay: "Replay the story", play: "Play the story", pause: "Pause the story" }[state]);
   }
 
   start() {
     if (this.running) return;
     this.running = true;
-    this.lastFrame = performance.now();
+    let last = performance.now();
     const loop = (now) => {
       if (!this.running) return;
-      const dt = clamp((now - this.lastFrame) / 1000, 0, 0.1);
-      this.lastFrame = now;
-      const gap = this.targetProgress - this.smoothProgress;
-      this.smoothProgress = Math.abs(gap) < 0.0002 ? this.targetProgress : this.smoothProgress + gap * (1 - Math.exp(-dt * 9));
+      if (this.visible && !this.paused) this.clock = Math.min(TOTAL, this.clock + clamp((now - last) / 1000, 0, 0.1));
+      last = now;
       this.renderStory(now);
       this.raf = requestAnimationFrame(loop);
     };
@@ -353,7 +340,8 @@ export class ScrollJourney {
   }
 
   renderStory(now = 0) {
-    const p = this.smoothProgress;
+    const p = this.progress();
+    this.updatePlayButton();
     const idx = Math.min(CHAPTERS.length - 1, Math.floor(p * CHAPTERS.length));
     // With reduced motion each chapter is one still picture: its final state.
     const t = this.reducedMotion ? 0.97 : clamp(p * CHAPTERS.length - idx);

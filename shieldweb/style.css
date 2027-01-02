@@ -322,20 +322,19 @@ main {
   display: block;
 }
 
-/* FULL-BLEED SCROLL-DRIVEN STORYTELLING (four steps, 80vh of scroll each) */
+/* FULL-BLEED SELF-PLAYING STORY (four steps, one screen) */
 .journey-runway {
   position: relative;
-  height: 420vh;
   width: 100vw;
   margin-left: calc(50% - 50vw);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 .journey-sticky {
-  position: sticky;
-  top: 68px;
+  position: relative;
   height: calc(100vh - 68px);
   min-height: 560px;
+  max-height: 900px;
   width: 100%;
   overflow: hidden;
   background: var(--bg);
@@ -359,7 +358,7 @@ main {
   white-space: nowrap;
 }
 
-/* Story stage. Sizes are design units; scroll-journey.js scales the stage to fit. */
+/* Story stage. Sizes are design units; story-player.js scales the stage to fit. */
 .journey-stage {
   position: absolute;
   top: 0;
@@ -710,6 +709,7 @@ main {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+  align-items: center;
 }
 .journey-pill {
   border: 1px solid var(--line-strong);
@@ -730,18 +730,25 @@ main {
   border-color: var(--obsidian);
   color: #ffffff;
 }
-.journey-skip {
-  position: absolute;
-  right: 24px;
-  bottom: 26px;
-  z-index: 3;
-  padding: 7px 12px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
-  text-decoration: none;
+.journey-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--obsidian);
+  color: #FFFFFF;
+  cursor: pointer;
 }
-.journey-skip:hover { color: var(--obsidian); }
+.journey-play[hidden] { display: none; }
+.journey-play:hover { background: var(--emerald-dark); }
+.journey-play svg { display: none; width: 16px; height: 16px; fill: currentColor; }
+.journey-play[data-state="pause"] .i-pause,
+.journey-play[data-state="play"] .i-play,
+.journey-play[data-state="replay"] .i-replay { display: block; }
 
 /* SECTION CADENCE (VIBED.CARDS / HOPLITE GENEROUS SCALE & AIR) */
 .section-band {
@@ -1347,11 +1354,11 @@ body > dialog button { margin-right: 8px; background: var(--ink); color: #ffffff
   .bento-2,
   .anchor-pillars,
   .drawer-grid,
-  .assistant-panels { grid-template-columns: 1fr; }
+  .assistant-panels { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy, .hero-shield-stage { min-width: 0; }
   .proof-cell { border-right: 0; border-bottom: 1px solid var(--line); }
   .proof-cell:last-child { border-bottom: 0; }
   .quote-band { grid-template-columns: 1fr; gap: 6px; padding: 28px 14px; }
-  .journey-runway { height: 360vh; }
   .scan-start { padding: 20px 18px 18px; }
   .scan-result { padding: 24px 18px; }
   .scan-result.is-result { grid-template-columns: 1fr; gap: 18px; }
@@ -1362,9 +1369,9 @@ body > dialog button { margin-right: 8px; background: var(--ink); color: #ffffff
   .journey-overlay-top { top: 22px; }
   .journey-sub { font-size: 15.5px; min-height: 2.9em; line-height: 1.45; }
   .journey-overlay-bottom { bottom: 18px; }
-  .journey-skip { top: 14px; right: 8px; bottom: auto; }
-  .journey-pills { flex-wrap: nowrap; gap: 5px; }
-  .journey-pill { padding: 9px 9px; font-size: 10.5px; letter-spacing: -0.03em; white-space: nowrap; }
+  .journey-play { width: 32px; height: 32px; }
+  .journey-pills { flex-wrap: nowrap; gap: 4px; }
+  .journey-pill { padding: 9px 6px; font-size: 9.5px; letter-spacing: -0.03em; white-space: nowrap; }
   .verdict-card { grid-template-columns: 1fr; }
   .topbar-inner { padding: 0 16px; gap: 10px; }
   .topbar-actions { gap: 10px; }
@@ -1375,5 +1382,5 @@ body > dialog button { margin-right: 8px; background: var(--ink); color: #ffffff
   .flow-connector { display: none; }
   .obsidian-anchor { padding: 32px 22px; }
   .video-controls { flex-direction: column; align-items: stretch; }
-  #wardy-hero-canvas { width: 320px; height: 305px; margin: 0 auto; }
+  #wardy-hero-canvas { width: 320px; max-width: 100%; height: auto; aspect-ratio: 320 / 305; margin: 0 auto; }
 }
