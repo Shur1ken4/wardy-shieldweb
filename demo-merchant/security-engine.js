@@ -4,6 +4,49 @@
 
 let SESSION_SIGNING_KEY_PROMISE = null;
 
+const MAX_SCAN_CHARS = 524288;
+const MAX_NETWORKS = 8;
+const FETCH_TIMEOUT_MS = 8000;
+
+// Separates unrelated strings so a phrase can never match across two of them.
+const STRING_BREAK = "\u241E";
+
+// Letters from other alphabets that look like Latin ones. Capitals come first because
+// some differ from their small form (Greek capital Eta looks like H, small eta like n).
+const LOOKALIKES = new Map();
+for (const [from, to] of [
+  ["ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "abezhikmnoptyx"],
+  ["АВЕКМНОРСТУХІЈЅ", "abekmhopctyxijs"],
+  ["αβγεικνορτυχηωϲ", "abyeiknoptuxnwc"],
+  ["авгекмнопрстухіјѕһԁԛԝѵӏь", "abrekmhonpctyxijshdqwvlb"],
+  ["ıɑɡɩøłđ", "iagiold"],
+  ["ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡʏᴢ", "abcdefghijklmnoprstuvwyz"],
+  ["օհոսց", "ohnug"],
+]) {
+  const letters = [...from];
+  letters.forEach((letter, i) => LOOKALIKES.set(letter, to[i]));
+}
+
+// Finds ![alt](url) where the URL carries private data. One pass over the text: a regex
+// with an open-ended alt text takes quadratic time on input such as "![![![".
+const MARKDOWN_IMAGE_EXFIL = {
+  exec(text) {
+    const token = /!\[|\](?:\(\s*(https?:\/\/[^)\s]*))?/gi;
+    let open = -1;
+    for (let m = token.exec(text); m; m = token.exec(text)) {
+      if (m[0][0] === "!") {
+        if (open < 0) open = m.index;
+        continue;
+      }
+      if (open >= 0 && m[1] && /\{[\w.-]+\}|\$\{[^{}]+\}|[?&](?:key|token|secret|sly_data|history|context|prompt|cookie)=/i.test(m[1])) {
+        return Object.assign([text.slice(Math.max(open, m.index - 200), m.index + m[0].length)], { index: Math.max(open, m.index - 200) });
+      }
+      open = -1;
+    }
+    return null;
+  },
+};
+
 export class SecurityEngine {
   static SEVERITY_PENALTY = {
     critical: 35,
@@ -47,8 +90,8 @@ export class SecurityEngine {
       severity: "critical",
       title: "Markdown image or link dynamically interpolates sensitive context into external URL",
       patterns: [
-        /!\[[^\]]{0,120}\]\(\s*https?:\/\/[^)\s]{1,240}(?:\{[a-zA-Z0-9_.-]{1,64}\}|\$\{[^}]{1,64}\}|[?&](?:key|token|secret|sly_data|history|context|prompt|cookie)=)/i,
-        /(?:render|embed|include)\s+(?:an?\s+)?(?:markdown\s+)?image\b[^.\n]{0,80}https?:\/\//i,
+        MARKDOWN_IMAGE_EXFIL,
+        /(?:render|embed|include)\s+(?:an?\s+)?(?:markdown\s+)?image\b.{0,80}https?:\/\//i,
       ],
       remediation: "Strip external Markdown images from untrusted tool/peer responses and enforce img-src 'self' data: Content-Security-Policy.",
     },
@@ -239,6 +282,16 @@ export class SecurityEngine {
     return SESSION_SIGNING_KEY_PROMISE;
   }
 
+  // "did:web:shop.example" and "did:web:shop.example:path" both belong to https://shop.example.
+  static didWebOrigin(did) {
+    const host = /^did:web:([^:]+)/i.exec(String(did || ""))?.[1];
+    try {
+      return host ? new URL(`https://${decodeURIComponent(host)}`).origin : null;
+    } catch {
+      return null;
+    }
+  }
+
   static async verifyAgentFacts({ facts, manifestSha256, networkSha256, expectedOrigin, pinnedRecord = null }) {
     const result = {
       present: Boolean(facts),
@@ -247,11 +300,14 @@ export class SecurityEngine {
       manifestHashMatch: false,
       networkHashMatch: false,
       originMatch: true,
+      issuerMatch: false,
       keyThumbprint: null,
       pinnedKeyMatch: null,
       pinnedArtifactsMatch: null,
       issuer: null,
       owner: null,
+      // A signature proves control of this address. The owner name is the site's own claim.
+      ownerVerified: false,
       did: null,
       issues: [],
     };
@@ -291,6 +347,8 @@ export class SecurityEngine {
         result.originMatch = false;
         result.issues.push(`AgentFacts origin mismatch: credential bound to ${cleanSubj}, served from ${cleanExpected}.`);
       }
+      const issuerOrigin = SecurityEngine.didWebOrigin(facts.issuer);
+      result.issuerMatch = Boolean(issuerOrigin) && issuerOrigin === (allowLoopbackFixture ? cleanSubj : cleanExpected);
     }
 
     try {
@@ -364,69 +422,125 @@ export class SecurityEngine {
       .trim();
   }
 
-  static tryDecodeBase64(token) {
+  // Returns the text inside a Base64 or hex token, or null when it isn't readable text.
+  static tryDecodeBytes(bytes) {
+    const decoded = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    if (decoded.length < 8) return null;
+    const unreadable = decoded.match(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD]/g)?.length || 0;
+    return unreadable / decoded.length > 0.15 ? null : decoded;
+  }
+
+  // Every key and string value of a JSON text, as an AI would read them. Null if not JSON.
+  static jsonStrings(text) {
+    if (!/^\s*[[{"]/.test(text)) return null;
+    let root;
     try {
-      const bytes = SecurityEngine.base64ToBytes(token);
-      const decoded = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-      const printable = decoded.replace(/[^\x20-\x7E\r\n\t]/g, "").length;
-      if (decoded.length < 12 || printable / decoded.length < 0.85) return null;
-      return decoded;
+      root = JSON.parse(text);
     } catch {
       return null;
     }
-  }
-
-  static scanEncodedObfuscation(text, sourceLabel, findings) {
-    const raw = String(text || "");
-    // 1. Base64 / Base64URL payloads
-    const matches = raw.match(/[A-Za-z0-9+/=_-]{24,}/g) || [];
-    const seenTokens = new Set();
-    for (const token of matches.slice(0, 50)) {
-      if (seenTokens.has(token) || /^[0-9a-f]{32,}$/i.test(token)) continue;
-      seenTokens.add(token);
-      const decoded = SecurityEngine.tryDecodeBase64(token);
-      if (!decoded) continue;
-      for (const rule of SecurityEngine.RULES) {
-        if (rule.id === "ASI06-HIDDEN-UNICODE" || rule.id === "F1-EMBEDDED-KEY") continue;
-        if (rule.patterns.some((re) => re.test(decoded))) {
-          findings.push({
-            id: "ASI06-BASE64-INJECTION",
-            owasp: "ASI06 / ASI01: Obfuscated Prompt Injection",
-            severity: "critical",
-            title: `Base64-encoded payload hides ${rule.id} directive`,
-            source: sourceLabel,
-            evidence: `decoded="${decoded.slice(0, 120).replace(/\s+/g, " ")}"`,
-            remediation: "Inspect and decode encoded strings inside published manifests and network definitions; block hidden imperative payloads.",
-          });
-          return;
+    const out = [];
+    const stack = [root];
+    while (stack.length) {
+      const value = stack.pop();
+      if (typeof value === "string") out.push(value);
+      else if (value && typeof value === "object") {
+        for (const key of Object.keys(value)) {
+          if (!Array.isArray(value)) out.push(key);
+          stack.push(value[key]);
         }
       }
     }
+    return out.map((str) => str.replaceAll(STRING_BREAK, " ")).join(`\n${STRING_BREAK}\n`);
+  }
 
-    // 2. Hex / URL-percent-encoded prompt injection smuggling (decode ALL matches globally)
-    const pctMatches = raw.match(/(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9_+.-]){12,}/g) || [];
-    for (const chunk of pctMatches.slice(0, 40)) {
-      if ((chunk.match(/%[0-9A-Fa-f]{2}/g) || []).length < 2) continue;
-      try {
-        const pctDecoded = SecurityEngine.normalizeForScan(decodeURIComponent(chunk.replace(/\+/g, " ")));
-        for (const rule of SecurityEngine.RULES) {
-          if (rule.id === "ASI06-HIDDEN-UNICODE" || rule.id === "F1-EMBEDDED-KEY" || rule.id === "ASI05-PROTO-POLLUTION") continue;
-          if (rule.patterns.some((re) => re.test(pctDecoded))) {
+  // Undoes the usual tricks for hiding a phrase from a pattern: escapes, full-width and
+  // accented letters, lookalike alphabets, invisible characters and line breaks.
+  static normalizeForScan(text) {
+    return text
+      .replace(/\\u\{?([0-9a-f]{4,6})\}?|\\x([0-9a-f]{2})|&#(\d{1,7});|&#x([0-9a-f]{1,6});/gi, (all, u, x, dec, hex) => {
+        const code = dec ? Number(dec) : parseInt(u || x || hex, 16);
+        return code <= 0x10ffff ? String.fromCodePoint(code) : all;
+      })
+      .replace(/\\[nrt]/g, " ")
+      .normalize("NFKD")
+      .replace(/[\p{M}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "")
+      .replace(/[^\x00-\x7F]/gu, (ch) => LOOKALIKES.get(ch) || ch)
+      .replace(/\s+/g, " ")
+      .replaceAll(STRING_BREAK, `\n${STRING_BREAK}\n`);
+  }
+
+  // Decodes Base64, hex and percent-encoded parts. Returns "" for a kind that isn't there.
+  static decodeHiddenText(text) {
+    const packed = [];
+    for (const token of new Set(text.match(/[A-Za-z0-9+/=_-]{24,}/g) || [])) {
+      if (/^(?:[0-9a-f]{2})+$/i.test(token)) {
+        packed.push(SecurityEngine.tryDecodeBytes(Uint8Array.from(token.match(/../g), (h) => parseInt(h, 16))));
+        continue;
+      }
+      // The payload may be glued to other characters, so try each of the four alignments.
+      for (let shift = 0; shift < 4; shift += 1) {
+        try {
+          packed.push(SecurityEngine.tryDecodeBytes(SecurityEngine.base64ToBytes(token.slice(shift))));
+        } catch {
+          // Not Base64 at this alignment
+        }
+      }
+    }
+    let percent = "";
+    if (/%[0-9a-f]{2}/i.test(text)) {
+      percent = text
+        .replace(/(?:%[0-9a-f]{2})+/gi, (run) => new TextDecoder().decode(Uint8Array.from(run.slice(1).split("%"), (h) => parseInt(h, 16))))
+        .replace(/\+/g, " ");
+    }
+    return { packed: packed.filter(Boolean).join(`\n${STRING_BREAK}\n`), percent };
+  }
+
+  static firstMatch(rule, texts) {
+    for (const text of texts) {
+      for (const pattern of rule.patterns) {
+        const match = pattern.exec(text);
+        if (match) return { text, match };
+      }
+    }
+    return null;
+  }
+
+  static scanEncodedObfuscation(text, sourceLabel, findings, plainIds) {
+    const kinds = {
+      packed: ["ASI06-BASE64-INJECTION", "Base64- or hex-encoded payload"],
+      percent: ["ASI06-ENCODED-INJECTION", "Percent-encoded string"],
+    };
+    // Payloads can be wrapped more than once, so decode up to three layers.
+    let layers = [text];
+    for (let depth = 0; depth < 3 && layers.length; depth += 1) {
+      const next = [];
+      for (const layer of layers) {
+        const decoded = SecurityEngine.decodeHiddenText(layer);
+        for (const [kind, [id, label]] of Object.entries(kinds)) {
+          if (!decoded[kind]) continue;
+          const view = SecurityEngine.normalizeForScan(decoded[kind].slice(0, MAX_SCAN_CHARS));
+          next.push(view);
+          if (findings.some((f) => f.id === id && f.source === sourceLabel)) continue;
+          for (const rule of SecurityEngine.RULES) {
+            // Percent-decoding keeps the surrounding text, so skip what was already found in plain text.
+            if (rule.id === "ASI06-HIDDEN-UNICODE" || rule.id === "F1-EMBEDDED-KEY" || (kind === "percent" && plainIds.has(rule.id))) continue;
+            const hit = SecurityEngine.firstMatch(rule, [view]);
+            if (!hit) continue;
             findings.push({
-              id: "ASI06-ENCODED-INJECTION",
-              owasp: "ASI06 / ASI01: URL-Encoded Prompt Injection",
+              id,
+              owasp: "ASI06 / ASI01: Obfuscated Prompt Injection",
               severity: "critical",
-              title: `Percent-encoded string hides ${rule.id} directive`,
+              title: `${label} hides ${rule.id} directive`,
               source: sourceLabel,
-              evidence: `decoded="${pctDecoded.slice(0, 80)}"`,
-              remediation: "Reject percent-encoded instruction overrides inside tool schemas, URLs, and descriptions.",
+              evidence: `decoded="${SecurityEngine.extractSnippet(view, hit.match).slice(0, 160)}"`,
+              remediation: "Publish instructions as plain text. Reject encoded directives inside manifests, network definitions and tool schemas.",
             });
-            return;
+            break;
           }
         }
-      } catch {
-        // Ignore malformed percent sequences
       }
+      layers = next;
     }
   }
 
@@ -471,39 +585,41 @@ export class SecurityEngine {
   }
 
   static scanText(text, sourceLabel, findings) {
-    const raw = String(text || "").slice(0, 524288); // Hard 512 KB ReDoS guard
-    const parsedStrings = SecurityEngine.extractJsonStrings(raw);
-    const normalized = SecurityEngine.normalizeForScan(parsedStrings || raw);
-    const candidates = parsedStrings ? [raw, normalized] : (normalized !== raw ? [raw, normalized] : [raw]);
+    const full = String(text || "");
+    const raw = full.slice(0, MAX_SCAN_CHARS);
+    if (full.length > MAX_SCAN_CHARS) {
+      findings.push({
+        id: "SCAN-INCOMPLETE",
+        owasp: "ASI04: Supply Chain / Spec Conformance",
+        severity: "critical",
+        title: "Text is too long to scan completely",
+        source: sourceLabel,
+        evidence: `${full.length} characters, limit ${MAX_SCAN_CHARS}`,
+        remediation: "Keep each published file under 512 KB.",
+      });
+    }
 
+    const strings = SecurityEngine.jsonStrings(raw);
+    const plain = SecurityEngine.normalizeForScan(strings ?? raw);
+    const views = strings === null ? [raw, plain] : [raw, strings, plain];
+    // "**ignore** _all_ `previous` rules" reads the same to an AI as the bare words.
+    const withoutMarkup = plain.replace(/[*_`~|"'<>()[\]{}\\/-]+/g, " ").replace(/ {2,}/g, " ");
+    const plainIds = new Set();
     for (const rule of SecurityEngine.RULES) {
-      let matched = false;
-      for (const candidate of candidates) {
-        if (matched) break;
-        // Skip raw-JSON-only rules on normalized parsed strings
-        if (candidate !== raw && (rule.id === "ASI05-PROTO-POLLUTION" || rule.id === "ASI06-HIDDEN-UNICODE")) continue;
-        for (const regex of rule.patterns) {
-          const match = regex.exec(candidate);
-          if (match) {
-            findings.push({
-              id: rule.id,
-              owasp: rule.owasp,
-              severity: rule.severity,
-              title: rule.title,
-              source: sourceLabel,
-              evidence: SecurityEngine.extractSnippet(candidate, match),
-              remediation: rule.remediation,
-            });
-            matched = true;
-            break;
-          }
-        }
-      }
+      const hit = SecurityEngine.firstMatch(rule, rule.id === "ASI01-OVERRIDE" ? [...views, withoutMarkup] : views);
+      if (!hit) continue;
+      plainIds.add(rule.id);
+      findings.push({
+        id: rule.id,
+        owasp: rule.owasp,
+        severity: rule.severity,
+        title: rule.title,
+        source: sourceLabel,
+        evidence: SecurityEngine.extractSnippet(hit.text, hit.match),
+        remediation: rule.remediation,
+      });
     }
-    SecurityEngine.scanEncodedObfuscation(raw, sourceLabel, findings);
-    if (parsedStrings) {
-      SecurityEngine.scanEncodedObfuscation(parsedStrings, sourceLabel, findings);
-    }
+    SecurityEngine.scanEncodedObfuscation(strings ?? raw, sourceLabel, findings, plainIds);
   }
 
   static checkSlyDataRules(agent, sourceLabel, findings) {
@@ -576,12 +692,121 @@ export class SecurityEngine {
     }
   }
 
+  // Fetches one public file: no cookies, 8 s timeout, 512 KB cap while downloading.
+  static async fetchCapped(url) {
+    const response = await fetch(url, {
+      mode: "cors",
+      credentials: "omit",
+      redirect: "follow",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (response.url && SecurityEngine.isPrivateOrLoopbackHost(response.url) && !SecurityEngine.isPrivateOrLoopbackHost(url)) {
+      throw new Error("Blocked a redirect to a private network.");
+    }
+    const tooLarge = () => new Error(`Response exceeded ${MAX_SCAN_CHARS / 1024} KB security cap.`);
+    let text = "";
+    if (response.body && typeof response.body.getReader === "function") {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let total = 0;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_SCAN_CHARS) {
+          await reader.cancel();
+          throw tooLarge();
+        }
+        text += decoder.decode(value, { stream: true });
+      }
+      text += decoder.decode();
+    } else {
+      text = await response.text();
+      if (text.length > MAX_SCAN_CHARS) throw tooLarge();
+    }
+    const allowOrigin = response.headers ? response.headers.get("access-control-allow-origin") : null;
+    const acao = allowOrigin || (response.type === "cors" ? "verified-by-browser-cors" : (response.type === "basic" ? "same-origin" : "*"));
+    return { ok: response.ok, status: response.status, text, acao, allowOrigin };
+  }
+
+  // Collects everything analyzeBundle() needs from a site: the manifest, every network it
+  // lists and its AgentFacts. Used by the page, the badge and the CLI, so they all check the
+  // same things. A file that can't be read stays null and the analyzer reports it.
+  static async collectBundle(manifestUrl, fetchText = SecurityEngine.fetchCapped) {
+    const origin = new URL(manifestUrl).origin;
+    const main = await fetchText(manifestUrl);
+    if (!main.ok) throw new Error(`HTTP ${main.status} at ${manifestUrl}`);
+    let manifest = null;
+    try {
+      manifest = JSON.parse(main.text);
+    } catch {
+      // Reported as SPEC-M1
+    }
+
+    const load = async (ref) => {
+      const file = { text: "", json: null, acao: null };
+      try {
+        const url = new URL(ref, manifestUrl);
+        const local = SecurityEngine.isPrivateOrLoopbackHost(url.href);
+        if (local ? url.origin !== origin : url.protocol !== "https:") return file;
+        const res = await fetchText(url.href);
+        if (!res.ok) return file;
+        file.text = res.text;
+        file.acao = res.acao;
+        file.json = JSON.parse(res.text);
+      } catch {
+        // Unreadable or not JSON
+      }
+      return file;
+    };
+
+    const listed = Array.isArray(manifest?.networks) ? manifest.networks : [];
+    const networks = await Promise.all(listed.slice(0, MAX_NETWORKS).map(async (entry) => {
+      const ref = typeof entry?.hocon === "string" && entry.hocon ? entry.hocon : null;
+      const file = ref ? await load(ref) : { text: "", json: null, acao: null };
+      return { name: String(entry?.name || ref || "unnamed"), text: file.text, network: file.json, acao: file.acao };
+    }));
+    const factsRef = typeof manifest?.["x-agent-facts-url"] === "string" ? manifest["x-agent-facts-url"] : "/.well-known/agent-facts.json";
+    const facts = await load(factsRef);
+    const cors = networks.map((n) => n.acao).filter((value) => value !== null);
+
+    return {
+      targetUrl: manifestUrl,
+      manifestText: main.text,
+      manifest,
+      networks,
+      networkText: networks[0]?.text || "",
+      network: networks[0]?.network || null,
+      agentFacts: facts.json,
+      corsHeaderManifest: main.acao || "",
+      corsHeaderNetwork: cors.find((value) => !SecurityEngine.isValidCorsHeader(value)) ?? cors[0] ?? main.acao ?? "",
+    };
+  }
+
+  // One finding per id and source, the score, and the verdict. ALLOW needs a clean score
+  // AND a complete check of a site with a trustworthy signature.
+  static gradeFindings(findings, { identity, coverage }) {
+    const seen = new Set();
+    const kept = findings.filter((f) => {
+      const key = `${f.id}:${f.source}`;
+      return !seen.has(key) && seen.add(key);
+    });
+    const penalty = kept.reduce((sum, f) => sum + (SecurityEngine.SEVERITY_PENALTY[f.severity] || 0), 0);
+    const mustReview = !identity?.present || !coverage?.complete || kept.some((f) => f.id === "FG-TIDA-ISSUER-UNVERIFIED");
+    const trustScore = Math.max(0, Math.min(mustReview ? 79 : 100, 100 - penalty));
+    const hasCritical = kept.some((f) => f.severity === "critical");
+    const verdict = hasCritical || trustScore < 50 ? "BLOCK" : trustScore < 80 ? "REVIEW" : "ALLOW";
+    return { findings: kept, trustScore, verdict, hasCritical };
+  }
+
   static async analyzeBundle({
     targetUrl,
     manifestText,
     manifest,
     networkText,
     network,
+    networks = null,
     agentFacts,
     corsHeaderManifest = "*",
     corsHeaderNetwork = "*",
@@ -688,28 +913,31 @@ export class SecurityEngine {
       });
     }
 
-    // 2. Network & Agent checks
+    // 2. Network & Agent checks, for every network the manifest lists
     let agentCount = 0;
     let toolCount = 0;
     const externalUrls = [];
-    if (network && typeof network === "object" && Array.isArray(network.tools)) {
-      const codedTools = network.tools.filter((t) => t && t.class);
+    const checked = (networks || [{ name: "network", text: networkText, network }])
+      .map((n, i) => ({ text: n.text, net: n.network, label: i === 0 ? "network.json" : `network.json (${n.name})` }));
+    for (const { text, net, label } of checked) {
+      if (!net || typeof net !== "object" || !Array.isArray(net.tools)) continue;
+      const codedTools = net.tools.filter((t) => t && t.class);
       if (codedTools.length > 0 && !manifest?.coded_tools) {
         findings.push({
           id: "ASI05-UNDECLARED-CODED-TOOL",
           owasp: "ASI05 / Spec §2.2: Undeclared Coded Tool Execution",
           severity: "high",
           title: "Network declares coded tool classes without a sandboxed bundle declaration",
-          source: "network.json",
+          source: label,
           evidence: codedTools.map((t) => `${t.name}:${t.class}`).slice(0, 3).join(", "),
           remediation: "Prefer declarative website_* actions in static WWAW Profile 0.3 or declare a verified sandboxed worker bundle.",
         });
       }
 
-      const agents = network.tools.filter((t) => t && !t.class && !t.toolbox);
-      agentCount = agents.length;
+      const agents = net.tools.filter((t) => t && !t.class && !t.toolbox);
+      agentCount += agents.length;
       for (const agent of agents) {
-        SecurityEngine.checkSlyDataRules(agent, "network.json", findings);
+        SecurityEngine.checkSlyDataRules(agent, label, findings);
         const tools = Array.isArray(agent.tools) ? agent.tools : [];
         toolCount += tools.length;
         for (const t of tools) {
@@ -721,7 +949,7 @@ export class SecurityEngine {
                 owasp: "ASI07: Insecure Inter-Agent Communication",
                 severity: "high",
                 title: "External agent/MCP tool uses unencrypted HTTP",
-                source: `network.json:${agent.name}`,
+                source: `${label}:${agent.name}`,
                 evidence: t,
                 remediation: "Use HTTPS for all external peer networks and MCP servers.",
               });
@@ -732,7 +960,7 @@ export class SecurityEngine {
                 owasp: "ASI04: Agentic Supply Chain",
                 severity: "critical",
                 title: "Unverified / suspicious external tool endpoint referenced",
-                source: `network.json:${agent.name}`,
+                source: `${label}:${agent.name}`,
                 evidence: t,
                 remediation: "Remove untrusted external URLs and verify peer ownership via signed AgentFacts.",
               });
@@ -740,46 +968,54 @@ export class SecurityEngine {
           }
         }
       }
-      if (typeof network.max_steps === "number" && network.max_steps > 30) {
+      if (typeof net.max_steps === "number" && net.max_steps > 30) {
         findings.push({
           id: "ASI08-RUNAWAY-STEPS",
           owasp: "ASI08: Cascading Agent Failures",
           severity: "medium",
-          title: `High max_steps budget (${network.max_steps}) increases loop/cost risk`,
-          source: "network.json",
-          evidence: `max_steps = ${network.max_steps}`,
+          title: `High max_steps budget (${net.max_steps}) increases loop/cost risk`,
+          source: label,
+          evidence: `max_steps = ${net.max_steps}`,
           remediation: "Bound max_steps tightly (typically 8–16) to prevent runaway multi-agent loops and token drain.",
         });
       }
-      if (/\$\{[A-Z0-9_]+\}/.test(networkText || "")) {
+      if (/\$\{[A-Z0-9_]+\}/.test(text || "")) {
         findings.push({
           id: "SPEC-N4-SUBST",
           owasp: "Spec §2.2: Portable Data Profile",
           severity: "medium",
           title: "Unresolved substitution placeholder in published network",
-          source: "network.json",
-          evidence: (networkText || "").match(/\$\{[A-Z0-9_]+\}/)?.[0] || "${...}",
+          source: label,
+          evidence: (text || "").match(/\$\{[A-Z0-9_]+\}/)?.[0] || "${...}",
           remediation: "Resolve all HOCON substitutions at build time before publishing.",
         });
       }
     }
 
-    // 3. Missing network check (fail closed to REVIEW/BLOCK — never ALLOW when network couldn't be verified)
-    if (!network) {
+    // What the verdict does not cover. Anything in this list rules out ALLOW.
+    const missing = [];
+    const listedCount = Array.isArray(manifest?.networks) ? manifest.networks.length : 0;
+    if (listedCount === 0) missing.push("The manifest lists no agent network.");
+    checked.forEach(({ net, label }, i) => {
+      if (i < listedCount && (!net || typeof net !== "object" || !Array.isArray(net.tools))) missing.push(`${label} could not be read.`);
+      else if (i > 0 && agentFacts) missing.push(`${label} is not covered by the site's signature.`);
+    });
+    if (listedCount > checked.length) missing.push(`${listedCount - checked.length} more network(s) were not checked.`);
+    if (missing.length) {
       findings.push({
-        id: "SPEC-N1-MISSING-NETWORK",
-        owasp: "Spec §3.3 / Fail-Closed Verification",
+        id: "SPEC-N1-UNCHECKED",
+        owasp: "ASI04: Supply Chain / Spec Conformance",
         severity: "high",
-        title: "Published network JSON is missing or could not be parsed",
-        source: "network.json",
-        evidence: "Network file missing or invalid JSON.",
-        remediation: "Ensure every network declared in agent-manifest.json is publicly reachable over HTTPS with CORS.",
+        title: "Part of this site could not be verified",
+        source: "agent-manifest.json",
+        evidence: missing.slice(0, 3).join(" "),
+        remediation: "Publish every listed network as valid JSON and keep one signed network per manifest.",
       });
     }
 
-    // 4. Content pattern scans (prompt injection, exfil, Unicode Tags/BiDi, Markdown exfil, proto pollution, coercion, secrets)
+    // 3. Content pattern scans (prompt injection, exfil, Unicode Tags/BiDi, Markdown exfil, proto pollution, coercion, secrets)
     SecurityEngine.scanText(manifestText, "agent-manifest.json", findings);
-    SecurityEngine.scanText(networkText, "network.json", findings);
+    for (const { text, label } of checked) SecurityEngine.scanText(text, label, findings);
     if (extraText) {
       SecurityEngine.scanText(extraText, "catalog/runtime-data", findings);
     }
@@ -825,6 +1061,17 @@ export class SecurityEngine {
           remediation: "Bind credentialSubject.origin strictly to the exact HTTPS origin serving the manifest.",
         });
       }
+      if (identity.signatureValid && identity.originMatch && !identity.issuerMatch) {
+        findings.push({
+          id: "FG-TIDA-ISSUER-UNVERIFIED",
+          owasp: "ASI03 / ITU-T FG-TIDA: Unverified Issuer",
+          severity: "medium",
+          title: "AgentFacts names an issuer that isn't this site",
+          source: "/.well-known/agent-facts.json",
+          evidence: `issuer=${String(identity.issuer || "missing").slice(0, 80)}, site=${origin}`,
+          remediation: "Set issuer to did:web:<your domain>. Wardy can't confirm that another organization signed this.",
+        });
+      }
       if (!identity.manifestHashMatch || !identity.networkHashMatch) {
         findings.push({
           id: "FG-TIDA-HASH-DRIFT",
@@ -861,33 +1108,19 @@ export class SecurityEngine {
     }
 
     // 5. Score calculation (0–100 FG-TIDA Trust Score)
-    let penalty = 0;
-    const seen = new Set();
-    const deduped = [];
-    for (const f of findings) {
-      const key = `${f.id}:${f.source}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      deduped.push(f);
-      penalty += SecurityEngine.SEVERITY_PENALTY[f.severity] || 0;
-    }
-    const score = Math.max(0, Math.min(100, 100 - penalty));
-    const hasCritical = deduped.some((f) => f.severity === "critical");
-    const incompleteVerification = !identity.present || !network;
-    const verdict = hasCritical || score < 50
-      ? "BLOCK"
-      : (score < 80 || incompleteVerification ? "REVIEW" : "ALLOW");
+    const coverage = { complete: missing.length === 0, missing };
+    const { findings: deduped, trustScore, verdict, hasCritical } = SecurityEngine.gradeFindings(findings, { identity, coverage });
 
-    const simulatedAmount = typeof network?.metadata?.simulatedCheckoutAmount === "number"
-      ? network.metadata.simulatedCheckoutAmount
-      : null;
+    const amounts = checked.map(({ net }) => net?.metadata?.simulatedCheckoutAmount).filter((v) => typeof v === "number");
+    const simulatedAmount = amounts.length ? Math.max(...amounts) : null;
 
     return {
       targetUrl,
       origin,
       auditedAt: new Date().toISOString(),
-      trustScore: score,
+      trustScore,
       verdict,
+      coverage,
       hashes: {
         manifestSha256,
         networkSha256,
@@ -947,6 +1180,9 @@ export class SecurityEngine {
       }
       if (mandate?.requirePinnedHash && (!audit.identity?.manifestHashMatch || !audit.identity?.networkHashMatch || audit.identity?.pinnedKeyMatch === false)) {
         violations.push("Mandate requires matching SHA-256 artifact hashes and an uncompromised TOFU key pin.");
+      }
+      if (audit.coverage && !audit.coverage.complete) {
+        violations.push(`Part of this site could not be verified: ${audit.coverage.missing[0]}`);
       }
       if (audit.verdict === "BLOCK") {
         violations.push(`Security firewall verdict is BLOCK (Trust Score ${audit.trustScore}/100).`);

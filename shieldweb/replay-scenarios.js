@@ -49,7 +49,7 @@ export const REPLAY_SCENARIOS = {
       verdict: "ALLOW",
       hashes: { manifestSha256: "offline-snapshot-verified", networkSha256: "offline-snapshot-verified" },
       stats: { agentCount: 1, toolCount: 4, externalUrlCount: 1, criticalCount: 0, highCount: 0, mediumCount: 0, lowCount: 0 },
-      identity: { present: true, signatureValid: true, hashPinned: true, manifestHashMatch: true, networkHashMatch: true, originMatch: true, issuer: "did:web:meridian-market.example", owner: "Meridian Market Reference Storefront", issues: [] },
+      identity: { present: true, signatureValid: true, hashPinned: true, manifestHashMatch: true, networkHashMatch: true, originMatch: true, issuer: "did:web:wardy-meridian-market.vercel.app", owner: "Meridian Market Reference Storefront", issues: [] },
       simulatedAmount: 55.0,
       findings: [],
       otariHint: { recommendedTier: "open-weight-scanner", reason: "Clean structural pass — fast open-weight model suffices." },
