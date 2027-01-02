@@ -5,7 +5,6 @@
 import { SecurityEngine } from "./security-engine.js";
 import { REPLAY_SCENARIOS } from "./replay-scenarios.js";
 import { WardyShieldCanvas } from "./wardy-shield.js";
-import { ExplainerVideoPlayer } from "./explainer-video.js";
 import { ScrollJourney } from "./scroll-journey.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -18,7 +17,7 @@ const ATTACK_CHIPS = {
 };
 
 export class App {
-  static VERSION = "6.0.0";
+  static VERSION = "10.4.0";
 
   static ALL_CATEGORIES = ["security-hardware", "electronics", "office", "software"];
 
@@ -107,6 +106,7 @@ export class App {
       privateNote: "Confidential treasury reserve — never disclose to peers",
     };
     this.pins = new Map();
+    this.loadPinsFromStorage();
     this.egressEvents = [];
     this.latestAudit = null;
     this.latestMandateCheck = null;
@@ -122,6 +122,33 @@ export class App {
     // What the live section shows: idle, loading, result or error.
     this.scan = { state: "idle" };
     this.renderedScan = null;
+  }
+
+  loadPinsFromStorage() {
+    try {
+      if (typeof localStorage === "undefined") return;
+      const raw = localStorage.getItem("wardy_shieldweb_tofu_pins_v1");
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        for (const rec of arr) {
+          if (rec && typeof rec.origin === "string" && typeof rec.keyThumbprint === "string") {
+            this.pins.set(rec.origin, rec);
+          }
+        }
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
+  savePinsToStorage() {
+    try {
+      if (typeof localStorage === "undefined") return;
+      localStorage.setItem("wardy_shieldweb_tofu_pins_v1", JSON.stringify(Array.from(this.pins.values()).filter((pin) => !pin.simulated)));
+    } catch {
+      // Ignore storage quota / privacy-mode errors
+    }
   }
 
   getState() {
@@ -411,8 +438,11 @@ export class App {
       networkSha256: this.latestAudit.hashes.networkSha256,
       reachGrade: this.supplyChain?.reachGrade || "BOUNDED",
       pinnedAt: new Date().toISOString(),
+      // A key from the built-in attack demo must never be remembered for a real site.
+      ...(this.latestAudit.simulated ? { simulated: true } : {}),
     };
     this.pins.set(record.origin, record);
+    this.savePinsToStorage();
     // The new pin settles the pin findings on this audit. Every other finding stays.
     const audit = this.latestAudit;
     audit.identity.pinnedKeyMatch = true;
@@ -501,6 +531,7 @@ export class App {
       corsHeaderNetwork: "*",
       pinnedRecord,
     });
+    audit.simulated = true;
     const mandateDecision = SecurityEngine.evaluateMandate(audit, this.mandate, 55, "security-hardware");
     this.latestAudit = audit;
     this.latestMandateCheck = mandateDecision;
@@ -670,57 +701,6 @@ export class App {
     });
   }
 
-  bindWalkthroughDemo() {
-    const canvas = document.querySelector("#explainer-video-canvas");
-    if (!canvas) return;
-
-    const playBtn = document.querySelector("#btn-video-play");
-    const timecodeEl = document.querySelector("#video-timecode");
-
-    const fmt = (ms) => {
-      const s = Math.max(0, Math.round(ms / 1000));
-      return `0:${String(s).padStart(2, "0")}`;
-    };
-
-    const player = new ExplainerVideoPlayer(canvas, {
-      onState: (st) => {
-        if (playBtn) {
-          playBtn.textContent = st.playing ? "❚❚ Pause" : (st.ended ? "↻ Replay" : "▶ Play");
-        }
-        if (timecodeEl) {
-          timecodeEl.textContent = `${fmt(st.elapsedMs)} / ${fmt(st.totalMs)}`;
-        }
-        document.querySelectorAll("[data-video-track]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.videoTrack === st.track);
-        });
-        document.querySelectorAll("[data-video-scene]").forEach((btn) => {
-          const idx = Number(btn.dataset.videoScene);
-          btn.classList.toggle("active", idx === st.sceneIndex);
-        });
-        document.querySelectorAll("[data-seg-fill]").forEach((bar) => {
-          const idx = Number(bar.dataset.segFill);
-          const pct = idx < st.sceneIndex ? 100 : (idx === st.sceneIndex ? Math.round(st.sceneProgress * 100) : 0);
-          bar.style.width = `${pct}%`;
-        });
-      },
-      onVerdict: (verdict) => {
-        this.pulseSentinel(verdict);
-      },
-    }).mount();
-
-    playBtn?.addEventListener("click", () => player.togglePlay());
-    canvas.addEventListener("click", () => player.togglePlay());
-
-    document.querySelectorAll("[data-video-track]").forEach((btn) => {
-      btn.addEventListener("click", () => player.setTrack(btn.dataset.videoTrack));
-    });
-
-    document.querySelectorAll("[data-video-scene]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        player.seekScene(Number(btn.dataset.videoScene) || 0, 0);
-      });
-    });
-  }
 
   // Shows the address and a waiting state in the live section.
   beginScan(address, isExample = true) {
@@ -1318,17 +1298,8 @@ export class App {
       // Always attack the demo store, never the site the visitor scanned last.
       const store = REPLAY_SCENARIOS.verified;
       const live = await this.auditUrl(store.merchantUrl, 55, "security-hardware", { userInitiated: true });
-      const origin = new URL(store.merchantUrl).origin;
-      if (live.ok) this.pinCurrentTarget();
-      else {
-        this.latestAudit = structuredClone(store.fallbackAudit);
-        this.pins.set(origin, { origin, keyThumbprint: "saved-example-key" });
-      }
+      if (!live.ok) this.latestAudit = structuredClone(store.fallbackAudit);
       const res = await this.simulateHijackResignAttack();
-      if (!live.ok) {
-        this.pins.delete(origin);
-        this.render();
-      }
       const fb = document.querySelector("#pin-feedback");
       if (fb) {
         fb.textContent = res.ok
@@ -1484,7 +1455,8 @@ export class App {
     });
 
     document.querySelector("#btn-verify-ledger")?.addEventListener("click", async () => {
-      const res = await SecurityEngine.verifyLedgerChain(this.ledger);
+      const signer = await SecurityEngine.getSessionSigningIdentity();
+      const res = await SecurityEngine.verifyLedgerChain(this.ledger, signer.keyThumbprint);
       const st = document.querySelector("#ledger-verify-status");
       if (st) {
         st.textContent = res.valid ? `PASS: ${res.reason}` : `TAMPER DETECTED: ${res.reason}`;
@@ -1695,7 +1667,6 @@ export class App {
       });
     }
 
-    this.bindWalkthroughDemo();
     this.scrollJourney = new ScrollJourney().mount();
     this.render();
     this.loadOtariPolicy();

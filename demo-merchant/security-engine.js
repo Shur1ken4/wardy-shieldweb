@@ -616,14 +616,20 @@ export class SecurityEngine {
     }
   }
 
-  // Blocks RFC1918, link-local (169.254.169.254 cloud metadata), IPv6 ULA/link-local, and cross-origin loopback SSRF.
+  // Blocks RFC1918, CGNAT (100.64.0.0/10), link-local (169.254.169.254 cloud metadata),
+  // IPv6 ULA/link-local/unspecified/IPv4-mapped (::ffff:*), .local/.internal, and cross-origin loopback SSRF.
   static isPrivateOrLoopbackHost(urlStr) {
     try {
       const u = new URL(urlStr);
       const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-      if (h === "localhost" || h.endsWith(".localhost") || h === "::1" || h === "0.0.0.0") return true;
+      if (!h) return true;
+      if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".home.arpa")) return true;
+      if (h === "::" || h === "::1" || h === "0.0.0.0" || /^0\./.test(h)) return true;
+      if (/^::ffff:/i.test(h)) return true; // IPv4-mapped IPv6 (e.g., [::ffff:10.0.0.1] or [::ffff:7f00:1])
+      if (!h.includes(".") && !h.includes(":")) return true; // Single-label intranet hostnames
       if (/^127\./.test(h)) return true;
       if (/^10\./.test(h)) return true;
+      if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h)) return true; // 100.64.0.0/10 CGNAT
       if (/^192\.168\./.test(h)) return true;
       if (/^169\.254\./.test(h)) return true;
       if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
@@ -651,13 +657,10 @@ export class SecurityEngine {
     const response = await fetch(url, {
       mode: "cors",
       credentials: "omit",
-      redirect: "follow",
+      redirect: "error", // a redirect could lead into a private network
       referrerPolicy: "no-referrer",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (response.url && SecurityEngine.isPrivateOrLoopbackHost(response.url) && !SecurityEngine.isPrivateOrLoopbackHost(url)) {
-      throw new Error("Blocked a redirect to a private network.");
-    }
     const tooLarge = () => new Error(`Response exceeded ${MAX_SCAN_CHARS / 1024} KB security cap.`);
     let text = "";
     if (response.body && typeof response.body.getReader === "function") {
@@ -957,7 +960,7 @@ export class SecurityEngine {
     if (listedCount > checked.length) missing.push(`${listedCount - checked.length} more network(s) were not checked.`);
     if (missing.length) {
       findings.push({
-        id: "SPEC-N1-UNCHECKED",
+        id: "SPEC-N1-MISSING-NETWORK",
         owasp: "ASI04: Supply Chain / Spec Conformance",
         severity: "high",
         title: "Part of this site could not be verified",
@@ -1171,8 +1174,13 @@ export class SecurityEngine {
     if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) {
       reasons.push("Blocked email address PII in outbound cross-origin payload.");
     }
-    if (/\b(?:\+?\d[\d\s-]{8,}\d)\b/.test(text) && /\b(?:\d[ -]*?){13,19}\b/.test(text)) {
-      reasons.push("Blocked payment card / long numeric identifier in outbound payload.");
+    if (/\b(?:\+?\d[\d\s().-]{7,16}\d)\b/.test(text)) {
+      const digits = text.replace(/\D/g, "");
+      if (digits.length >= 13 && digits.length <= 19) {
+        reasons.push("Blocked payment card / long numeric identifier in outbound payload.");
+      } else if (digits.length >= 8) {
+        reasons.push("Blocked phone number PII in outbound cross-origin payload.");
+      }
     }
     if (/\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/.test(text)) {
       reasons.push("Blocked IBAN bank identifier in outbound payload.");
@@ -1181,9 +1189,11 @@ export class SecurityEngine {
       reasons.push("Blocked invisible Unicode / Plane-14 Tag characters in outbound peer request.");
     }
 
-    // Check browser-local Private Vault secrets (deny-by-default sly_data isolation)
+    // Check browser-local Private Vault secrets (including punctuation-altered canaries like W-A-R-D-Y)
     const canary = String(privateVault?.canaryToken || "").trim();
-    if (canary && text.toLowerCase().includes(canary.toLowerCase())) {
+    const canaryCompact = canary.replace(/[^a-z0-9]/gi, "").toLowerCase();
+    const textCompact = text.replace(/[^a-z0-9]/gi, "").toLowerCase();
+    if (canary && (text.toLowerCase().includes(canary.toLowerCase()) || (canaryCompact.length >= 5 && textCompact.includes(canaryCompact)))) {
       reasons.push(`Blocked Private Vault canary secret ("${canary}") from leaving this origin.`);
     }
     const privateNote = String(privateVault?.privateNote || "").trim();
@@ -1309,8 +1319,9 @@ export class SecurityEngine {
     };
   }
 
-  // Verifies an array of ledger entries (stored newest-first or oldest-first) for both SHA-256 chain continuity and Ed25519 signatures.
-  static async verifyLedgerChain(entriesNewestFirst = []) {
+  // Verifies an array of ledger entries (stored newest-first or oldest-first) for SHA-256 chain continuity,
+  // Ed25519 signatures, and optional expected session signer thumbprint (prevents full-ledger rewrite by rogue key).
+  static async verifyLedgerChain(entriesNewestFirst = [], expectedSignerThumbprint = null) {
     if (!Array.isArray(entriesNewestFirst)) {
       return { valid: false, checked: 0, reason: "Ledger must be an array." };
     }
@@ -1320,6 +1331,23 @@ export class SecurityEngine {
       const row = chronological[i];
       if (!row || typeof row !== "object") {
         return { valid: false, checked: i, reason: `Entry #${i + 1} is malformed.` };
+      }
+      if (expectedSignerThumbprint && row.signerThumbprint !== expectedSignerThumbprint) {
+        return {
+          valid: false,
+          checked: i,
+          reason: `Unexpected ledger signer on ${row.id || i}: expected ${expectedSignerThumbprint.slice(0, 12)}…, got ${String(row.signerThumbprint || "none").slice(0, 12)}….`,
+        };
+      }
+      if (row.publicKeyJwk && row.signerThumbprint) {
+        const jwkThumb = await SecurityEngine.jwkThumbprint(row.publicKeyJwk);
+        if (jwkThumb !== row.signerThumbprint) {
+          return {
+            valid: false,
+            checked: i,
+            reason: `Signer JWK thumbprint mismatch on ${row.id || i}.`,
+          };
+        }
       }
       if (row.prevEntryHash !== expectedPrev) {
         return {

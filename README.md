@@ -1,4 +1,4 @@
-# Wardy ShieldWeb (v9.1)
+# Wardy ShieldWeb (v10.4)
 
 **The firewall between your AI and the web — browser-native cryptographic passport verifier, prompt-injection blocker, and 4-agent adversarial security auditor for the Open Agentic Web (WWAW MVP Profile v0.3).**
 
