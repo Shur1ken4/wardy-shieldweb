@@ -17,7 +17,7 @@ const ATTACK_CHIPS = {
 };
 
 export class App {
-  static VERSION = "10.4.0";
+  static VERSION = "11.0.0";
 
   static ALL_CATEGORIES = ["security-hardware", "electronics", "office", "software"];
 
