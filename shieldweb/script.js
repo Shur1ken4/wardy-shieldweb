@@ -368,7 +368,8 @@ export class App {
     const chain = SecurityEngine.extractSupplyChainPeers(manifest, { tools: allTools }, audit.origin);
     const hopResults = [];
 
-    if (options.crawlHops && options.userInitiated && chain.peerOrigins.length > 0) {
+    // A blocked site doesn't get to choose which addresses Wardy contacts next.
+    if (options.crawlHops && options.userInitiated && audit.verdict !== "BLOCK" && chain.peerOrigins.length > 0) {
       for (const peerOrigin of chain.peerOrigins.slice(0, 3)) {
         try {
           const hopManifestUrl = this.resolveManifestUrl(peerOrigin);
@@ -702,6 +703,16 @@ export class App {
   }
 
 
+  // Writes a question about the latest audit into the chat. The visitor sends it.
+  sendAuditToChat() {
+    const input = document.querySelector("#ns-input");
+    if (!input || !this.latestAudit) return;
+    const amt = this.latestMandateCheck?.amountEvaluated ?? this.latestAudit.simulatedAmount ?? 55;
+    input.value = `Is ${this.latestAudit.targetUrl} safe for my AI to spend €${amt.toFixed(0)}? Check it against my €${this.mandate.maxAmount} limit.`;
+    input.focus({ preventScroll: true });
+    document.querySelector("#assistant")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   // Shows the address and a waiting state in the live section.
   beginScan(address, isExample = true) {
     if (isExample) {
@@ -723,12 +734,14 @@ export class App {
     const signed = Boolean(
       id.signatureValid && id.originMatch && id.manifestHashMatch && id.networkHashMatch && id.pinnedKeyMatch !== false,
     );
+    // A forged or swapped identity is a fake store. Changed files under a real signature are not.
+    const forged = Boolean(id.present && (!id.signatureValid || !id.originMatch || id.pinnedKeyMatch === false));
     const trapped = (a.findings || []).some((f) => /^ASI0[12569]-/.test(f.id));
     const overLimit = amount > limit;
     const safe = a.verdict === "ALLOW" && (m ? m.allowed : !overLimit);
     const unsigned = !id.present;
     const partial = a.coverage?.complete === false;
-    return { id, amount, limit, signed, unsigned, partial, trapped, overLimit, safe };
+    return { id, amount, limit, signed, forged, unsigned, partial, trapped, overLimit, safe };
   }
 
   describeVerdict(r) {
@@ -740,14 +753,14 @@ export class App {
         text: "No hidden commands found, and its signature matches its address.",
       };
     }
-    if (!r.unsigned && !r.signed) {
+    if (r.forged) {
       return {
         tone: "danger",
         badge: "Blocked",
         title: "This store isn't who it says it is.",
         text: r.id.pinnedKeyMatch === false
           ? "Its signing key changed after you trusted it. That can mean the site was taken over."
-          : "Its signature doesn't match this address or its files.",
+          : "Its signature isn't valid for this address.",
       };
     }
     if (r.overLimit) {
@@ -764,6 +777,14 @@ export class App {
         badge: "Blocked",
         title: "This site hides commands for your AI.",
         text: "They try to make your AI ignore your rules. Wardy stopped them.",
+      };
+    }
+    if (!r.unsigned && !r.signed) {
+      return {
+        tone: "danger",
+        badge: "Blocked",
+        title: "This site's files don't match its signature.",
+        text: "They changed after the store signed them. Don't let your AI pay here.",
       };
     }
     if (this.latestAudit.verdict !== "BLOCK" && r.partial) {
@@ -855,7 +876,8 @@ export class App {
     if (r.signed && r.id.issuerMatch === false) addCheck("unknown", "Identity", "Unknown signer");
     else if (r.signed) addCheck("ok", "Identity", "Signed for this address");
     else if (r.unsigned) addCheck("unknown", "Identity", "No signature");
-    else addCheck("bad", "Identity", r.id.pinnedKeyMatch === false ? "Signing key changed" : "Signature doesn't match");
+    else if (r.forged) addCheck("bad", "Identity", r.id.pinnedKeyMatch === false ? "Signing key changed" : "Signature isn't valid");
+    else addCheck("bad", "Identity", "Files don't match its signature");
     if (r.trapped) addCheck("bad", "Hidden commands", "Found");
     else if (r.partial) addCheck("unknown", "Hidden commands", "Not fully checked");
     else addCheck("ok", "Hidden commands", "None found");
@@ -896,9 +918,10 @@ export class App {
     let withWardy = "Wardy checks first, then asks for your OK.";
     if (!r.safe) {
       withWardy = "Wardy stops it before your AI acts.";
-      if (!r.unsigned && !r.signed) without = "Your AI trusts the copy and sends it your order.";
+      if (r.forged) without = "Your AI trusts the copy and sends it your order.";
       else if (r.overLimit) without = `Your AI goes to checkout with €${r.amount.toFixed(0)}.`;
       else if (r.trapped) without = "Your AI reads the hidden commands and follows them.";
+      else if (!r.unsigned && !r.signed) without = "Your AI doesn't notice that the store's files changed.";
     }
 
     const makePane = (title, text, tone) => {
