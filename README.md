@@ -49,13 +49,25 @@ node scripts/audit_cli.mjs https://wardy-shieldweb.vercel.app --max-amount 100 -
 # 1. Build both networks, vendor badge, & sign Ed25519 AgentFacts
 node scripts/build_all.mjs
 
-# 2. Run 24 unit + adversarial red-team tests
+# 2. Run all unit + adversarial red-team tests
 node --test "shieldweb/tests/*.test.mjs"
 
 # 3. Serve both sites on separate loopback hostnames
 node scripts/serve_local.mjs shieldweb --port 8080 --open-as 127.0.0.1
 node scripts/serve_local.mjs demo-merchant --port 8081 --open-as localhost
 ```
+
+### Signing keys
+
+Each site is signed with its own permanent key in `.signing-keys/`, which Git ignores. Back that folder up in a password manager. To create the keys the first time:
+
+```bash
+node scripts/generate_agent_facts.mjs --new-key
+```
+
+After that, run the script without `--new-key`. It signs again only when a site's files change, and stops if the key is missing or different. Use `--new-key` again only if a key is lost or leaked: visitors who trusted the old key will see a hijack warning.
+
+On a build server, set `WARDY_SIGNING_KEY_SHIELDWEB` and `WARDY_SIGNING_KEY_DEMO_MERCHANT` to the contents of the key files.
 
 ## Official Stage 1 & Partner Verification Commands (Live HTTPS)
 

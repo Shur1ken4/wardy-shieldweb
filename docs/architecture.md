@@ -48,7 +48,7 @@ sequenceDiagram
 ## 3. Cryptographic Integrity & Pinning Flow
 
 1. At build time (`scripts/generate_agent_facts.mjs`), both sites compute SHA-256 digests of their final `agent-manifest.json` and resolved `.network.json`.
-2. An ephemeral WebCrypto **Ed25519** keypair signs a W3C Verifiable Credential (`/.well-known/agent-facts.json`) binding `origin`, `network`, `pinnedManifestSha256`, and `pinnedNetworkSha256`. Private keys stay strictly in memory and are never saved to disk.
+2. Each site's permanent WebCrypto **Ed25519** key signs a W3C Verifiable Credential (`/.well-known/agent-facts.json`) binding `origin`, `network`, `pinnedManifestSha256`, and `pinnedNetworkSha256`. Private keys live outside Git, in `.signing-keys/` or an environment variable. The script refuses to sign with a different key unless `--new-key` is passed, because a changed key looks like a hijack to visitors who trusted the site.
 3. At runtime, `SecurityEngine.verifyAgentFacts()` verifies the Ed25519 signature over canonical JSON and compares live fetched SHA-256 digests byte-for-byte. A single-byte edit immediately triggers `FG-TIDA-HASH-DRIFT` (`BLOCK`).
 4. Every audit can also export a session-signed `shieldweb-attestation-*.jsonld` verifiable directly in Tab 2 via `SecurityEngine.verifySignedAttestation()`, plus a compact deterministic Solana memo digest (`wardy:sw:v1|...`) for optional off-box anchoring.
 

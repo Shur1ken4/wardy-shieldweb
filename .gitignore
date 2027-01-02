@@ -5,6 +5,7 @@ ref-agentic-web/
 .env
 .env.*
 *.key
+.signing-keys/
 *.pem
 *.log
 

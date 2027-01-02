@@ -92,9 +92,10 @@ if (opts.shieldwebUrl || opts.merchantUrl) {
   const mmHost = opts.merchantUrl ? new URL(opts.merchantUrl).host : null;
   const oldSwHost = new URL(oldShieldOrigin).host;
   const oldMmHost = new URL(oldMerchantOrigin).host;
+  // No trailing colon: the issuer is the bare did:web:<host> and must follow the address too.
   await replaceInFile("scripts/generate_agent_facts.mjs", [
-    swHost ? [`did:web:${oldSwHost}:`, `did:web:${swHost}:`] : [null, null],
-    mmHost ? [`did:web:${oldMmHost}:`, `did:web:${mmHost}:`] : [null, null],
+    swHost ? [`did:web:${oldSwHost}`, `did:web:${swHost}`] : [null, null],
+    mmHost ? [`did:web:${oldMmHost}`, `did:web:${mmHost}`] : [null, null],
   ]);
   await replaceInFile("demo-merchant/scenarios/spoofed-agent-facts.json", [
     mmHost ? [`did:web:${oldMmHost}:`, `did:web:${mmHost}:`] : [null, null],
