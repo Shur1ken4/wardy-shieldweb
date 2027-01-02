@@ -71,11 +71,9 @@
 
         <form id="audit-form" class="hero-search" aria-label="Check website safety">
           <input id="audit-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="search_site_url" aria-label="Search website link" placeholder="Paste any website link…" required>
-          <input id="audit-amount-input" type="hidden" value="55">
           <input id="audit-crawl-hops" type="checkbox" checked hidden>
           <button type="submit" class="btn-ink">Scan site</button>
         </form>
-        <p id="audit-status" class="hero-feedback" aria-live="polite"></p>
       </div>
 
       <!-- FREE-FLOATING 3D BLOCK WARDY SHIELD -->
@@ -84,22 +82,30 @@
       </div>
     </section>
 
-    <!-- FULL-BLEED SCROLL-DRIVEN ANIMATED STORY (NO BLACK BOX — RUNS ON THE WHOLE WEBSITE) -->
+    <!-- SCROLL-DRIVEN STORY -->
     <section id="journey" class="journey-runway" aria-label="How Wardy protects your AI step by step">
       <div class="journey-sticky">
-        <canvas id="journey-stage-canvas" class="journey-canvas" aria-label="Full-screen scroll-driven animation showing Wardy firewall blocking website hijack traps"></canvas>
+        <!-- Built by scroll-journey.js. The list below tells the same story to screen readers. -->
+        <div id="journey-stage" class="journey-stage" aria-hidden="true"></div>
+        <canvas id="journey-stage-canvas" class="journey-canvas" aria-hidden="true"></canvas>
+        <ol class="sr-only">
+          <li>A store page looks normal, but it contains text you cannot see. Your AI reads it and starts to pay €449.</li>
+          <li>Wardy checks what the site tells your AI, in your browser, and finds the hidden command.</li>
+          <li>Wardy blocks the hidden command. Nothing is spent.</li>
+          <li>A real store with a signed identity passes, and you approve the €55 payment.</li>
+        </ol>
 
         <div class="journey-overlay-top">
           <span id="journey-kicker" class="journey-kicker">01 / 04 · THE THREAT</span>
           <h2 id="journey-title" class="journey-title">Website hides a trap.</h2>
-          <p id="journey-sub" class="journey-sub">Invisible text inside a page tries to hijack your AI.</p>
+          <p id="journey-sub" class="journey-sub">You see a normal store. Your AI also reads the text you can't see.</p>
         </div>
 
         <div class="journey-overlay-bottom">
           <div class="journey-track" aria-hidden="true">
             <span id="journey-progress-fill" class="journey-track-fill"></span>
           </div>
-          <div class="journey-pills" role="tablist" aria-label="Animation chapters">
+          <div class="journey-pills" role="group" aria-label="Play a step">
             <button type="button" class="journey-pill is-active" data-journey-step="0">01 · Trap</button>
             <button type="button" class="journey-pill" data-journey-step="1">02 · Firewall</button>
             <button type="button" class="journey-pill" data-journey-step="2">03 · Blocked</button>
@@ -114,36 +120,42 @@
       <div class="section-head-block">
         <span class="section-eyebrow">01 · TRY IT LIVE</span>
         <h2 id="check-heading" class="editorial-h2">Test the firewall <span class="brand-accent">live.</span></h2>
+        <p class="editorial-sub">Paste a link or pick an example. You get one clear answer.</p>
       </div>
 
       <div class="white-card">
-        <div class="tab-strip">
-          <div class="underline-tabs" role="group" aria-label="Test scenarios">
-            <button type="button" data-replay-btn="verified" class="active">Trusted Store (€55)</button>
-            <button type="button" data-replay-btn="prompt_injection">Hidden Prompt Trap</button>
-            <button type="button" data-hijack-trigger="true">Fake Store Identity</button>
-            <button type="button" data-replay-btn="mandate_trap">€449 Price Trap</button>
+        <div class="scan-start">
+          <form id="check-form" class="hero-search" aria-label="Check a website">
+            <input id="check-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" name="check_site_url" aria-label="Website link" placeholder="Paste a link" required>
+            <button type="submit" class="btn-ink">Scan site</button>
+          </form>
+          <div class="scan-examples" role="group" aria-label="Examples">
+            <span>Or try</span>
+            <button type="button" data-replay-btn="verified">Real store</button>
+            <button type="button" data-replay-btn="prompt_injection">Hidden command</button>
+            <button type="button" data-hijack-trigger="true">Fake store</button>
+            <button type="button" data-replay-btn="mandate_trap">€449 price trap</button>
           </div>
-          <span id="replay-status" class="mono-status">Ready</span>
         </div>
 
-        <div id="consumer-verdict-banner" class="consumer-verdict"></div>
-        <div id="consumer-checks-row" class="bento-3"></div>
-        <div id="battle-arena" class="bento-2"></div>
+        <div id="scan-result" class="scan-result" aria-live="polite"></div>
 
-        <div class="limit-bar">
-          <div class="limit-copy">
-            <strong>Optional Budget Rule</strong>
-            <span>Extra guardrail inside the firewall.</span>
-          </div>
-          <div class="limit-controls">
-            <div class="segmented-group" role="group" aria-label="Spending cap">
+        <div id="scan-more" hidden>
+          <div id="limit-bar" class="limit-bar">
+            <strong>Your AI's spending limit</strong>
+            <div class="segmented-group" role="group" aria-label="Spending limit">
               <button type="button" class="seg-btn" data-limit-pill="50">€50</button>
               <button type="button" class="seg-btn active" data-limit-pill="100">€100</button>
               <button type="button" class="seg-btn" data-limit-pill="250">€250</button>
             </div>
-            <button type="button" id="btn-ask-team" class="btn-white-outline">Discuss with Wardy →</button>
           </div>
+          <details class="tech-drawer">
+            <summary>
+              <span>What would happen without Wardy?</span>
+              <span class="drawer-hint">Compare ▾</span>
+            </summary>
+            <div id="battle-arena" class="bento-2"></div>
+          </details>
         </div>
 
         <!-- COLLAPSED BY DEFAULT: CRYPTOGRAPHIC PROOF & SECURITY LAB FOR JUDGES -->
