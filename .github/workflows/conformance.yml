@@ -25,4 +25,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run the official Stage 1 check
-        run: node conformance/check_site.mjs "${{ matrix.site }}" --scripted-only
+        run: node conformance/check_site.mjs "${{ matrix.site }}"
