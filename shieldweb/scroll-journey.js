@@ -671,7 +671,7 @@ export class ScrollJourney {
       ctx.fillRect(cx + px * unit - s / 2, cy - py * unit - s / 2, s, s);
     }
 
-    const blink = time % 4.6 < 0.12 ? 0.15 : 1;
+    const blink = !this.reducedMotion && time % 4.6 < 0.12 ? 0.15 : 1;
     ctx.globalAlpha = done;
     ctx.fillStyle = angry ? RED : GREEN;
     for (const dir of [-1, 1]) {
