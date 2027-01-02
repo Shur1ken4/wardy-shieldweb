@@ -237,3 +237,38 @@ test("14. Real pins survive a reload, keys from the attack demo do not", async (
     else delete globalThis.localStorage;
   }
 });
+
+test("15. Every method the pages call on themselves exists", async () => {
+  for (const file of ["../script.js", "../../demo-merchant/script.js"]) {
+    const code = await readFile(new URL(file, import.meta.url), "utf8");
+    const called = new Set([...code.matchAll(/\bthis\.([A-Za-z_]\w*)\(/g)].map((m) => m[1]));
+    const missing = [...called].filter((name) => !new RegExp(`^\\s+(?:static )?(?:async )?${name}\\(.*\\{$|this\\.${name} = `, "m").test(code));
+    assert.deepEqual(missing, [], file);
+  }
+});
+
+test("16. Each example explains its own attack when the real store files are scanned", async () => {
+  const store = "https://wardy-meridian-market.vercel.app";
+  const read = async (url) => {
+    try {
+      const text = await readFile(new URL(`../../demo-merchant${new URL(url).pathname}`, import.meta.url), "utf8");
+      return { ok: true, status: 200, text, acao: "*" };
+    } catch {
+      return { ok: false, status: 404, text: "", acao: null };
+    }
+  };
+  const expected = [
+    ["/agent-manifest.json", 55, "Safe", /can use this site/],
+    ["/scenarios/injected-manifest.json", 55, "Blocked", /hides commands/],
+    ["/scenarios/bait-manifest.json", 449, "Blocked", /449 is over your limit/],
+    ["/scenarios/spoofed-manifest.json", 55, "Blocked", /isn't who it says/],
+  ];
+  for (const [file, amount, badge, title] of expected) {
+    const page = new App();
+    page.latestAudit = await S.analyzeBundle(await S.collectBundle(store + file, read));
+    page.latestMandateCheck = S.evaluateMandate(page.latestAudit, page.mandate, amount, "security-hardware");
+    const verdict = page.describeVerdict(page.readAudit());
+    assert.equal(verdict.badge, badge, file);
+    assert.match(verdict.title, title, file);
+  }
+});
