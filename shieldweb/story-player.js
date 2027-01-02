@@ -15,25 +15,25 @@ const CHAPTERS = [
   {
     kicker: "THE THREAT",
     title: "Website hides a trap.",
-    sub: "You see a normal store. Your AI also reads the text you can't see.",
+    sub: "Your AI reads text you can't see.",
     tone: "danger",
   },
   {
     kicker: "FIREWALL ON",
     title: "Wardy steps in.",
-    sub: "It checks what the site tells your AI, right in your browser.",
+    sub: "It checks the page before your AI acts.",
     tone: "safe",
   },
   {
     kicker: "BLOCKED",
     title: "Trap shattered.",
-    sub: "The hidden command never reaches your AI. Nothing is spent.",
+    sub: "The hidden command never reaches your AI.",
     tone: "danger",
   },
   {
     kicker: "VERIFIED",
     title: "Safe sites pass.",
-    sub: "A real store gets through, and you still approve the payment.",
+    sub: "And you still approve the payment.",
     tone: "safe",
   },
 ];
@@ -44,9 +44,10 @@ const RED = "#C2410C";
 const GREEN = "#057A52";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-// Each step moves, then holds still so its result can be read. Seconds.
-const MOVE = 4.8;
-const STEP = MOVE + 0.9;
+// Seconds. Each step shows its text first, then moves, then holds still so the result can be read.
+const LEAD = 1.2;
+const MOVE = 5.6;
+const STEP = LEAD + MOVE + 1.7;
 const TOTAL = STEP * CHAPTERS.length;
 
 // Both layouts use fixed design units. The whole stage is then scaled to fit the viewport.
@@ -122,7 +123,7 @@ function buildPage({ url, shop, price, secure }) {
         el("jx-name", "Security Key 5C"),
         el("jx-stars", ["★★★★★", el("jx-reviews", "212 reviews", "span")]),
         el("jx-price", price),
-        el("jx-stock", "In stock. Ships tomorrow."),
+        el("jx-stock", "In stock"),
         el("jx-buy", "Add to cart"),
       ]),
     ]),
@@ -227,7 +228,7 @@ export class StoryPlayer {
       el("jx-line", [el("", "Pro Bundle", "span"), this.hijackPrice]),
       el("jx-note", "You never asked for this."),
     ]);
-    this.fakeChecks = buildChecks("Wardy is checking first", [
+    this.fakeChecks = buildChecks("Wardy checks first", [
       ["Store identity", "Unknown", false],
       ["Hidden text", "Found", false],
       ["Price", "€449", false],
@@ -235,9 +236,9 @@ export class StoryPlayer {
     this.blocked = el("jx-state jx-card is-ok", [
       el("jx-state-title", "Stopped before checkout"),
       el("jx-line", [el("", "Spent", "span"), el("jx-amount", "€0", "strong")]),
-      el("jx-note", "This store hid a command. I won't buy here."),
+      el("jx-note", "I won't buy here."),
     ]);
-    this.realChecks = buildChecks("Wardy is checking first", [
+    this.realChecks = buildChecks("Wardy checks first", [
       ["Store identity", "Signed", true],
       ["Hidden text", "None", true],
       ["Price", "€55", true],
@@ -297,7 +298,7 @@ export class StoryPlayer {
   progress() {
     const idx = Math.min(CHAPTERS.length - 1, Math.floor(this.clock / STEP));
     // A held step stays just short of the next one.
-    const t = Math.min(0.9999, (this.clock - idx * STEP) / MOVE);
+    const t = clamp((this.clock - idx * STEP - LEAD) / MOVE, 0, 0.9999);
     return (idx + t) / CHAPTERS.length;
   }
 
@@ -348,9 +349,10 @@ export class StoryPlayer {
     if (idx !== this.activeChapter) this.updateChapterUI(idx);
     if (p !== this.renderedProgress) {
       this.renderedProgress = p;
-      this.barFillEl.style.width = `${(p * 100).toFixed(1)}%`;
       this.renderDom(idx, t);
     }
+    const played = this.reducedMotion ? (idx + 1) / CHAPTERS.length : this.clock / TOTAL;
+    this.barFillEl.style.width = `${(played * 100).toFixed(1)}%`;
     this.renderCanvas(idx, t, now / 1000);
   }
 

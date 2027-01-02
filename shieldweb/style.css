@@ -1367,7 +1367,7 @@ body > dialog button { margin-right: 8px; background: var(--ink); color: #ffffff
   .scan-answer .scan-shield { width: 46px; grid-row: 1 / span 2; }
   .scan-answer .scan-text { grid-column: 1 / -1; margin-top: 6px; }
   .journey-overlay-top { top: 22px; }
-  .journey-sub { font-size: 15.5px; min-height: 2.9em; line-height: 1.45; }
+  .journey-sub { font-size: 15.5px; min-height: 1.45em; line-height: 1.45; }
   .journey-overlay-bottom { bottom: 18px; }
   .journey-play { width: 32px; height: 32px; }
   .journey-pills { flex-wrap: nowrap; gap: 4px; }
