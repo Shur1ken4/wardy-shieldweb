@@ -212,3 +212,28 @@ test("13. Both sites ship the same engine and badge", async () => {
     assert.equal(a, b, file);
   }
 });
+
+test("14. Real pins survive a reload, keys from the attack demo do not", async () => {
+  const store = new Map();
+  const before = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+  });
+  try {
+    const page = new App();
+    const files = await signedSite(manifestFor("one"), { one: CLEAN });
+    page.latestAudit = await S.analyzeBundle(await S.collectBundle(`${ORIGIN}/agent-manifest.json`, site(files).fetchText));
+    const realKey = page.latestAudit.identity.keyThumbprint;
+    await page.simulateHijackResignAttack();
+    assert.equal(new App().pins.size, 0, "running the demo pins nothing");
+    page.pinCurrentTarget();
+    assert.equal(new App().pins.size, 0, "pinning the demo attacker is not remembered");
+    page.latestAudit = await S.analyzeBundle(await S.collectBundle(`${ORIGIN}/agent-manifest.json`, site(files).fetchText));
+    page.pinCurrentTarget();
+    assert.equal(new App().pins.get(ORIGIN).keyThumbprint, realKey);
+  } finally {
+    if (before) Object.defineProperty(globalThis, "localStorage", before);
+    else delete globalThis.localStorage;
+  }
+});

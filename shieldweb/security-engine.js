@@ -657,13 +657,10 @@ export class SecurityEngine {
     const response = await fetch(url, {
       mode: "cors",
       credentials: "omit",
-      redirect: "follow",
+      redirect: "error", // a redirect could lead into a private network
       referrerPolicy: "no-referrer",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (response.url && SecurityEngine.isPrivateOrLoopbackHost(response.url) && !SecurityEngine.isPrivateOrLoopbackHost(url)) {
-      throw new Error("Blocked a redirect to a private network.");
-    }
     const tooLarge = () => new Error(`Response exceeded ${MAX_SCAN_CHARS / 1024} KB security cap.`);
     let text = "";
     if (response.body && typeof response.body.getReader === "function") {
@@ -963,7 +960,7 @@ export class SecurityEngine {
     if (listedCount > checked.length) missing.push(`${listedCount - checked.length} more network(s) were not checked.`);
     if (missing.length) {
       findings.push({
-        id: "SPEC-N1-UNCHECKED",
+        id: "SPEC-N1-MISSING-NETWORK",
         owasp: "ASI04: Supply Chain / Spec Conformance",
         severity: "high",
         title: "Part of this site could not be verified",

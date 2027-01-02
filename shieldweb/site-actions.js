@@ -149,8 +149,8 @@ class SiteActions {
   static updateMandateAction() {
     return {
       name: "update_mandate",
-      description: "Call it only when the visitor asks to change their delegation mandate (spending cap, allowed categories, requireAgentFacts, or requirePinnedHash).",
-      effect: "irreversible", // the runtime asks the visitor first
+      description: "Call it only when the visitor asks to change their delegation mandate (spending cap, allowed categories, requireAgentFacts, or requirePinnedHash). The browser always asks the visitor to confirm before changing limits.",
+      effect: "irreversible",
       inputSchema: {
         type: "object",
         additionalProperties: false,
