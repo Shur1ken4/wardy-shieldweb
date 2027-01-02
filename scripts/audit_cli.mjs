@@ -28,58 +28,22 @@ const manifestUrl = opts.url.endsWith(".json")
   ? opts.url
   : `${opts.url.replace(/\/+$/, "")}/agent-manifest.json`;
 
-async function fetchWithCap(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-  const text = await res.text();
-  if (text.length > 524288) throw new Error(`Payload exceeds 512 KB cap at ${url}`);
-  return { ok: res.ok, status: res.status, text, acao: res.headers.get("access-control-allow-origin") || "" };
-}
-
-const mRes = await fetchWithCap(manifestUrl);
-if (!mRes.ok) {
-  console.error(`FAIL: Could not fetch ${manifestUrl} (HTTP ${mRes.status})`);
+let bundle;
+try {
+  // Outside a browser, CORS isn't enforced, so report the header exactly as the site sent it.
+  bundle = await SecurityEngine.collectBundle(manifestUrl, async (url) => {
+    const res = await SecurityEngine.fetchCapped(url);
+    return { ...res, acao: res.allowOrigin || "" };
+  });
+} catch (err) {
+  console.error(`FAIL: Could not audit ${manifestUrl} (${err.message})`);
   process.exit(1);
 }
-const manifest = JSON.parse(mRes.text);
-const baseDir = new URL("./", manifestUrl).href;
-
-let nText = "";
-let network = null;
-let nAcao = mRes.acao;
-if (manifest?.networks?.[0]?.hocon) {
-  const nRes = await fetchWithCap(new URL(manifest.networks[0].hocon, baseDir).href);
-  if (nRes.ok) {
-    nText = nRes.text;
-    nAcao = nRes.acao;
-    network = JSON.parse(nText);
-  }
-}
-
-let agentFacts = null;
-try {
-  const fUrl = manifest["x-agent-facts-url"]
-    ? new URL(manifest["x-agent-facts-url"], baseDir).href
-    : new URL("/.well-known/agent-facts.json", new URL(manifestUrl).origin).href;
-  const fRes = await fetchWithCap(fUrl);
-  if (fRes.ok) agentFacts = JSON.parse(fRes.text);
-} catch {
-  agentFacts = null;
-}
-
-const audit = await SecurityEngine.analyzeBundle({
-  targetUrl: manifestUrl,
-  manifestText: mRes.text,
-  manifest,
-  networkText: nText,
-  network,
-  agentFacts,
-  corsHeaderManifest: mRes.acao,
-  corsHeaderNetwork: nAcao,
-});
+const audit = await SecurityEngine.analyzeBundle(bundle);
 
 const mandate = SecurityEngine.evaluateMandate(
   audit,
-  { maxAmount: opts.maxAmount, allowedCategories: [opts.category], requireAgentFacts: Boolean(agentFacts), requirePinnedHash: Boolean(agentFacts) },
+  { maxAmount: opts.maxAmount, allowedCategories: [opts.category], requireAgentFacts: true, requirePinnedHash: true },
   audit.simulatedAmount ?? 0,
   opts.category,
 );

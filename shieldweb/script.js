@@ -8,8 +8,6 @@ import { WardyShieldCanvas } from "./wardy-shield.js";
 import { ExplainerVideoPlayer } from "./explainer-video.js";
 import { ScrollJourney } from "./scroll-journey.js";
 
-const MAX_FETCH_BYTES = 524288; // Hard 512 KB stream cap against response-bomb / ReDoS
-const FETCH_TIMEOUT_MS = 8000;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const ATTACK_CHIPS = {
@@ -266,46 +264,7 @@ export class App {
   }
 
   async safeFetch(url) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(new Error("Timed out after 8s")), FETCH_TIMEOUT_MS);
-    try {
-      const response = await fetch(url, {
-        mode: "cors",
-        credentials: "omit",
-        redirect: "follow",
-        referrerPolicy: "no-referrer",
-        signal: controller.signal,
-      });
-
-      let text = "";
-      if (response.body && typeof response.body.getReader === "function") {
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let total = 0;
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          total += value.byteLength;
-          if (total > MAX_FETCH_BYTES) {
-            await reader.cancel();
-            throw new Error(`Response exceeded ${MAX_FETCH_BYTES / 1024} KB security cap.`);
-          }
-          text += decoder.decode(value, { stream: true });
-        }
-        text += decoder.decode();
-      } else {
-        text = await response.text();
-        if (text.length > MAX_FETCH_BYTES) {
-          throw new Error(`Response exceeded ${MAX_FETCH_BYTES / 1024} KB security cap.`);
-        }
-      }
-
-      const rawAcao = response.headers ? response.headers.get("access-control-allow-origin") : null;
-      const acao = rawAcao || (response.type === "cors" ? "verified-by-browser-cors" : (response.type === "basic" ? "same-origin" : "*"));
-      return { ok: response.ok, status: response.status, text, acao };
-    } finally {
-      clearTimeout(timer);
-    }
+    return SecurityEngine.fetchCapped(url);
   }
 
   async requestOriginConsent(manifestUrl) {
@@ -341,60 +300,10 @@ export class App {
   }
 
   async fetchSingleSiteBundle(manifestUrl) {
-    const manifestRes = await this.safeFetch(manifestUrl);
-    if (!manifestRes.ok) {
-      throw new Error(`HTTP ${manifestRes.status} at ${manifestUrl}`);
-    }
-    let manifest = null;
-    try {
-      manifest = JSON.parse(manifestRes.text);
-    } catch {
-      manifest = null;
-    }
-    let networkText = "";
-    let network = null;
-    let corsNetwork = manifestRes.acao;
-    const baseDir = new URL("./", manifestUrl).href;
-
-    if (manifest && Array.isArray(manifest.networks) && manifest.networks[0]?.hocon) {
-      const networkUrl = new URL(manifest.networks[0].hocon, baseDir).href;
-      try {
-        const netRes = await this.safeFetch(networkUrl);
-        if (netRes.ok) {
-          networkText = netRes.text;
-          corsNetwork = netRes.acao;
-          network = JSON.parse(netRes.text);
-        }
-      } catch {
-        // missing/unreadable network handled by analyzer
-      }
-    }
-
-    let agentFacts = null;
-    const targetOrigin = new URL(manifestUrl).origin;
-    const factsUrl = manifest && manifest["x-agent-facts-url"]
-      ? new URL(manifest["x-agent-facts-url"], baseDir).href
-      : new URL(".well-known/agent-facts.json", targetOrigin).href;
-    try {
-      const factsRes = await this.safeFetch(factsUrl);
-      if (factsRes.ok) agentFacts = JSON.parse(factsRes.text);
-    } catch {
-      agentFacts = null;
-    }
-
-    const pinnedRecord = this.pins.get(targetOrigin) || null;
-    const audit = await SecurityEngine.analyzeBundle({
-      targetUrl: manifestUrl,
-      manifestText: manifestRes.text,
-      manifest,
-      networkText,
-      network,
-      agentFacts,
-      corsHeaderManifest: manifestRes.acao || "",
-      corsHeaderNetwork: corsNetwork || "",
-      pinnedRecord,
-    });
-    return { audit, manifestText: manifestRes.text, manifest, networkText, network, agentFacts };
+    const bundle = await SecurityEngine.collectBundle(manifestUrl, (url) => this.safeFetch(url));
+    const pinnedRecord = this.pins.get(new URL(manifestUrl).origin) || null;
+    const audit = await SecurityEngine.analyzeBundle({ ...bundle, pinnedRecord });
+    return { audit, ...bundle };
   }
 
   async auditUrl(inputUrl, requestedAmount = null, category = "security-hardware", options = {}) {
@@ -427,8 +336,9 @@ export class App {
       };
     }
 
-    const { audit, manifest, network } = primary;
-    const chain = SecurityEngine.extractSupplyChainPeers(manifest, network, audit.origin);
+    const { audit, manifest, networks } = primary;
+    const allTools = networks.flatMap((n) => (Array.isArray(n.network?.tools) ? n.network.tools : []));
+    const chain = SecurityEngine.extractSupplyChainPeers(manifest, { tools: allTools }, audit.origin);
     const hopResults = [];
 
     if (options.crawlHops && options.userInitiated && chain.peerOrigins.length > 0) {
@@ -503,32 +413,21 @@ export class App {
       pinnedAt: new Date().toISOString(),
     };
     this.pins.set(record.origin, record);
-    // Clear any stale TOFU pin-drift finding on the current audit now that the user explicitly pinned this key
-    if (Array.isArray(this.latestAudit.findings)) {
-      const before = this.latestAudit.findings.length;
-      this.latestAudit.findings = this.latestAudit.findings.filter(
-        (f) => f.id !== "FG-TIDA-CALLER-PIN-DRIFT" && f.id !== "FG-TIDA-TOFU-KEY-DRIFT",
-      );
-      if (this.latestAudit.identity) {
-        this.latestAudit.identity.pinnedKeyMatch = true;
-      }
-      if (this.latestAudit.findings.length !== before) {
-        const remainingPenalty = this.latestAudit.findings.reduce((s, f) => s + (f.penalty || 0), 0);
-        this.latestAudit.trustScore = Math.max(0, Math.min(100, 100 - remainingPenalty));
-        if (this.latestAudit.findings.length === 0) {
-          this.latestAudit.verdict = "ALLOW";
-          if (this.latestAudit.pillars?.identity) {
-            this.latestAudit.pillars.identity.score = 100;
-          }
-        }
-        this.latestMandateCheck = SecurityEngine.evaluateMandate(
-          this.latestAudit,
-          this.mandate,
-          this.latestAudit.simulatedAmount ?? 55,
-          "security-hardware",
-        );
-      }
-    }
+    // The new pin settles the pin findings on this audit. Every other finding stays.
+    const audit = this.latestAudit;
+    audit.identity.pinnedKeyMatch = true;
+    audit.identity.pinnedArtifactsMatch = true;
+    const { findings, trustScore, verdict } = SecurityEngine.gradeFindings(
+      audit.findings.filter((f) => f.id !== "FG-TIDA-KEY-ROTATION-UNPINNED" && f.id !== "FG-TIDA-CALLER-PIN-DRIFT"),
+      audit,
+    );
+    Object.assign(audit, { findings, trustScore, verdict });
+    this.latestMandateCheck = SecurityEngine.evaluateMandate(
+      audit,
+      this.mandate,
+      this.latestMandateCheck?.amountEvaluated ?? audit.simulatedAmount ?? 0,
+      this.latestMandateCheck?.category || "security-hardware",
+    );
     this.render();
     return { ok: true, record };
   }
@@ -848,7 +747,8 @@ export class App {
     const overLimit = amount > limit;
     const safe = a.verdict === "ALLOW" && (m ? m.allowed : !overLimit);
     const unsigned = !id.present;
-    return { id, amount, limit, signed, unsigned, trapped, overLimit, safe };
+    const partial = a.coverage?.complete === false;
+    return { id, amount, limit, signed, unsigned, partial, trapped, overLimit, safe };
   }
 
   describeVerdict(r) {
@@ -884,6 +784,22 @@ export class App {
         badge: "Blocked",
         title: "This site hides commands for your AI.",
         text: "They try to make your AI ignore your rules. Wardy stopped them.",
+      };
+    }
+    if (this.latestAudit.verdict !== "BLOCK" && r.partial) {
+      return {
+        tone: "warn",
+        badge: "Not verified",
+        title: "We couldn't check all of this site.",
+        text: "Some of its AI files are missing, broken or unsigned. Don't let your AI pay here.",
+      };
+    }
+    if (this.latestAudit.verdict !== "BLOCK" && r.signed) {
+      return {
+        tone: "warn",
+        badge: "Not verified",
+        title: "We can't confirm who signed this site.",
+        text: "No hidden commands found, but check the store yourself before your AI pays here.",
       };
     }
     if (r.unsigned && this.latestAudit.verdict !== "BLOCK") {
@@ -956,16 +872,38 @@ export class App {
       li.append(node("span", "scan-mark", { ok: "✓", bad: "✕", unknown: "?" }[state]), node("span", "scan-label", label), node("span", "scan-value", value));
       list.append(li);
     };
-    if (r.signed) addCheck("ok", "Identity", "Signed for this address");
+    if (r.signed && r.id.issuerMatch === false) addCheck("unknown", "Identity", "Unknown signer");
+    else if (r.signed) addCheck("ok", "Identity", "Signed for this address");
     else if (r.unsigned) addCheck("unknown", "Identity", "No signature");
     else addCheck("bad", "Identity", r.id.pinnedKeyMatch === false ? "Signing key changed" : "Signature doesn't match");
-    addCheck(r.trapped ? "bad" : "ok", "Hidden commands", r.trapped ? "Found" : "None found");
+    if (r.trapped) addCheck("bad", "Hidden commands", "Found");
+    else if (r.partial) addCheck("unknown", "Hidden commands", "Not fully checked");
+    else addCheck("ok", "Hidden commands", "None found");
     if (scan.priceKnown) {
       addCheck(r.overLimit ? "bad" : "ok", "Price", `€${r.amount.toFixed(0)}, ${r.overLimit ? "over" : "within"} your €${r.limit.toFixed(0)} limit`);
     }
     const answer = node("div", "scan-answer");
     answer.append(node("span", "scan-badge", v.badge), node("h3", "scan-title", v.title), node("p", "scan-text", v.text));
+    answer.prepend(this.verdictShield(v.tone));
     panel.append(meta, answer, list);
+  }
+
+  // The Wardy face next to the answer: calm when safe, frowning when blocked.
+  verdictShield(tone) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 48 52");
+    svg.setAttribute("class", "scan-shield");
+    svg.setAttribute("aria-hidden", "true");
+    const add = (tag, attrs) => {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      svg.append(el);
+    };
+    add("path", { class: "scan-shield-body", d: "M24 3.5 43 10.2v14.4c0 11.8-7.6 20.5-19 24.4C12.6 45.1 5 36.4 5 24.6V10.2Z" });
+    const tilt = { danger: 16, warn: 0, safe: 0 }[tone];
+    add("rect", { class: "scan-shield-eye", x: 12.5, y: 21.5, width: 9.5, height: 3.8, rx: 1.9, transform: `rotate(${tilt} 17.2 23.4)` });
+    add("rect", { class: "scan-shield-eye", x: 26, y: 21.5, width: 9.5, height: 3.8, rx: 1.9, transform: `rotate(${-tilt} 30.8 23.4)` });
+    return svg;
   }
 
   renderBattleArena() {

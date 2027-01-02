@@ -100,39 +100,7 @@ class ShieldWebBadge extends HTMLElement {
       if (resolvedUrl.protocol !== "https:" && resolvedUrl.protocol !== "http:") {
         throw new Error("Unsupported URL scheme");
       }
-      const base = resolvedUrl.href;
-      const mRes = await fetch(base, { mode: "cors", credentials: "omit" });
-      if (!mRes.ok) throw new Error(`HTTP ${mRes.status}`);
-      const mText = await mRes.text();
-      const manifest = JSON.parse(mText);
-      let nText = "";
-      let network = null;
-      if (manifest?.networks?.[0]?.hocon) {
-        const nUrl = new URL(manifest.networks[0].hocon, new URL("./", base)).href;
-        const nRes = await fetch(nUrl, { mode: "cors", credentials: "omit" });
-        if (nRes.ok) {
-          nText = await nRes.text();
-          network = JSON.parse(nText);
-        }
-      }
-      let agentFacts = null;
-      try {
-        const fUrl = new URL("/.well-known/agent-facts.json", new URL(base).origin).href;
-        const fRes = await fetch(fUrl, { mode: "cors", credentials: "omit" });
-        if (fRes.ok) agentFacts = await fRes.json();
-      } catch {
-        agentFacts = null;
-      }
-      const audit = await SecurityEngine.analyzeBundle({
-        targetUrl: base,
-        manifestText: mText,
-        manifest,
-        networkText: nText,
-        network,
-        agentFacts,
-        corsHeaderManifest: "verified-by-browser-cors",
-        corsHeaderNetwork: "verified-by-browser-cors",
-      });
+      const audit = await SecurityEngine.analyzeBundle(await SecurityEngine.collectBundle(resolvedUrl.href));
       const tone = audit.verdict === "ALLOW" ? "safe" : (audit.verdict === "REVIEW" ? "warn" : "danger");
       this.renderBadge({
         tone,

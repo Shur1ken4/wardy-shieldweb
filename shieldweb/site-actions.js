@@ -142,7 +142,7 @@ class SiteActions {
     return {
       name: "update_mandate",
       description: "Call it only when the visitor asks to change their delegation mandate (spending cap, allowed categories, requireAgentFacts, or requirePinnedHash).",
-      effect: "write",
+      effect: "irreversible", // the runtime asks the visitor first
       inputSchema: {
         type: "object",
         additionalProperties: false,

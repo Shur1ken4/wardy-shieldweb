@@ -322,10 +322,10 @@ main {
   display: block;
 }
 
-/* FULL-BLEED SCROLL-DRIVEN STORYTELLING (220VH — SMOOTH & NEVER OVERWHELMING) */
+/* FULL-BLEED SCROLL-DRIVEN STORYTELLING (four steps, 80vh of scroll each) */
 .journey-runway {
   position: relative;
-  height: 560vh;
+  height: 420vh;
   width: 100vw;
   margin-left: calc(50% - 50vw);
   border-top: 1px solid var(--line);
@@ -731,12 +731,13 @@ main {
   color: #ffffff;
 }
 .journey-skip {
-  display: inline-flex;
-  align-items: center;
+  position: absolute;
+  right: 24px;
+  bottom: 26px;
+  z-index: 3;
   padding: 7px 12px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--muted);
   text-decoration: none;
 }
@@ -813,6 +814,14 @@ main {
 .scan-text { margin: 0; max-width: 620px; font-size: 16px; color: var(--ink-2); }
 .scan-result.is-result { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 44px; align-items: center; }
 .scan-result.is-result .scan-address { grid-column: 1 / -1; }
+.scan-answer { display: grid; grid-template-columns: auto 1fr; gap: 0 22px; }
+.scan-answer > * { grid-column: 2; justify-self: start; }
+.scan-answer .scan-shield { grid-column: 1; grid-row: 1 / span 3; width: 76px; }
+.scan-shield-body { fill: #ffffff; stroke: currentColor; stroke-width: 4; stroke-linejoin: round; }
+.scan-shield-eye { fill: currentColor; }
+.tone-safe .scan-shield { color: var(--emerald-dark); }
+.tone-warn .scan-shield { color: var(--amber); }
+.tone-danger .scan-shield { color: var(--danger); }
 .scan-checks { margin: 0; padding: 0; list-style: none; }
 .scan-checks li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .scan-mark { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; color: #ffffff; font-size: 12px; font-weight: 700; }
@@ -1342,14 +1351,18 @@ body > dialog button { margin-right: 8px; background: var(--ink); color: #ffffff
   .proof-cell { border-right: 0; border-bottom: 1px solid var(--line); }
   .proof-cell:last-child { border-bottom: 0; }
   .quote-band { grid-template-columns: 1fr; gap: 6px; padding: 28px 14px; }
-  .journey-runway { height: 480vh; }
+  .journey-runway { height: 360vh; }
   .scan-start { padding: 20px 18px 18px; }
   .scan-result { padding: 24px 18px; }
   .scan-result.is-result { grid-template-columns: 1fr; gap: 18px; }
   .scan-address { margin-bottom: 0; }
+  .scan-answer { gap: 0 16px; }
+  .scan-answer .scan-shield { width: 46px; grid-row: 1 / span 2; }
+  .scan-answer .scan-text { grid-column: 1 / -1; margin-top: 6px; }
   .journey-overlay-top { top: 22px; }
   .journey-sub { font-size: 15.5px; min-height: 2.9em; line-height: 1.45; }
   .journey-overlay-bottom { bottom: 18px; }
+  .journey-skip { top: 14px; right: 8px; bottom: auto; }
   .journey-pills { flex-wrap: nowrap; gap: 5px; }
   .journey-pill { padding: 9px 9px; font-size: 10.5px; letter-spacing: -0.03em; white-space: nowrap; }
   .verdict-card { grid-template-columns: 1fr; }
