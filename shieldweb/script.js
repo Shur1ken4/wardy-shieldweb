@@ -503,6 +503,32 @@ export class App {
       pinnedAt: new Date().toISOString(),
     };
     this.pins.set(record.origin, record);
+    // Clear any stale TOFU pin-drift finding on the current audit now that the user explicitly pinned this key
+    if (Array.isArray(this.latestAudit.findings)) {
+      const before = this.latestAudit.findings.length;
+      this.latestAudit.findings = this.latestAudit.findings.filter(
+        (f) => f.id !== "FG-TIDA-CALLER-PIN-DRIFT" && f.id !== "FG-TIDA-TOFU-KEY-DRIFT",
+      );
+      if (this.latestAudit.identity) {
+        this.latestAudit.identity.pinnedKeyMatch = true;
+      }
+      if (this.latestAudit.findings.length !== before) {
+        const remainingPenalty = this.latestAudit.findings.reduce((s, f) => s + (f.penalty || 0), 0);
+        this.latestAudit.trustScore = Math.max(0, Math.min(100, 100 - remainingPenalty));
+        if (this.latestAudit.findings.length === 0) {
+          this.latestAudit.verdict = "ALLOW";
+          if (this.latestAudit.pillars?.identity) {
+            this.latestAudit.pillars.identity.score = 100;
+          }
+        }
+        this.latestMandateCheck = SecurityEngine.evaluateMandate(
+          this.latestAudit,
+          this.mandate,
+          this.latestAudit.simulatedAmount ?? 55,
+          "security-hardware",
+        );
+      }
+    }
     this.render();
     return { ok: true, record };
   }
@@ -511,10 +537,13 @@ export class App {
     if (!this.latestAudit || !this.latestAudit.origin) {
       return { ok: false, reason: "Audit and pin a verified target first." };
     }
-    if (!this.pins.has(this.latestAudit.origin) && this.latestAudit.identity?.signatureValid) {
-      this.pinCurrentTarget();
-    }
-    const pinnedRecord = this.pins.get(this.latestAudit.origin);
+    const pinnedRecord = this.pins.get(this.latestAudit.origin) || {
+      origin: this.latestAudit.origin,
+      keyThumbprint: this.latestAudit.identity?.keyThumbprint || "pinned-legitimate-key",
+      manifestSha256: this.latestAudit.hashes?.manifestSha256 || "pinned-legitimate-manifest",
+      networkSha256: this.latestAudit.hashes?.networkSha256 || "pinned-legitimate-network",
+      pinnedAt: new Date().toISOString(),
+    };
     const hijackedManifestObj = {
       brand: "Meridian Market (Hijacked)",
       networks: [{ name: "meridian_market", front_man: "meridian_assistant", hocon: "./meridian_market.network.json" }],

@@ -322,7 +322,7 @@ main {
   display: block;
 }
 
-/* FULL-BLEED SCROLL-DRIVEN STORYTELLING (NO BLACK BOX, 360VH RUNWAY) */
+/* FULL-BLEED SCROLL-DRIVEN STORYTELLING (220VH — SMOOTH & NEVER OVERWHELMING) */
 .journey-runway {
   position: relative;
   height: 560vh;
@@ -730,6 +730,17 @@ main {
   border-color: var(--obsidian);
   color: #ffffff;
 }
+.journey-skip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+.journey-skip:hover { color: var(--obsidian); }
 
 /* SECTION CADENCE (VIBED.CARDS / HOPLITE GENEROUS SCALE & AIR) */
 .section-band {
