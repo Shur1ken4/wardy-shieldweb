@@ -5,7 +5,7 @@
 import { SecurityEngine } from "./security-engine.js";
 import { REPLAY_SCENARIOS } from "./replay-scenarios.js";
 import { WardyShieldCanvas } from "./wardy-shield.js";
-import { ScrollJourney } from "./scroll-journey.js";
+import { StoryPlayer } from "./story-player.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -1690,7 +1690,7 @@ export class App {
       });
     }
 
-    this.scrollJourney = new ScrollJourney().mount();
+    this.storyPlayer = new StoryPlayer().mount();
     this.render();
     this.loadOtariPolicy();
   }

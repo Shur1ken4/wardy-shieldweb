@@ -82,10 +82,10 @@
       </div>
     </section>
 
-    <!-- SCROLL-DRIVEN STORY -->
+    <!-- SELF-PLAYING STORY -->
     <section id="journey" class="journey-runway" aria-label="How Wardy protects your AI step by step">
       <div class="journey-sticky">
-        <!-- Built by scroll-journey.js. The list below tells the same story to screen readers. -->
+        <!-- Built by story-player.js. The list below tells the same story to screen readers. -->
         <div id="journey-stage" class="journey-stage" aria-hidden="true"></div>
         <canvas id="journey-stage-canvas" class="journey-canvas" aria-hidden="true"></canvas>
         <ol class="sr-only">
@@ -98,16 +98,19 @@
         <div class="journey-overlay-top">
           <span id="journey-kicker" class="journey-kicker">01 / 04 · THE THREAT</span>
           <h2 id="journey-title" class="journey-title">Website hides a trap.</h2>
-          <p id="journey-sub" class="journey-sub">You see a normal store. Your AI also reads the text you can't see.</p>
+          <p id="journey-sub" class="journey-sub">Your AI reads text you can't see.</p>
         </div>
-
-        <a href="#check" class="journey-skip">Skip ↓</a>
 
         <div class="journey-overlay-bottom">
           <div class="journey-track" aria-hidden="true">
             <span id="journey-progress-fill" class="journey-track-fill"></span>
           </div>
-          <div class="journey-pills" role="group" aria-label="Play a step">
+          <div class="journey-pills" role="group" aria-label="Story controls">
+            <button type="button" id="journey-play" class="journey-play" aria-label="Pause the story" hidden>
+              <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>
+              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>
+              <svg class="i-replay" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3V0L3.5 4 8 8V5a4 4 0 1 1-4 4H2a6 6 0 1 0 6-6z"/></svg>
+            </button>
             <button type="button" class="journey-pill is-active" data-journey-step="0">01 · Trap</button>
             <button type="button" class="journey-pill" data-journey-step="1">02 · Firewall</button>
             <button type="button" class="journey-pill" data-journey-step="2">03 · Blocked</button>

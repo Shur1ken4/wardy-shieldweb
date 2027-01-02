@@ -25,7 +25,7 @@ Open both sites first and wait a few seconds so the assistant has loaded.
 | Time | Show | Point to make |
 | --- | --- | --- |
 | 0:00 | Top of wardy-shieldweb.vercel.app | The problem in one sentence |
-| 0:15 | Scroll slowly through the four-step story | A shop hides a command, Wardy stops it |
+| 0:15 | Scroll to the story and let it play (34 seconds), or click a step | A shop hides a command, Wardy stops it |
 | 0:35 | "Test the firewall live": **Real store**, then **Hidden command** | Safe, then Blocked, both checked live |
 | 0:55 | **Fake store**, then **€449 price trap** | Stolen identity, then your spending limit |
 | 1:10 | Meridian Market: **Simulate an attack** | The badge on a second site turns red |
