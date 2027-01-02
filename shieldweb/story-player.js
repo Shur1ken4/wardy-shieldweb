@@ -45,10 +45,12 @@ const GREEN = "#057A52";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 // Seconds. Each step shows its text first, then moves, then holds still so the result can be read.
-const LEAD = 1.2;
-const MOVE = 5.6;
-const STEP = LEAD + MOVE + 1.7;
-const TOTAL = STEP * CHAPTERS.length;
+const LEAD = 1.0;
+const MOVE = 4.9;
+// Step 1 holds longest: its result appears last and has the most to read.
+const HOLD = [2.6, 1.4, 1.2, 1.0];
+const STARTS = HOLD.map((_, i) => HOLD.slice(0, i).reduce((sum, h) => sum + LEAD + MOVE + h, 0));
+const TOTAL = STARTS[3] + LEAD + MOVE + HOLD[3];
 
 // Both layouts use fixed design units. The whole stage is then scaled to fit the viewport.
 // Keep these numbers in step with the .jx-* sizes in style.css.
@@ -296,14 +298,14 @@ export class StoryPlayer {
   }
 
   progress() {
-    const idx = Math.min(CHAPTERS.length - 1, Math.floor(this.clock / STEP));
+    const idx = Math.max(0, STARTS.findLastIndex((start) => this.clock >= start));
     // A held step stays just short of the next one.
-    const t = clamp((this.clock - idx * STEP - LEAD) / MOVE, 0, 0.9999);
+    const t = clamp((this.clock - STARTS[idx] - LEAD) / MOVE, 0, 0.9999);
     return (idx + t) / CHAPTERS.length;
   }
 
   playChapter(idx) {
-    this.clock = idx * STEP;
+    this.clock = STARTS[idx];
     this.paused = false;
     this.renderStory();
   }

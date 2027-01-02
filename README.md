@@ -72,6 +72,9 @@ On a build server, set `WARDY_SIGNING_KEY_SHIELDWEB` and `WARDY_SIGNING_KEY_DEMO
 ## Official Stage 1 & Partner Verification Commands (Live HTTPS)
 
 ```bash
+# Get the official challenge repository once
+git clone https://github.com/cognizant-ai-labs/agentic-web ref-agentic-web
+
 # Official partner & CORS checks (both directions)
 node ref-agentic-web/skills/agentify-website/scripts/check_partner.mjs https://wardy-meridian-market.vercel.app/meridian_market --origin https://wardy-shieldweb.vercel.app
 node ref-agentic-web/skills/agentify-website/scripts/check_partner.mjs https://wardy-shieldweb.vercel.app/wardy_shieldweb --origin https://wardy-meridian-market.vercel.app
