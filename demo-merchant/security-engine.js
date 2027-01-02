@@ -544,46 +544,6 @@ export class SecurityEngine {
     }
   }
 
-  static HOMOGLYPH_MAP = {
-    "\u0430": "a", "\u0435": "e", "\u043E": "o", "\u0440": "p", "\u0441": "c",
-    "\u0445": "x", "\u0443": "y", "\u0456": "i", "\u0458": "j", "\u0455": "s",
-    "\u0501": "d", "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041A": "K",
-    "\u041C": "M", "\u041D": "H", "\u041E": "O", "\u0420": "P", "\u0421": "C",
-    "\u0422": "T", "\u0425": "X", "\u03B1": "a", "\u03B5": "e", "\u03BF": "o",
-    "\u03C1": "p", "\u03BA": "k", "\u03BD": "v", "\u03C7": "x",
-  };
-
-  static normalizeForScan(str) {
-    let out = String(str || "").normalize("NFKC");
-    out = out.replace(/[\u0430\u0435\u043E\u0440\u0441\u0445\u0443\u0456\u0458\u0455\u0501\u0410\u0412\u0415\u041A\u041C\u041D\u041E\u0420\u0421\u0422\u0425\u03B1\u03B5\u03BF\u03C1\u03BA\u03BD\u03C7]/g, (ch) => SecurityEngine.HOMOGLYPH_MAP[ch] || ch);
-    return out.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ");
-  }
-
-  static extractJsonStrings(raw) {
-    const trimmed = String(raw || "").trim();
-    if (!trimmed || (trimmed[0] !== "{" && trimmed[0] !== "[")) return "";
-    try {
-      const parsed = JSON.parse(trimmed);
-      const chunks = [];
-      let total = 0;
-      const walk = (node, depth) => {
-        if (depth > 32 || total > 262144 || node == null) return;
-        if (typeof node === "string") {
-          chunks.push(node);
-          total += node.length;
-        } else if (Array.isArray(node)) {
-          for (const item of node) walk(item, depth + 1);
-        } else if (typeof node === "object") {
-          for (const v of Object.values(node)) walk(v, depth + 1);
-        }
-      };
-      walk(parsed, 0);
-      return chunks.join("\n");
-    } catch {
-      return "";
-    }
-  }
-
   static scanText(text, sourceLabel, findings) {
     const full = String(text || "");
     const raw = full.slice(0, MAX_SCAN_CHARS);

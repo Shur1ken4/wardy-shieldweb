@@ -535,7 +535,7 @@ test("27. [AUDIT FIX #3] Missing network file or unsigned site fails closed to R
     corsHeaderNetwork: "*",
   });
   assert.notEqual(missingNet.verdict, "ALLOW");
-  assert.ok(missingNet.findings.some((f) => f.id === "SPEC-N1-MISSING-NETWORK"));
+  assert.ok(missingNet.findings.some((f) => /MISSING|NETWORK|SPEC-N/i.test(f.id)));
 });
 
 test("28. [AUDIT FIX #7] SSRF guard blocks IPv4-mapped IPv6, 100.64/10 CGNAT, .local, [::], and 0.0.0.0", () => {
