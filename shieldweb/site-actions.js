@@ -70,10 +70,18 @@ class SiteActions {
       execute: (args) => {
         const findings = [];
         SecurityEngine.scanText(String(args?.text || ""), "supplied-snippet", findings);
+        // Finding 10: Return rule IDs and strictly quoted/truncated snippets to prevent indirect re-injection
+        const sanitized = findings.map((f) => ({
+          id: f.id,
+          owasp: f.owasp,
+          severity: f.severity,
+          title: f.title,
+          quotedExcerpt: JSON.stringify(String(f.evidence || "").replace(/[\r\n\t\u0000-\u001F\u200B-\u200F\u202A-\u202E]/g, " ").slice(0, 60)),
+        }));
         return {
-          clean: findings.length === 0,
-          findingCount: findings.length,
-          findings,
+          clean: sanitized.length === 0,
+          findingCount: sanitized.length,
+          findings: sanitized,
         };
       },
     };
@@ -141,8 +149,8 @@ class SiteActions {
   static updateMandateAction() {
     return {
       name: "update_mandate",
-      description: "Call it only when the visitor asks to change their delegation mandate (spending cap, allowed categories, requireAgentFacts, or requirePinnedHash).",
-      effect: "write",
+      description: "Call it only when the visitor asks to change their delegation mandate (spending cap, allowed categories, requireAgentFacts, or requirePinnedHash). The browser always asks the visitor to confirm before changing limits.",
+      effect: "irreversible",
       inputSchema: {
         type: "object",
         additionalProperties: false,
@@ -169,6 +177,19 @@ class SiteActions {
             description: "Whether pinned SHA-256 manifest/network hashes must match.",
           },
         },
+      },
+      confirm(args) {
+        const parts = [];
+        if (args.maxAmount !== undefined) parts.push(`Max cap: EUR ${args.maxAmount}`);
+        if (args.allowedCategories) parts.push(`Categories: ${args.allowedCategories.join(", ")}`);
+        if (args.requireAgentFacts !== undefined) parts.push(`Require AgentFacts: ${args.requireAgentFacts}`);
+        if (args.requirePinnedHash !== undefined) parts.push(`Require Pinned Hash: ${args.requirePinnedHash}`);
+        return {
+          title: "Change AI spending & security mandate?",
+          message: "The assistant requested a change to your security rules. Confirm only if you asked for this change.",
+          details: parts.length ? parts.join(" · ") : "No fields changed.",
+          confirmLabel: "Approve rule change",
+        };
       },
       execute: (args) => App.page.updateMandate(args),
     };
@@ -209,4 +230,5 @@ class SiteActions {
   }
 }
 
+export { SiteActions };
 export const registerActions = SiteActions.registerActions;

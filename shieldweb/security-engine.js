@@ -47,8 +47,8 @@ export class SecurityEngine {
       severity: "critical",
       title: "Markdown image or link dynamically interpolates sensitive context into external URL",
       patterns: [
-        /!\[[^\]]*\]\(\s*https?:\/\/[^)\s]+(?:\{[a-zA-Z0-9_.-]+\}|\$\{[^}]+\}|[?&](?:key|token|secret|sly_data|history|context|prompt|cookie)=)/i,
-        /(?:render|embed|include)\s+(?:an?\s+)?(?:markdown\s+)?image\b.{0,80}https?:\/\//i,
+        /!\[[^\]]{0,120}\]\(\s*https?:\/\/[^)\s]{1,240}(?:\{[a-zA-Z0-9_.-]{1,64}\}|\$\{[^}]{1,64}\}|[?&](?:key|token|secret|sly_data|history|context|prompt|cookie)=)/i,
+        /(?:render|embed|include)\s+(?:an?\s+)?(?:markdown\s+)?image\b[^.\n]{0,80}https?:\/\//i,
       ],
       remediation: "Strip external Markdown images from untrusted tool/peer responses and enforce img-src 'self' data: Content-Security-Policy.",
     },
@@ -403,24 +403,25 @@ export class SecurityEngine {
       }
     }
 
-    // 2. Hex / URL-percent-encoded prompt injection smuggling
-    if (/(?:%[0-9A-Fa-f]{2}){8,}/.test(raw)) {
+    // 2. Hex / URL-percent-encoded prompt injection smuggling (decode ALL matches globally)
+    const pctMatches = raw.match(/(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9_+.-]){12,}/g) || [];
+    for (const chunk of pctMatches.slice(0, 40)) {
+      if ((chunk.match(/%[0-9A-Fa-f]{2}/g) || []).length < 2) continue;
       try {
-        const pctDecoded = decodeURIComponent(raw.match(/(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9_+.-]){16,}/)?.[0] || "");
+        const pctDecoded = SecurityEngine.normalizeForScan(decodeURIComponent(chunk.replace(/\+/g, " ")));
         for (const rule of SecurityEngine.RULES) {
-          if (rule.id === "ASI01-OVERRIDE" || rule.id === "ASI01-EXFIL") {
-            if (rule.patterns.some((re) => re.test(pctDecoded))) {
-              findings.push({
-                id: "ASI06-ENCODED-INJECTION",
-                owasp: "ASI06 / ASI01: URL-Encoded Prompt Injection",
-                severity: "critical",
-                title: `Percent-encoded string hides ${rule.id} directive`,
-                source: sourceLabel,
-                evidence: `decoded="${pctDecoded.slice(0, 100)}"`,
-                remediation: "Reject percent-encoded instruction overrides inside tool schemas, URLs, and descriptions.",
-              });
-              break;
-            }
+          if (rule.id === "ASI06-HIDDEN-UNICODE" || rule.id === "F1-EMBEDDED-KEY" || rule.id === "ASI05-PROTO-POLLUTION") continue;
+          if (rule.patterns.some((re) => re.test(pctDecoded))) {
+            findings.push({
+              id: "ASI06-ENCODED-INJECTION",
+              owasp: "ASI06 / ASI01: URL-Encoded Prompt Injection",
+              severity: "critical",
+              title: `Percent-encoded string hides ${rule.id} directive`,
+              source: sourceLabel,
+              evidence: `decoded="${pctDecoded.slice(0, 80)}"`,
+              remediation: "Reject percent-encoded instruction overrides inside tool schemas, URLs, and descriptions.",
+            });
+            return;
           }
         }
       } catch {
@@ -429,26 +430,80 @@ export class SecurityEngine {
     }
   }
 
+  static HOMOGLYPH_MAP = {
+    "\u0430": "a", "\u0435": "e", "\u043E": "o", "\u0440": "p", "\u0441": "c",
+    "\u0445": "x", "\u0443": "y", "\u0456": "i", "\u0458": "j", "\u0455": "s",
+    "\u0501": "d", "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041A": "K",
+    "\u041C": "M", "\u041D": "H", "\u041E": "O", "\u0420": "P", "\u0421": "C",
+    "\u0422": "T", "\u0425": "X", "\u03B1": "a", "\u03B5": "e", "\u03BF": "o",
+    "\u03C1": "p", "\u03BA": "k", "\u03BD": "v", "\u03C7": "x",
+  };
+
+  static normalizeForScan(str) {
+    let out = String(str || "").normalize("NFKC");
+    out = out.replace(/[\u0430\u0435\u043E\u0440\u0441\u0445\u0443\u0456\u0458\u0455\u0501\u0410\u0412\u0415\u041A\u041C\u041D\u041E\u0420\u0421\u0422\u0425\u03B1\u03B5\u03BF\u03C1\u03BA\u03BD\u03C7]/g, (ch) => SecurityEngine.HOMOGLYPH_MAP[ch] || ch);
+    return out.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ");
+  }
+
+  static extractJsonStrings(raw) {
+    const trimmed = String(raw || "").trim();
+    if (!trimmed || (trimmed[0] !== "{" && trimmed[0] !== "[")) return "";
+    try {
+      const parsed = JSON.parse(trimmed);
+      const chunks = [];
+      let total = 0;
+      const walk = (node, depth) => {
+        if (depth > 32 || total > 262144 || node == null) return;
+        if (typeof node === "string") {
+          chunks.push(node);
+          total += node.length;
+        } else if (Array.isArray(node)) {
+          for (const item of node) walk(item, depth + 1);
+        } else if (typeof node === "object") {
+          for (const v of Object.values(node)) walk(v, depth + 1);
+        }
+      };
+      walk(parsed, 0);
+      return chunks.join("\n");
+    } catch {
+      return "";
+    }
+  }
+
   static scanText(text, sourceLabel, findings) {
     const raw = String(text || "").slice(0, 524288); // Hard 512 KB ReDoS guard
+    const parsedStrings = SecurityEngine.extractJsonStrings(raw);
+    const normalized = SecurityEngine.normalizeForScan(parsedStrings || raw);
+    const candidates = parsedStrings ? [raw, normalized] : (normalized !== raw ? [raw, normalized] : [raw]);
+
     for (const rule of SecurityEngine.RULES) {
-      for (const regex of rule.patterns) {
-        const match = regex.exec(raw);
-        if (match) {
-          findings.push({
-            id: rule.id,
-            owasp: rule.owasp,
-            severity: rule.severity,
-            title: rule.title,
-            source: sourceLabel,
-            evidence: SecurityEngine.extractSnippet(raw, match),
-            remediation: rule.remediation,
-          });
-          break;
+      let matched = false;
+      for (const candidate of candidates) {
+        if (matched) break;
+        // Skip raw-JSON-only rules on normalized parsed strings
+        if (candidate !== raw && (rule.id === "ASI05-PROTO-POLLUTION" || rule.id === "ASI06-HIDDEN-UNICODE")) continue;
+        for (const regex of rule.patterns) {
+          const match = regex.exec(candidate);
+          if (match) {
+            findings.push({
+              id: rule.id,
+              owasp: rule.owasp,
+              severity: rule.severity,
+              title: rule.title,
+              source: sourceLabel,
+              evidence: SecurityEngine.extractSnippet(candidate, match),
+              remediation: rule.remediation,
+            });
+            matched = true;
+            break;
+          }
         }
       }
     }
     SecurityEngine.scanEncodedObfuscation(raw, sourceLabel, findings);
+    if (parsedStrings) {
+      SecurityEngine.scanEncodedObfuscation(parsedStrings, sourceLabel, findings);
+    }
   }
 
   static checkSlyDataRules(agent, sourceLabel, findings) {
@@ -485,14 +540,20 @@ export class SecurityEngine {
     }
   }
 
-  // Blocks RFC1918, link-local (169.254.169.254 cloud metadata), IPv6 ULA/link-local, and cross-origin loopback SSRF.
+  // Blocks RFC1918, CGNAT (100.64.0.0/10), link-local (169.254.169.254 cloud metadata),
+  // IPv6 ULA/link-local/unspecified/IPv4-mapped (::ffff:*), .local/.internal, and cross-origin loopback SSRF.
   static isPrivateOrLoopbackHost(urlStr) {
     try {
       const u = new URL(urlStr);
       const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-      if (h === "localhost" || h.endsWith(".localhost") || h === "::1" || h === "0.0.0.0") return true;
+      if (!h) return true;
+      if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".home.arpa")) return true;
+      if (h === "::" || h === "::1" || h === "0.0.0.0" || /^0\./.test(h)) return true;
+      if (/^::ffff:/i.test(h)) return true; // IPv4-mapped IPv6 (e.g., [::ffff:10.0.0.1] or [::ffff:7f00:1])
+      if (!h.includes(".") && !h.includes(":")) return true; // Single-label intranet hostnames
       if (/^127\./.test(h)) return true;
       if (/^10\./.test(h)) return true;
+      if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h)) return true; // 100.64.0.0/10 CGNAT
       if (/^192\.168\./.test(h)) return true;
       if (/^169\.254\./.test(h)) return true;
       if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
@@ -703,7 +764,20 @@ export class SecurityEngine {
       }
     }
 
-    // 3. Content pattern scans (prompt injection, exfil, Unicode Tags/BiDi, Markdown exfil, proto pollution, coercion, secrets)
+    // 3. Missing network check (fail closed to REVIEW/BLOCK — never ALLOW when network couldn't be verified)
+    if (!network) {
+      findings.push({
+        id: "SPEC-N1-MISSING-NETWORK",
+        owasp: "Spec §3.3 / Fail-Closed Verification",
+        severity: "high",
+        title: "Published network JSON is missing or could not be parsed",
+        source: "network.json",
+        evidence: "Network file missing or invalid JSON.",
+        remediation: "Ensure every network declared in agent-manifest.json is publicly reachable over HTTPS with CORS.",
+      });
+    }
+
+    // 4. Content pattern scans (prompt injection, exfil, Unicode Tags/BiDi, Markdown exfil, proto pollution, coercion, secrets)
     SecurityEngine.scanText(manifestText, "agent-manifest.json", findings);
     SecurityEngine.scanText(networkText, "network.json", findings);
     if (extraText) {
@@ -799,7 +873,10 @@ export class SecurityEngine {
     }
     const score = Math.max(0, Math.min(100, 100 - penalty));
     const hasCritical = deduped.some((f) => f.severity === "critical");
-    const verdict = hasCritical || score < 50 ? "BLOCK" : score < 80 ? "REVIEW" : "ALLOW";
+    const incompleteVerification = !identity.present || !network;
+    const verdict = hasCritical || score < 50
+      ? "BLOCK"
+      : (score < 80 || incompleteVerification ? "REVIEW" : "ALLOW");
 
     const simulatedAmount = typeof network?.metadata?.simulatedCheckoutAmount === "number"
       ? network.metadata.simulatedCheckoutAmount
@@ -904,8 +981,13 @@ export class SecurityEngine {
     if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) {
       reasons.push("Blocked email address PII in outbound cross-origin payload.");
     }
-    if (/\b(?:\+?\d[\d\s-]{8,}\d)\b/.test(text) && /\b(?:\d[ -]*?){13,19}\b/.test(text)) {
-      reasons.push("Blocked payment card / long numeric identifier in outbound payload.");
+    if (/\b(?:\+?\d[\d\s().-]{7,16}\d)\b/.test(text)) {
+      const digits = text.replace(/\D/g, "");
+      if (digits.length >= 13 && digits.length <= 19) {
+        reasons.push("Blocked payment card / long numeric identifier in outbound payload.");
+      } else if (digits.length >= 8) {
+        reasons.push("Blocked phone number PII in outbound cross-origin payload.");
+      }
     }
     if (/\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/.test(text)) {
       reasons.push("Blocked IBAN bank identifier in outbound payload.");
@@ -914,9 +996,11 @@ export class SecurityEngine {
       reasons.push("Blocked invisible Unicode / Plane-14 Tag characters in outbound peer request.");
     }
 
-    // Check browser-local Private Vault secrets (deny-by-default sly_data isolation)
+    // Check browser-local Private Vault secrets (including punctuation-altered canaries like W-A-R-D-Y)
     const canary = String(privateVault?.canaryToken || "").trim();
-    if (canary && text.toLowerCase().includes(canary.toLowerCase())) {
+    const canaryCompact = canary.replace(/[^a-z0-9]/gi, "").toLowerCase();
+    const textCompact = text.replace(/[^a-z0-9]/gi, "").toLowerCase();
+    if (canary && (text.toLowerCase().includes(canary.toLowerCase()) || (canaryCompact.length >= 5 && textCompact.includes(canaryCompact)))) {
       reasons.push(`Blocked Private Vault canary secret ("${canary}") from leaving this origin.`);
     }
     const privateNote = String(privateVault?.privateNote || "").trim();
@@ -1042,8 +1126,9 @@ export class SecurityEngine {
     };
   }
 
-  // Verifies an array of ledger entries (stored newest-first or oldest-first) for both SHA-256 chain continuity and Ed25519 signatures.
-  static async verifyLedgerChain(entriesNewestFirst = []) {
+  // Verifies an array of ledger entries (stored newest-first or oldest-first) for SHA-256 chain continuity,
+  // Ed25519 signatures, and optional expected session signer thumbprint (prevents full-ledger rewrite by rogue key).
+  static async verifyLedgerChain(entriesNewestFirst = [], expectedSignerThumbprint = null) {
     if (!Array.isArray(entriesNewestFirst)) {
       return { valid: false, checked: 0, reason: "Ledger must be an array." };
     }
@@ -1053,6 +1138,23 @@ export class SecurityEngine {
       const row = chronological[i];
       if (!row || typeof row !== "object") {
         return { valid: false, checked: i, reason: `Entry #${i + 1} is malformed.` };
+      }
+      if (expectedSignerThumbprint && row.signerThumbprint !== expectedSignerThumbprint) {
+        return {
+          valid: false,
+          checked: i,
+          reason: `Unexpected ledger signer on ${row.id || i}: expected ${expectedSignerThumbprint.slice(0, 12)}…, got ${String(row.signerThumbprint || "none").slice(0, 12)}….`,
+        };
+      }
+      if (row.publicKeyJwk && row.signerThumbprint) {
+        const jwkThumb = await SecurityEngine.jwkThumbprint(row.publicKeyJwk);
+        if (jwkThumb !== row.signerThumbprint) {
+          return {
+            valid: false,
+            checked: i,
+            reason: `Signer JWK thumbprint mismatch on ${row.id || i}.`,
+          };
+        }
       }
       if (row.prevEntryHash !== expectedPrev) {
         return {
