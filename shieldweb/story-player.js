@@ -45,9 +45,9 @@ const GREEN = "#057A52";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 // Seconds. Each step shows its text first, then moves, then holds still so the result can be read.
-const LEAD = 1.2;
-const MOVE = 5.6;
-const STEP = LEAD + MOVE + 1.7;
+const LEAD = 1.0;
+const MOVE = 4.9;
+const STEP = LEAD + MOVE + 1.4;
 const TOTAL = STEP * CHAPTERS.length;
 
 // Both layouts use fixed design units. The whole stage is then scaled to fit the viewport.
